@@ -5,141 +5,165 @@ import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import { DEFAULT_TARGET, LAG_S, sceneFor } from "@/lib/visuals/database-replication";
 import type { Target } from "@/lib/visuals/database-replication";
+import { IsoCube, IsoDefs, IsoLaptop, Link, Pill, SvgT, Tile, Traveller, linkPath } from "./iso";
 import type { StageProps } from "./StepVisual";
 
-const WIDTH = 360;
-const HEIGHT = 262;
 const TOGGLE_STEPS = [3, 4];
+const W = 52;
+const PRIMARY = { x: 400, y: 110 };
+const REPLICAS = [
+  { x: 190, y: 285, name: 1 },
+  { x: 610, y: 285, name: 2 },
+] as const;
+const LAPTOP = { x: 400, y: 415 };
 
-type Box = { x: number; y: number; w: number; h: number };
-const PRIMARY: Box = { x: 110, y: 14, w: 140, h: 56 };
-const REPLICA_A: Box = { x: 20, y: 124, w: 140, h: 56 };
-const REPLICA_B: Box = { x: 200, y: 124, w: 140, h: 56 };
+type Pt = readonly [number, number];
+const COPY_FROM: readonly Pt[] = [
+  [352, 150],
+  [448, 150],
+];
+const COPY_TO: readonly Pt[] = [
+  [226, 218],
+  [574, 218],
+];
+const READ_PRIMARY: { from: Pt; to: Pt } = { from: [400, 338], to: [400, 186] };
+const READ_REPLICA: readonly { from: Pt; to: Pt }[] = [
+  { from: [340, 392], to: [236, 336] },
+  { from: [460, 392], to: [564, 336] },
+];
 
 /** The primary, the two replicas, the copy between them, and the read. */
 export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) {
   const [target, setTarget] = useState<Target>(DEFAULT_TARGET);
   const hasToggle = TOGGLE_STEPS.includes(step);
   const scene = sceneFor(step, hasToggle ? target : DEFAULT_TARGET);
-  const transition = reduced ? undefined : "fill 340ms cubic-bezier(.2,.7,.2,1), stroke 340ms cubic-bezier(.2,.7,.2,1)";
 
-  const paid = useBn("Paid", "Paid");
-  const unpaid = useBn("Unpaid", "Unpaid");
-  const primaryName = useBn("Primary", "Primary");
-  const replicaName = useBn("Replica", "Replica");
-  const staleWord = useBn("stale", "stale");
-  const freshWord = useBn("fresh", "fresh");
-  const readWord = useBn("Read", "Read");
-  const writeWord = useBn("Write", "Write");
-  const lagWord = useBn("lag", "lag");
   const groupLabel = useBn("Read from the primary or from a replica", "Primary বা replica থেকে read");
   const aria = useBn(
     `Primary and two replicas, ${scene.copies} of 3 hold the payment`,
     `Primary আর দুটি replica, ${scene.copies} / 3 server-এ payment আছে`,
   );
-
-  const server = (box: Box, name: string, has: boolean, key: string, hot: boolean) => (
-    <g key={key}>
-      <rect
-        x={box.x}
-        y={box.y}
-        width={box.w}
-        height={box.h}
-        rx="10"
-        fill="var(--bg-raised-2)"
-        stroke={hot ? "var(--accent)" : has ? "var(--good)" : "var(--border-strong)"}
-        strokeWidth={hot ? 2.5 : 1.5}
-        style={{ transition }}
-      />
-      <text x={box.x + box.w / 2} y={box.y + 21} textAnchor="middle" fill="var(--text-dim)" fontSize="11">
-        {name}
-      </text>
-      <text x={box.x + box.w / 2} y={box.y + 43} textAnchor="middle" fontWeight={700} fontSize="14" fill={has ? "var(--good)" : "var(--text-faint)"} style={{ transition }}>
-        {has ? paid : unpaid}
-      </text>
-    </g>
-  );
+  const primaryLabel = useBn("Read from the primary", "Primary থেকে read");
+  const replicaLabel = useBn("Read from a replica", "Replica থেকে read");
 
   const readFrom = scene.read?.from;
-  const hotPrimary = readFrom === "primary" || scene.splitting;
-  const hotReplica = readFrom === "replica" || scene.splitting;
   const stale = scene.read?.stale ?? false;
-  const resultColor = stale ? "var(--danger)" : "var(--good)";
+  const readsPrimary = readFrom === "primary" || scene.splitting;
+  const readsReplica = readFrom === "replica" || scene.splitting;
+  const copyState = scene.inFlight ? "request" : scene.wrote ? "response" : "idle";
+  const readColour = stale ? "#d0683a" : "#4f9a58";
+  const readState = stale ? "request" : "response";
+  const writeActive = step === 1;
+  const replicaActive = readsReplica;
+  const primaryActive = writeActive || readsPrimary || step === 2;
+  const replicaPath = (i: number) => linkPath(READ_REPLICA[i].from, READ_REPLICA[i].to, 0.05);
+  const primaryPath = linkPath(READ_PRIMARY.from, READ_PRIMARY.to, 0);
+  const writePath = linkPath(READ_PRIMARY.from, READ_PRIMARY.to, 0);
 
   return (
     <div>
-      <svg role="img" aria-label={aria} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mx-auto block h-auto w-full max-w-sm" fontSize="12">
+      <svg role="img" aria-label={aria} viewBox="0 0 800 500" fontFamily="inherit">
+        <IsoDefs />
+        <Tile x={PRIMARY.x} y={PRIMARY.y + W * 0.75} w={W * 1.7} active={primaryActive} />
+        {REPLICAS.map((r) => (
+          <Tile key={r.name} x={r.x} y={r.y + W * 0.75} w={W * 1.7} active={replicaActive || scene.inFlight} />
+        ))}
+        <Tile x={LAPTOP.x} y={LAPTOP.y + 16} w={110} active={writeActive || scene.read !== null} />
+
         {/* The copy from the primary to each replica */}
-        {[REPLICA_A, REPLICA_B].map((r, i) => {
-          const x2 = r.x + r.w / 2;
-          return (
-            <line
-              key={i}
-              x1="180"
-              y1={PRIMARY.y + PRIMARY.h}
-              x2={x2}
-              y2={r.y}
-              stroke={scene.inFlight ? "var(--warn)" : scene.wrote ? "var(--good)" : "var(--border-strong)"}
-              strokeWidth="2"
-              strokeDasharray={scene.inFlight ? "5 4" : undefined}
-              style={{ transition }}
-            />
-          );
-        })}
-        {scene.inFlight ? (
-          <text x="180" y="100" textAnchor="middle" fill="var(--warn)" fontWeight={600}>
-            {lagWord} {LAG_S} s
-          </text>
-        ) : null}
-        {step === 1 ? (
-          <text x="248" y="46" fill="var(--accent)" fontWeight={600}>
-            ← {writeWord}
-          </text>
-        ) : null}
-        {server(PRIMARY, primaryName, scene.primaryPaid, "p", hotPrimary)}
-        {server(REPLICA_A, `${replicaName} 1`, scene.replicasPaid, "a", hotReplica)}
-        {server(REPLICA_B, `${replicaName} 2`, scene.replicasPaid, "b", hotReplica)}
+        {REPLICAS.map((r, i) => (
+          <g key={r.name}>
+            <Link id={`repl-copy-${i}`} from={COPY_FROM[i]} to={COPY_TO[i]} state={copyState} bend={0.06} />
+            {!reduced && scene.inFlight ? <Traveller path={linkPath(COPY_FROM[i], COPY_TO[i], 0.06)} /> : null}
+          </g>
+        ))}
 
-        {/* The clock */}
-        <text x="20" y="46" fill="var(--text-dim)" fontSize="11">
-          {scene.t} s
-        </text>
-
-        {/* The read and its answer */}
-        {scene.read ? (
+        {/* The write, or a read, from the app */}
+        {writeActive ? (
           <g>
-            <rect x="20" y="204" width="320" height="44" rx="10" fill="none" stroke={resultColor} strokeWidth="2" style={{ transition }} />
-            <text x="180" y="224" textAnchor="middle" fill="var(--text-dim)" fontSize="11">
-              {scene.splitting ? `${readWord}: ${primaryName}` : `${readWord}: ${scene.read.from === "primary" ? primaryName : replicaName}`}
-            </text>
-            <text x="180" y="241" textAnchor="middle" fill={resultColor} fontWeight={700} fontSize="13">
-              {scene.read.status === "paid" ? paid : unpaid} ({stale ? staleWord : freshWord})
-            </text>
+            <Link id="repl-write" from={READ_PRIMARY.from} to={READ_PRIMARY.to} state="request" bend={0} />
+            {!reduced ? <Traveller path={writePath} /> : null}
           </g>
         ) : null}
+        {readsPrimary ? (
+          <g>
+            <Link id="repl-read-primary" from={READ_PRIMARY.from} to={READ_PRIMARY.to} state={scene.splitting ? "response" : readState} bend={0} />
+            {!reduced ? <Traveller path={primaryPath} colour={scene.splitting ? "#4f9a58" : readColour} /> : null}
+          </g>
+        ) : null}
+        {readsReplica ? (
+          <g>
+            <Link id="repl-read-replica" from={READ_REPLICA[0].from} to={READ_REPLICA[0].to} state={scene.splitting ? "response" : readState} bend={0.05} />
+            {!reduced ? <Traveller path={replicaPath(0)} colour={scene.splitting ? "#4f9a58" : readColour} /> : null}
+          </g>
+        ) : null}
+
+        <IsoCube
+          x={PRIMARY.x}
+          y={PRIMARY.y}
+          w={W}
+          tone={scene.primaryPaid ? "green" : "yellow"}
+          icon="db"
+          active={primaryActive}
+          lines={[<SvgT key="a" en="Primary" bn="Primary" />, scene.primaryPaid ? <SvgT key="b" en="Paid" bn="Paid" /> : <SvgT key="b" en="Unpaid" bn="Unpaid" />]}
+        />
+        {REPLICAS.map((r) => (
+          <IsoCube
+            key={r.name}
+            x={r.x}
+            y={r.y}
+            w={W}
+            tone={scene.replicasPaid ? "green" : "blue"}
+            icon="db"
+            active={replicaActive}
+            dim={step === 5 && r.name === 2}
+            lines={[<SvgT key="a" en={`Replica ${r.name}`} bn={`Replica ${r.name}`} />, scene.replicasPaid ? <SvgT key="b" en="Paid" bn="Paid" /> : <SvgT key="b" en="Unpaid" bn="Unpaid" />]}
+          />
+        ))}
+        <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active={writeActive || scene.read !== null} />
+
+        {/* Pills */}
+        <Pill x={110} y={110} en={`${scene.t} s after the write`} bn={`write-এর ${scene.t} s পরে`} />
+        {step === 0 ? <Pill x={400} y={480} en="no payment yet" bn="এখনও payment নেই" /> : null}
+        {step === 1 ? <Pill x={640} y={110} en="Write → primary" bn="Write → primary" /> : null}
+        {scene.inFlight ? <Pill x={286} y={184} en={`lag ${LAG_S} s`} bn={`lag ${LAG_S} s`} /> : null}
+        {step === 4 ? <Pill x={514} y={184} en="copied" bn="copy হয়েছে" tone="green" /> : null}
+        {scene.read ? (
+          <Pill
+            x={150}
+            y={440}
+            en={scene.splitting ? "Payment status: Primary" : `Read: ${scene.read.from === "primary" ? "Primary" : "Replica"}`}
+            bn={scene.splitting ? "Payment status: Primary" : `Read: ${scene.read.from === "primary" ? "Primary" : "Replica"}`}
+          />
+        ) : null}
+        {scene.read ? (
+          <Pill
+            x={650}
+            y={440}
+            en={`${scene.read.status === "paid" ? "Paid" : "Unpaid"} (${stale ? "stale" : "fresh"})`}
+            bn={`${scene.read.status === "paid" ? "Paid" : "Unpaid"} (${stale ? "stale" : "fresh"})`}
+            tone={stale ? "paper" : "green"}
+          />
+        ) : null}
+        {scene.splitting ? <Pill x={650} y={480} en="Course list: Replica" bn="Course list: Replica" tone="green" /> : null}
       </svg>
       {hasToggle ? (
-        <div className="mt-3">
-          <p className="mb-1 text-sm text-[var(--text-dim)]">
-            <T en="Read the payment status from" bn="payment status পড়ুন যেখান থেকে" />
-          </p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={groupLabel}>
-            {(["primary", "replica"] as const).map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={`btn btn-outline${target === choice ? " is-active" : ""}`}
-                aria-pressed={target === choice}
-                style={target === choice ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
-                onClick={() => {
-                  setTarget(choice);
-                  onLive(choice);
-                }}
-              >
-                {choice === "primary" ? <T en="Primary" bn="Primary" /> : <T en="Replica" bn="Replica" />}
-              </button>
-            ))}
-          </div>
+        <div className="dts-controls" role="group" aria-label={groupLabel}>
+          {(["primary", "replica"] as const).map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              className="btn btn-outline"
+              aria-pressed={target === choice}
+              aria-label={choice === "primary" ? primaryLabel : replicaLabel}
+              onClick={() => {
+                setTarget(choice);
+                onLive(choice);
+              }}
+            >
+              {choice === "primary" ? <T en="Primary" bn="Primary" /> : <T en="Replica" bn="Replica" />}
+            </button>
+          ))}
         </div>
       ) : null}
     </div>
