@@ -9,22 +9,32 @@ import {
   LAST_STEP,
   MAX_FAILED,
   MIN_FAILED,
+  REQUESTS,
+  SLA_BP,
   SLA_LIMIT,
+  SLO_BP,
   STEP_FAILED,
   budgetLeft,
   budgetUsedPercent,
   sceneFor,
   sliPercent,
 } from "@/lib/visuals/sla-slo-sli";
+import { IsoCube, IsoDefs, IsoLaptop, Link, Pill, SvgT, Tile, Traveller, linkPath } from "./iso";
 import type { StageProps } from "./StepVisual";
 
-const WIDTH = 360;
-const HEIGHT = 230;
-const X0 = 24;
-const X1 = 336;
+const X0 = 70;
+const X1 = 730;
+const BAR_Y = 306;
+const BAR_H = 34;
+const fmt = (n: number) => n.toLocaleString("en-US");
+const pct = (bp: number) => `${bp / 100}%`;
 
 /** Failed requests to x: no failures at the right edge (100%), the most failures at the left edge. */
 const xFor = (failed: number) => X1 - ((X1 - X0) * failed) / MAX_FAILED;
+
+const LAPTOP = { x: 85, y: 130 };
+const API = { x: 365, y: 130, w: 52 };
+const MON = { x: 645, y: 130, w: 52 };
 
 /** The SLI gauge with the SLO and SLA lines, and the error budget bar of the sla-slo-sli visual. */
 export function SlaSloSliStage({ step, reduced, onLive }: StageProps) {
@@ -33,75 +43,102 @@ export function SlaSloSliStage({ step, reduced, onLive }: StageProps) {
   const scene = sceneFor(step, live ? failed : DEFAULT_FAILED);
   const f = scene.failed;
   const transition = reduced ? undefined : "x 340ms cubic-bezier(.2,.7,.2,1), width 340ms cubic-bezier(.2,.7,.2,1), fill 340ms cubic-bezier(.2,.7,.2,1)";
-  const budgetLabel = useBn("Error budget", "এরর বাজেট");
-  const gone = useBn("budget gone", "বাজেট শেষ");
   const ariaSvg = useBn(
     `SLI ${sliPercent(f)}%, ${budgetLeft(f)} of ${BUDGET} budget left`,
     `SLI ${sliPercent(f)}%, ${BUDGET}-এর মধ্যে ${budgetLeft(f)} বাজেট বাকি`,
   );
+  const controlsLabel = useBn("Failed requests", "ফেইল হওয়া রিকুয়েস্ট");
   const mx = xFor(f);
   const sloX = xFor(BUDGET);
   const slaX = xFor(SLA_LIMIT);
-  const markerColor = scene.zone === "within-slo" ? "var(--good)" : scene.zone === "slo-missed" ? "var(--warn)" : "var(--danger)";
+  const good = scene.zone === "within-slo";
+  const markerColor = good ? "#4f9a58" : scene.zone === "slo-missed" ? "#c98a1d" : "#c0452c";
+  const apiTone = good ? "green" : scene.zone === "slo-missed" ? "yellow" : "violet";
 
   const barW = X1 - X0;
   const usedW = Math.min(barW, (barW * f) / BUDGET);
+  const pillX = Math.min(X1 - 55, Math.max(X0 + 55, mx));
+
+  const a1 = [LAPTOP.x + 76, LAPTOP.y] as const;
+  const b1 = [API.x - API.w - 12, API.y] as const;
+  const a2 = [API.x + API.w + 12, API.y] as const;
+  const b2 = [MON.x - MON.w - 12, MON.y] as const;
+  const p1 = linkPath(a1, b1, 0);
+  const p2 = linkPath(a2, b2, 0);
+  const mid1 = (a1[0] + b1[0]) / 2;
+  const mid2 = (a2[0] + b2[0]) / 2;
 
   return (
     <div>
-      <svg role="img" aria-label={ariaSvg} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mx-auto block h-auto w-full max-w-sm" fontSize="12">
-        {/* The SLI axis: right side is better */}
-        <rect x={X0} y="50" width={X1 - X0} height="30" rx="6" fill="var(--bg-raised-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        {scene.showSlo ? <rect x={sloX} y="51" width={X1 - sloX - 1} height="28" fill="var(--good)" opacity="0.18" /> : null}
-        {scene.showSla ? <rect x={slaX} y="51" width={Math.max(0, sloX - slaX)} height="28" fill="var(--warn)" opacity="0.18" /> : null}
-        {scene.showSla ? <rect x={X0 + 1} y="51" width={Math.max(0, slaX - X0 - 1)} height="28" fill="var(--danger)" opacity="0.18" /> : null}
-        <text x={X0} y="20" fill="var(--text-dim)" fontSize="11">
-          SLI {sliPercent(f)}%
-        </text>
+      <svg role="img" aria-label={ariaSvg} viewBox="0 0 800 490" fontFamily="inherit">
+        <IsoDefs />
+        <Tile x={LAPTOP.x} y={LAPTOP.y + 32} w={104} active={step === 0} />
+        <Tile x={API.x} y={API.y + API.w * 0.75} w={API.w * 1.55} active={step === 0 || step >= 4} />
+        <Tile x={MON.x} y={MON.y + MON.w * 0.75} w={MON.w * 1.55} active={step === 1 || step === 2} />
+
+        <Link id="sla-link-req" from={a1} to={b1} state="request" bend={0} />
+        {!reduced && step === 0 ? <Traveller path={p1} /> : null}
+        <Pill className="dts-hop" x={mid1} y={LAPTOP.y} en="requests" bn="রিকুয়েস্ট" />
+        <Link id="sla-link-sli" from={a2} to={b2} state={step >= 1 ? "response" : "idle"} bend={0} />
+        {!reduced && step >= 1 && step <= 2 ? <Traveller path={p2} colour="#4f9a58" reverse={false} /> : null}
+        {step >= 1 ? <Pill className="dts-hop" x={mid2} y={MON.y} en="SLI" bn="SLI" tone="green" /> : null}
+
+        <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active={step === 0} />
+        <Pill x={LAPTOP.x} y={LAPTOP.y + 80} en="CI jobs" bn="CI জব" tone="green" />
+
+        <IsoCube x={API.x} y={API.y} w={API.w} tone={apiTone} icon="server" active={step === 0 || step >= 4} lines={[<SvgT key="a" en="API" bn="API" />, <SvgT key="b" en="service" bn="সার্ভিস" />]} />
+        <Pill className="dts-hop" x={API.x} y={API.y - API.w * 1.155 - 18} en={`${fmt(f)} failed`} bn={`${fmt(f)} ফেইল`} tone={good ? "green" : "paper"} />
+        {step === 0 ? <Pill className="dts-hop" x={API.x} y={API.y + API.w * 1.155 + 22} en={`${fmt(REQUESTS)} in the window`} bn={`window-তে ${fmt(REQUESTS)}`} /> : null}
+
+        <IsoCube x={MON.x} y={MON.y} w={MON.w} tone="blue" icon="level" dim={step === 0} active={step === 1 || step === 2} lines={[<SvgT key="a" en="Monitor" bn="মনিটর" />, <SvgT key="b" en="SLI" bn="SLI" />]} />
+        {scene.showSlo ? <Pill className="dts-hop" x={MON.x} y={MON.y - MON.w * 1.155 - 18} en={`SLO ${pct(SLO_BP)}`} bn={`SLO ${pct(SLO_BP)}`} /> : null}
+        {scene.showSla ? <Pill className="dts-hop" x={MON.x} y={MON.y + MON.w * 1.155 + 22} en={`SLA ${pct(SLA_BP)}`} bn={`SLA ${pct(SLA_BP)}`} /> : null}
+
+        {/* The gauge card */}
+        <rect x="40" y="262" width="720" height="206" rx="14" fill="#1d1b18" opacity="0.2" transform="translate(3 6)" />
+        <rect x="40" y="262" width="720" height="206" rx="14" fill="#fffaf2" stroke="#46413b" strokeWidth={step === 3 ? 3.2 : 2.2} />
+        <rect x={X0} y={BAR_Y} width={barW} height={BAR_H} rx="8" fill="#ece2d4" stroke="#46413b" strokeWidth="2" />
+        {scene.showSlo ? <rect x={sloX} y={BAR_Y + 1.5} width={X1 - sloX - 1.5} height={BAR_H - 3} fill="#cfe3b2" /> : null}
+        {scene.showSla ? <rect x={slaX} y={BAR_Y + 1.5} width={Math.max(0, sloX - slaX)} height={BAR_H - 3} fill="#f6dca0" /> : null}
+        {scene.showSla ? <rect x={X0 + 1.5} y={BAR_Y + 1.5} width={Math.max(0, slaX - X0 - 1.5)} height={BAR_H - 3} fill="#f0b8a4" /> : null}
+        {scene.showSlo ? <line x1={sloX} x2={sloX} y1={BAR_Y - 6} y2={BAR_Y + BAR_H + 6} stroke="#1d1b18" strokeWidth="2.5" /> : null}
+        {scene.showSla ? <line x1={slaX} x2={slaX} y1={BAR_Y - 6} y2={BAR_Y + BAR_H + 6} stroke="#c0452c" strokeWidth="2.5" strokeDasharray="5 4" /> : null}
         {scene.showSlo ? (
-          <g>
-            <line x1={sloX} x2={sloX} y1="44" y2="86" stroke="var(--accent)" strokeWidth="2" />
-            <text x={sloX} y="102" textAnchor="middle" fill="var(--accent)" fontWeight={600}>
-              SLO 99.5%
-            </text>
-          </g>
+          <text x={sloX} y={BAR_Y + BAR_H + 26} textAnchor="middle" fontSize="13" fontWeight="700" fill="#1d1b18">
+            <SvgT en={`SLO ${pct(SLO_BP)}`} bn={`SLO ${pct(SLO_BP)}`} />
+          </text>
         ) : null}
         {scene.showSla ? (
-          <g>
-            <line x1={slaX} x2={slaX} y1="44" y2="86" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 3" />
-            <text x={slaX} y="118" textAnchor="middle" fill="var(--danger)" fontWeight={600}>
-              SLA 99%
-            </text>
-          </g>
+          <text x={slaX} y={BAR_Y + BAR_H + 26} textAnchor="middle" fontSize="13" fontWeight="700" fill="#c0452c">
+            <SvgT en={`SLA ${pct(SLA_BP)}`} bn={`SLA ${pct(SLA_BP)}`} />
+          </text>
         ) : null}
+        <text x={X1} y={BAR_Y + BAR_H + 26} textAnchor="end" fontSize="12" fill="#34302b">
+          <SvgT en="100%" bn="100%" />
+        </text>
         {/* The measured SLI */}
-        <rect x={mx - 3} y="42" width="6" height="46" rx="2" fill={markerColor} style={{ transition }} />
-        <text x={X0} y="97" fill="var(--text-faint)" fontSize="11">
-          ←
-        </text>
-        <text x={X1} y="97" textAnchor="end" fill="var(--text-faint)" fontSize="11">
-          100%
-        </text>
+        <rect x={mx - 4} y={BAR_Y - 8} width="8" height={BAR_H + 16} rx="3" fill={markerColor} stroke="#1d1b18" strokeWidth="1.5" style={{ transition }} />
+        <Pill x={pillX} y={BAR_Y - 24} en={`SLI ${sliPercent(f)}%`} bn={`SLI ${sliPercent(f)}%`} tone={good ? "green" : "paper"} />
 
         {/* The error budget bar */}
         {scene.showBudget ? (
           <g>
-            <text x={X0} y="150" fill="var(--text-dim)" fontSize="11">
-              {budgetLabel}: {budgetLeft(f)} / {BUDGET}
+            <text x={X0} y="415" fontSize="12" fontWeight="600" fill="#34302b">
+              <SvgT en={`Error budget: ${fmt(budgetLeft(f))} / ${fmt(BUDGET)}`} bn={`এরর বাজেট: ${fmt(budgetLeft(f))} / ${fmt(BUDGET)}`} />
             </text>
-            <text x={X1} y="150" textAnchor="end" fill={f > BUDGET ? "var(--danger)" : "var(--text-dim)"} fontSize="11" fontWeight={600}>
-              {f > BUDGET ? gone : `${budgetUsedPercent(f)}%`}
+            <text x={X1} y="415" textAnchor="end" fontSize="12" fontWeight="700" fill={f > BUDGET ? "#c0452c" : "#34302b"}>
+              {f > BUDGET ? <SvgT en="budget gone" bn="বাজেট শেষ" /> : <SvgT en={`${budgetUsedPercent(f)}% used`} bn={`${budgetUsedPercent(f)}% খরচ`} />}
             </text>
-            <rect x={X0} y="158" width={barW} height="18" rx="5" fill="var(--bg-raised-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-            <rect x={X0} y="158" width={usedW} height="18" rx="5" fill={f > BUDGET ? "var(--danger)" : "var(--accent)"} style={{ transition }} />
+            <rect x={X0} y="426" width={barW} height="22" rx="7" fill="#ece2d4" stroke="#46413b" strokeWidth="2" />
+            <rect x={X0 + 1.5} y="427.5" width={Math.max(0, usedW - 3)} height="19" rx="6" fill={f > BUDGET ? "#c0452c" : "#d0683a"} style={{ transition }} />
           </g>
         ) : null}
       </svg>
       {live ? (
-        <div className="mt-3">
-          <label className="flex flex-col gap-1 text-sm text-[var(--text-dim)]">
+        <div className="dts-controls" role="group" aria-label={controlsLabel}>
+          <label className="flex w-full flex-col gap-1 text-sm">
             <span>
-              <T en="Failed requests in the window" bn="window-তে ফেইল হওয়া রিকুয়েস্ট" />: <strong className="text-[var(--text)]">{f}</strong>
+              <T en="Failed requests in the window" bn="window-তে ফেইল হওয়া রিকুয়েস্ট" />: <strong>{f}</strong>
             </span>
             <input
               type="range"
@@ -118,7 +155,7 @@ export function SlaSloSliStage({ step, reduced, onLive }: StageProps) {
               className="w-full"
             />
           </label>
-          <p className="mb-0 mt-2 text-center text-sm font-semibold" style={{ color: markerColor }}>
+          <p className="m-0 w-full text-center text-sm font-semibold" style={{ color: markerColor }}>
             {scene.zone === "within-slo" ? (
               <T en="SLO met, SLA met" bn="SLO পূরণ, SLA পূরণ" />
             ) : scene.zone === "slo-missed" ? (
