@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import type { VisualDef } from "@/lib/visuals/defs";
 
 import type { Chip } from "@/lib/visuals/chips";
+import { ChipGlyph, Icon } from "./icons";
 
 export type { Chip };
 
@@ -43,6 +44,37 @@ function useReducedMotion(): boolean {
  *   last step. With reduced motion, Play is off and the stage does not animate.
  * - The caption is a live region, so a screen reader hears each new step.
  */
+/** The widest the card grows past the article column, in px. */
+const MAX_WIDTH = 1100;
+
+/**
+ * How far the card may grow past each side of the article column. The article is 720px wide in
+ * a grid with a list on the left and "On this page" on the right; the card may use the gaps
+ * but must not run under the lists. With no such grid (a narrow screen) the answer is 0.
+ */
+function useBleed(wrap: React.RefObject<HTMLDivElement | null>): number {
+  const [bleed, setBleed] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    const grid = el?.closest<HTMLElement>(".chapter-cols");
+    if (!el || !grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const tracks = style.gridTemplateColumns.split(" ").map(parseFloat).filter((n) => !Number.isNaN(n));
+      const gap = parseFloat(style.columnGap) || 0;
+      if (tracks.length < 2) return setBleed(0);
+      const track = tracks[tracks.length === 3 ? 1 : 1];
+      const room = Math.min(track + 2 * gap - 32, MAX_WIDTH);
+      setBleed(Math.max(0, Math.floor((room - el.getBoundingClientRect().width) / 2)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [wrap]);
+  return bleed;
+}
+
 export function StepVisual({
   def,
   chips,
@@ -55,10 +87,19 @@ export function StepVisual({
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [live, setLive] = useState<unknown>(undefined);
+  const [expanded, setExpanded] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const bleed = useBleed(wrap);
   const reduced = useReducedMotion();
   const last = def.steps.length - 1;
   const current = def.steps[step];
   const label = useBn(`${def.title.en}: step ${step + 1} of ${def.steps.length}. ${current.title.en}`, `${def.title.bn}: ধাপ ${step + 1} / ${def.steps.length}। ${current.title.bn}`);
+  const labels = {
+    live: useBn("Live numbers", "লাইভ সংখ্যা"),
+    steps: useBn("Steps", "ধাপ"),
+    expand: useBn("Expand", "বড় করুন"),
+    collapse: useBn("Close", "বন্ধ করুন"),
+  };
 
   useEffect(() => {
     if (!playing || reduced) return;
@@ -70,93 +111,247 @@ export function StepVisual({
     return () => window.clearTimeout(timer);
   }, [playing, reduced, step, last]);
 
+  /** Expanded: the page behind does not scroll, and Esc closes the card. */
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: globalThis.KeyboardEvent) => event.key === "Escape" && setExpanded(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
+
   const go = (next: number) => {
     setPlaying(false);
     setStep(Math.max(0, Math.min(next, last)));
   };
+  const replay = () => {
+    setStep(0);
+    setPlaying(!reduced);
+  };
+  const togglePlay = () => (step === last ? replay() : setPlaying((p) => !p));
+
+  /** Arrow keys step, R replays, Space plays or pauses. Active while focus is inside the card. */
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const tag = (event.target as HTMLElement).tagName;
+    if (event.key === "ArrowRight") go(step + 1);
+    else if (event.key === "ArrowLeft") go(step - 1);
+    else if (event.key === "r" || event.key === "R") replay();
+    else if (event.key === " " && tag !== "BUTTON" && tag !== "INPUT") togglePlay();
+    else return;
+    event.preventDefault();
+  };
+  const previous = step > 0 ? chips(step - 1, live) : [];
+  const nextTitle = step < last ? def.steps[step + 1].title : null;
+  const changed = current.changed ?? [];
 
   return (
-    <section className="my-8 rounded-md border border-border bg-bg-raised p-4 sm:p-6" aria-label={label}>
-      <header>
-        <h3 className="m-0 text-lg font-medium text-text">
-          <T en={def.title.en} bn={def.title.bn} />
-        </h3>
-        <p className="mb-0 mt-1 text-sm text-text-dim">
-          <T en={def.promise.en} bn={def.promise.bn} />
-        </p>
-        <p className="mb-0 mt-2 text-xs text-text-faint">
-          <T en={`${def.minutes} min · ${def.steps.length} steps`} bn={`${def.minutes} মিনিট · ${def.steps.length}টি ধাপ`} />
-        </p>
-      </header>
+    <div ref={wrap} className="dts-wrap">
+      {expanded ? <div className="dts-backdrop" onClick={() => setExpanded(false)} aria-hidden="true" /> : null}
+      <section
+        className={`dts${expanded ? " dts--focus" : ""}`}
+        style={expanded || bleed === 0 ? undefined : { marginInline: -bleed }}
+        aria-label={label}
+        tabIndex={-1}
+        onKeyDown={onKeyDown}
+      >
+        <header className="dts-head">
+          <div className="dts-head__text">
+            <h3 className="dts-title">
+              <T en={def.title.en} bn={def.title.bn} />
+            </h3>
+            <p className="dts-promise">
+              <T en={def.promise.en} bn={def.promise.bn} />
+            </p>
+          </div>
+          <div className="dts-badges">
+            <span className="dts-badge dts-badge--orange">
+              <Icon name="clock" />
+              <T en={`${def.minutes} min`} bn={`${def.minutes} মিনিট`} />
+            </span>
+            <span className="dts-badge dts-badge--violet">
+              <Icon name="steps" />
+              <T en={`${def.steps.length} steps`} bn={`${def.steps.length}টি ধাপ`} />
+            </span>
+          </div>
+        </header>
 
-      <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0" aria-label={useBn("Live numbers", "লাইভ সংখ্যা")}>
-        {chips(step, live).map((chip) => (
-          <li key={chip.label.en} className="m-0 rounded-md border border-border bg-bg-raised-2 px-3 py-1.5 text-sm">
-            <span className="text-text-faint">
-              <T en={chip.label.en} bn={chip.label.bn} />
-            </span>{" "}
-            <strong className="font-medium text-text tabular-nums">{chip.value}</strong>
-          </li>
-        ))}
-      </ul>
+        <div className="dts-frame">
+          <div className="dts-panel dts-main">
+            <div className="dts-toolbar">
+              <ul className="dts-chips" aria-label={labels.live}>
+                {chips(step, live).map((chip) => {
+                  const before = previous.find((c) => c.label.en === chip.label.en);
+                  const hot = step > 0 && before?.value !== chip.value;
+                  return (
+                    <li key={chip.label.en} className={`dts-chip${hot ? " dts-chip--hot" : ""}`}>
+                      <span className="dts-chip__label">
+                        <ChipGlyph icon={chip.icon} />
+                        <T en={chip.label.en} bn={chip.label.bn} />
+                      </span>
+                      <strong className="dts-chip__value">{chip.value}</strong>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="dts-actions">
+                <button type="button" className="dts-btn" onClick={replay}>
+                  <Icon name="replay" />
+                  <T en="Replay" bn="আবার দেখুন" />
+                </button>
+                <button type="button" className="dts-btn" onClick={togglePlay} disabled={reduced} aria-pressed={playing}>
+                  <Icon name={playing ? "pause" : "play"} />
+                  {playing ? <T en="Pause" bn="থামান" /> : <T en="Play" bn="চালান" />}
+                </button>
+                <button type="button" className="dts-btn dts-btn--icon" onClick={() => setExpanded((e) => !e)} aria-pressed={expanded} aria-label={expanded ? labels.collapse : labels.expand} title={expanded ? labels.collapse : labels.expand}>
+                  <Icon name={expanded ? "collapse" : "expand"} />
+                </button>
+              </div>
+            </div>
 
-      <div className="mt-4">{stage({ step, reduced, onLive: setLive })}</div>
+            <div className="dts-canvas">{stage({ step, reduced, onLive: setLive })}</div>
+            <p className="dts-legend" aria-hidden="true">
+              <span>
+                <i style={{ background: "var(--dts-rust)" }} />
+                <T en="request" bn="অনুরোধ" />
+              </span>
+              <span>
+                <i style={{ background: "var(--dts-green-3)" }} />
+                <T en="response" bn="উত্তর" />
+              </span>
+            </p>
+          </div>
 
-      <div className="mt-4" aria-live="polite">
-        <p className="mb-0 text-xs text-text-faint">
-          <T en={`Step ${step + 1} of ${def.steps.length}`} bn={`ধাপ ${step + 1} / ${def.steps.length}`} />
-        </p>
-        <h4 className="mb-0 mt-1 text-base font-medium text-text">
-          <T en={current.title.en} bn={current.title.bn} />
-        </h4>
-        <p className="mb-0 mt-1 text-sm leading-relaxed text-text-dim">
-          <T en={current.body.en} bn={current.body.bn} />
-        </p>
-        {step === last ? (
-          <p className="mb-0 mt-2 text-sm leading-relaxed text-text-faint">
-            <T en={def.recap.en} bn={def.recap.bn} />
+          <div className={`dts-aside${def.learn ? "" : " dts-aside--solo"}`}>
+            <aside className="dts-panel dts-side" aria-live="polite">
+              <div className="dts-side__top">
+                <p className="dts-side__kicker">
+                  <T en={`Step ${step + 1} / ${def.steps.length}`} bn={`ধাপ ${step + 1} / ${def.steps.length}`} />
+                </p>
+                {step === last ? (
+                  <span className="dts-badge dts-badge--green">
+                    <T en="Done" bn="শেষ" />
+                  </span>
+                ) : null}
+              </div>
+              <h4 className="dts-side__title">
+                <T en={current.title.en} bn={current.title.bn} />
+              </h4>
+              <p className="dts-side__body">
+                <T en={current.body.en} bn={current.body.bn} />
+              </p>
+              {changed.length > 0 ? (
+                <div className="dts-changed">
+                  <p className="dts-side__kicker">
+                    <T en="What changed" bn="কী বদলাল" />
+                  </p>
+                  <ul>
+                    {changed.map((item) => (
+                      <li key={item.text.en} className="dts-hop">
+                        <span className={`dts-changed__mark dts-changed__mark--${item.kind}`}>
+                          <Icon name={item.kind === "add" ? "plus" : "change"} />
+                        </span>
+                        <span>
+                          <T en={item.text.en} bn={item.text.bn} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {step === last ? (
+                <div className="dts-idea">
+                  <p className="dts-idea__label">
+                    <T en="Key idea" bn="মূল কথা" />
+                  </p>
+                  <p className="dts-idea__text">
+                    <T en={def.recap.en} bn={def.recap.bn} />
+                  </p>
+                </div>
+              ) : null}
+              <div className="dts-nav">
+                <button type="button" className="dts-btn" onClick={() => go(step - 1)} disabled={step === 0}>
+                  <Icon name="back" />
+                  <T en="Back" bn="পেছনে" />
+                </button>
+                {nextTitle ? (
+                  <button type="button" className="dts-btn dts-btn--primary" onClick={() => go(step + 1)}>
+                    <span>
+                      <T en="Next: " bn="পরের: " />
+                      <T en={nextTitle.en} bn={nextTitle.bn} />
+                    </span>
+                    <Icon name="next" />
+                  </button>
+                ) : (
+                  <button type="button" className="dts-btn dts-btn--primary" onClick={replay}>
+                    <span>
+                      <T en="Replay" bn="আবার দেখুন" />
+                    </span>
+                    <Icon name="replay" />
+                  </button>
+                )}
+              </div>
+            </aside>
+
+            {def.learn ? (
+              <div className="dts-panel dts-learn">
+                <p className="dts-side__kicker">
+                  <T en="You’ll learn" bn="আপনি শিখবেন" />
+                </p>
+                <ul>
+                  {def.learn.map((item) => {
+                    const done = step >= item.step;
+                    return (
+                      <li key={item.text.en} data-done={done ? "true" : undefined}>
+                        <span className="dts-learn__box" aria-hidden="true">
+                          {done ? <Icon name="tick" /> : null}
+                        </span>
+                        <span>
+                          <T en={item.text.en} bn={item.text.bn} />
+                        </span>
+                        <span className="sr-only">{done ? "✓" : ""}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <nav className="dts-panel dts-steps" aria-label={labels.steps}>
+          <p className="dts-steps__head">
+            <span>
+              <T en="In this lesson" bn="এই পাঠে" />
+            </span>
+            <span>
+              <T en={`Step ${step + 1} of ${def.steps.length}`} bn={`ধাপ ${step + 1} / ${def.steps.length}`} />
+            </span>
           </p>
-        ) : null}
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-outline" onClick={() => go(step - 1)} disabled={step === 0}>
-          <T en="Back" bn="পেছনে" />
-        </button>
-        <button type="button" className="btn btn-outline" onClick={() => go(step + 1)} disabled={step === last}>
-          <T en="Next" bn="পরের ধাপ" />
-        </button>
-        {step === last ? (
-          <button type="button" className="btn btn-outline" onClick={() => go(0)}>
-            <T en="Replay" bn="আবার দেখুন" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => setPlaying((p) => !p)}
-            disabled={reduced}
-            aria-pressed={playing}
-          >
-            {playing ? <T en="Pause" bn="থামান" /> : <T en="Play" bn="চালান" />}
-          </button>
-        )}
-        <ol className="m-0 ml-auto flex list-none items-center gap-1.5 p-0" aria-label={useBn("Steps", "ধাপ")}>
-          {def.steps.map((s, i) => (
-            <li key={s.title.en} className="m-0">
-              <button
-                type="button"
-                onClick={() => go(i)}
-                aria-label={`${i + 1}. ${s.title.en}`}
-                aria-current={i === step ? "step" : undefined}
-                className={`block h-2.5 w-2.5 rounded-full border ${
-                  i === step ? "border-accent bg-accent" : i < step ? "border-accent bg-transparent" : "border-border-strong bg-transparent"
-                }`}
-              />
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+          <ol className="dts-steps__list">
+            {def.steps.map((item, i) => (
+              <li key={item.title.en} className="dts-steps__item" data-done={i <= step && i > 0 ? "true" : undefined} aria-current={i === step ? "step" : undefined}>
+                <button
+                  type="button"
+                  className="dts-dot"
+                  onClick={() => go(i)}
+                  aria-label={`${i + 1}. ${item.title.en}`}
+                  aria-current={i === step ? "step" : undefined}
+                  data-done={i < step ? "true" : undefined}
+                >
+                  {i + 1}
+                </button>
+                <span className="dts-steps__label">
+                  <T en={item.title.en} bn={item.title.bn} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </section>
+    </div>
   );
 }
