@@ -16,13 +16,26 @@ import {
 
 test("every visual has an English and a Bangla text for the title, the promise, the recap, and each step", () => {
   for (const def of Object.values(VISUAL_DEFS)) {
-    const texts = [def.title, def.promise, def.recap, ...def.steps.flatMap((s) => [s.title, s.body])];
+    const texts = [
+      def.title,
+      def.promise,
+      def.recap,
+      ...def.steps.flatMap((s) => [s.title, s.body, ...(s.changed ?? []).map((c) => c.text)]),
+      ...(def.learn ?? []).map((l) => l.text),
+    ];
     for (const t of texts) {
       assert.ok(t.en.trim().length > 0, `${def.id}: empty English text`);
       assert.ok(t.bn.trim().length > 0, `${def.id}: empty Bangla text`);
       assert.match(t.bn, /[\u0980-\u09FF]/, `${def.id}: the Bangla text has no Bangla letters: ${t.bn}`);
     }
     assert.ok(def.steps.length >= 5 && def.steps.length <= 8, `${def.id}: 5 to 8 steps`);
+  }
+});
+
+test("learn lines point at a real step, and a change is an add or a change", () => {
+  for (const def of Object.values(VISUAL_DEFS)) {
+    for (const item of def.learn ?? []) assert.ok(item.step >= 0 && item.step < def.steps.length, `${def.id}: learn step`);
+    for (const step of def.steps) for (const c of step.changed ?? []) assert.ok(c.kind === "add" || c.kind === "change");
   }
 });
 

@@ -6,11 +6,19 @@
 
 export type Text = { en: string; bn: string };
 
+/** One line of "What changed": `add` is a new fact of this step, `change` is a fact that moved. */
+export type VisualChange = { kind: "add" | "change"; text: Text };
+
 export type VisualStep = {
   title: Text;
   /** The caption: one idea, in plain words. */
   body: Text;
+  /** Optional. What is new on the stage at this step, one short line each. */
+  changed?: readonly VisualChange[];
 };
+
+/** One line of "You'll learn". It is ticked from `step` (0-based) on. */
+export type VisualLearn = { text: Text; step: number };
 
 export type VisualDef = {
   id: string;
@@ -22,6 +30,8 @@ export type VisualDef = {
   steps: readonly VisualStep[];
   /** What the reader has seen when the last step ends. */
   recap: Text;
+  /** Optional. The goals of the lesson; each is ticked when its step is reached. */
+  learn?: readonly VisualLearn[];
 };
 
 import { DEF as acidBase } from "./def-acid-base.ts";
