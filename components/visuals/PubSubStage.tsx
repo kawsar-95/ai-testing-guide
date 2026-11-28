@@ -4,146 +4,131 @@ import { useState } from "react";
 import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import { DEFAULT_SUBS, LIVE_STEP, MAX_SUBS, MIN_SUBS, NAMES, directSends, sceneFor } from "@/lib/visuals/pub-sub";
+import type { IconName } from "./icons";
+import { IsoCube, IsoDefs, Link, Pill, SvgT, Tile, Traveller, linkPath } from "./iso";
 import type { StageProps } from "./StepVisual";
 
-const WIDTH = 360;
-const HEIGHT = 260;
-const MID = HEIGHT / 2;
-const PUB_X = 14;
-const PUB_W = 78;
-const TOPIC_X = 142;
-const TOPIC_W = 60;
-const SUB_X = 262;
-const SUB_W = 88;
+const PUB = { x: 110, y: 250, w: 52 };
+const TOPIC = { x: 390, y: 250, w: 52 };
+const SUB_X = 590;
+const SUB_ICONS: readonly IconName[] = ["tick", "user", "steps", "db", "globe", "server"];
 
 /** The publisher, the topic, and the subscriptions of the pub-sub visual. */
 export function PubSubStage({ step, reduced, onLive }: StageProps) {
   const [subs, setSubs] = useState(DEFAULT_SUBS);
   const live = step === LIVE_STEP;
   const scene = sceneFor(step, live ? subs : DEFAULT_SUBS);
-  const transition = reduced ? undefined : "fill 340ms cubic-bezier(.2,.7,.2,1), stroke 340ms cubic-bezier(.2,.7,.2,1), opacity 340ms";
 
-  const publisher = useBn("publisher", "পাবলিশার");
-  const topic = useBn("topic", "টপিক");
-  const names = [useBn(NAMES[0].en, NAMES[0].bn), useBn(NAMES[1].en, NAMES[1].bn), useBn(NAMES[2].en, NAMES[2].bn)];
-  const downWord = useBn("down", "বন্ধ");
-  const ackLost = useBn("ack lost", "অ্যাক হারাল");
-  const sendsWord = useBn("sends", "পাঠায়");
-  const topicWord = useBn("with a topic", "টপিকে");
-  const directWord = useBn("direct", "সরাসরি");
-  const nameOf = (i: number) => (i < names.length ? names[i] : `#${i + 1}`);
+  const label = useBn(
+    `Publisher, ${scene.broker ? "topic, " : ""}${scene.subs} subscribers, ${scene.copies} copies`,
+    `পাবলিশার, ${scene.broker ? "টপিক, " : ""}${scene.subs}টি সাবস্ক্রাইবার, ${scene.copies}টি কপি`,
+  );
+  const sliderLabel = useBn("Number of subscriptions", "সাবস্ক্রিপশনের সংখ্যা");
+  const groupLabel = useBn("Subscriptions", "সাবস্ক্রিপশন");
 
-  const gap = Math.min(48, 200 / Math.max(scene.subs, 1));
-  const rowY = (i: number) => MID + (i - (scene.subs - 1) / 2) * gap;
-  const boxH = Math.min(34, gap - 6);
+  const n = scene.subs;
+  const subW = n <= 3 ? 40 : n <= 4 ? 36 : 32;
+  const gap = n <= 1 ? 0 : Math.min(110, 380 / (n - 1));
+  const rowY = (i: number) => 250 + (i - (n - 1) / 2) * gap;
+  const reachedAll = scene.copies > 0 || scene.direct;
+
+  const pubOut: readonly [number, number] = [PUB.x + PUB.w + 10, PUB.y];
+  const topicIn: readonly [number, number] = [TOPIC.x - TOPIC.w - 10, TOPIC.y];
+  const topicOut: readonly [number, number] = [TOPIC.x + TOPIC.w + 10, TOPIC.y];
+  const BEND = 0.06;
 
   return (
     <div>
-      <svg
-        role="img"
-        aria-label={`Publisher, ${scene.broker ? "topic, " : ""}${scene.subs} subscribers, ${scene.copies} copies`}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="mx-auto block h-auto w-full max-w-sm"
-        fontSize="12"
-      >
-        {/* Publisher */}
-        <rect x={PUB_X} y={MID - 22} width={PUB_W} height="44" rx="8" fill="var(--bg-raised-2)" stroke="var(--accent)" strokeWidth="2" />
-        <text x={PUB_X + PUB_W / 2} y={MID + 4} textAnchor="middle" fill="var(--text)" fontSize="11" fontWeight={600}>
-          {publisher}
-        </text>
-        <text x={PUB_X + PUB_W / 2} y={MID - 32} textAnchor="middle" fill="var(--accent)" fontSize="11" fontWeight={600}>
-          {scene.publisherSends}×
-        </text>
+      <svg role="img" aria-label={label} viewBox="0 0 800 500" fontFamily="inherit">
+        <IsoDefs />
+        <Tile x={PUB.x} y={PUB.y + PUB.w * 0.75} w={PUB.w * 1.55} active={step === 0} />
+        {scene.broker ? <Tile x={TOPIC.x} y={TOPIC.y + TOPIC.w * 0.75} w={TOPIC.w * 1.55} active={step === 1 || step === 2} /> : null}
+        {Array.from({ length: n }, (_, i) => (
+          <Tile key={i} x={SUB_X} y={rowY(i) + subW * 0.7} w={subW * 1.4} active={reachedAll && scene.down !== i && scene.lostAck !== i && !scene.direct} />
+        ))}
 
-        {/* Topic */}
+        {/* Publisher to topic */}
         {scene.broker ? (
           <g>
-            <line x1={PUB_X + PUB_W} y1={MID} x2={TOPIC_X} y2={MID} stroke="var(--accent)" strokeWidth="2" />
-            <circle cx={PUB_X + PUB_W + 20} cy={MID} r="6" fill="var(--accent)" style={{ transition }} />
-            <rect x={TOPIC_X} y={MID - 26} width={TOPIC_W} height="52" rx="10" fill="var(--bg-raised-2)" stroke="var(--accent-2)" strokeWidth="2" />
-            <text x={TOPIC_X + TOPIC_W / 2} y={MID + 4} textAnchor="middle" fill="var(--text)" fontSize="11" fontWeight={600}>
-              {topic}
-            </text>
+            <Link id="pubsub-link-topic" from={pubOut} to={topicIn} state="request" bend={BEND} />
+            {!reduced ? <Traveller path={linkPath(pubOut, topicIn, BEND)} /> : null}
           </g>
         ) : null}
+        {step === 0 ? <Pill className="dts-hop" x={250} y={318} en="answer submitted" bn="answer submitted" /> : null}
 
-        {/* Subscriptions */}
-        {Array.from({ length: scene.subs }, (_, i) => {
+        {/* Links to the subscriptions */}
+        {Array.from({ length: n }, (_, i) => {
+          const isDown = scene.down === i;
+          const lost = scene.lostAck === i;
+          const from = scene.direct ? pubOut : topicOut;
+          const to: readonly [number, number] = [SUB_X - subW - 8, rowY(i)];
+          const state = scene.direct ? "request" : !reachedAll ? "idle" : isDown ? "skipped" : lost ? "request" : "response";
+          const path = linkPath(from, to, BEND);
+          const showDot = !reduced && reachedAll && !isDown;
+          return (
+            <g key={i}>
+              <Link id={`pubsub-link-${i}`} from={from} to={to} state={state} bend={BEND} />
+              {showDot ? <Traveller path={path} reverse={state === "response"} colour={state === "response" ? "#4f9a58" : "#d0683a"} /> : null}
+            </g>
+          );
+        })}
+
+        {/* Objects */}
+        <IsoCube x={PUB.x} y={PUB.y} w={PUB.w} tone="yellow" icon="server" active={step === 0} lines={[<SvgT key="p" en="Publisher" bn="পাবলিশার" />]} />
+        <Pill className="dts-hop" x={PUB.x} y={PUB.y - PUB.w * 1.155 - 20} en={`sends ${scene.publisherSends}`} bn={`পাঠায় ${scene.publisherSends}`} tone={scene.direct ? "paper" : "green"} />
+
+        {scene.broker ? (
+          <g>
+            <IsoCube x={TOPIC.x} y={TOPIC.y} w={TOPIC.w} tone="blue" icon="level" active={step === 1 || step === 2} lines={[<SvgT key="t" en="Topic" bn="টপিক" />]} />
+            {scene.copies > 0 ? <Pill className="dts-hop" x={TOPIC.x} y={TOPIC.y + TOPIC.w * 1.155 + 24} en={`${scene.copies} copies`} bn={`${scene.copies}টি কপি`} tone="green" /> : null}
+          </g>
+        ) : (
+          <Pill className="dts-hop" x={TOPIC.x} y={80} en="no broker" bn="ব্রোকার নেই" />
+        )}
+
+        {Array.from({ length: n }, (_, i) => {
           const y = rowY(i);
           const isDown = scene.down === i;
           const lost = scene.lostAck === i;
           const got = scene.deliveries[i] ?? 0;
           const acked = scene.copies > 0 && !isDown && !lost;
-          const color = isDown ? "var(--danger)" : lost ? "var(--warn)" : acked ? "var(--good)" : "var(--border-strong)";
-          const fromX = scene.broker ? TOPIC_X + TOPIC_W : PUB_X + PUB_W;
-          const fromY = scene.broker ? MID : MID;
+          const name = i < NAMES.length ? NAMES[i] : { en: `#${i + 1}`, bn: `#${i + 1}` };
+          const status = isDown
+            ? { en: "down", bn: "বন্ধ" }
+            : lost
+              ? { en: `ack lost · ×${got}`, bn: `অ্যাক হারাল · ×${got}` }
+              : acked
+                ? { en: "✓ ack", bn: "✓ অ্যাক" }
+                : scene.direct
+                  ? { en: "✓ got it", bn: "✓ পেয়েছে" }
+                  : null;
           return (
             <g key={i}>
-              <line
-                x1={fromX}
-                y1={fromY}
-                x2={SUB_X}
-                y2={y}
-                stroke={scene.direct ? "var(--warn)" : "var(--accent-2)"}
-                strokeWidth="1.5"
-                strokeDasharray={isDown ? "4 4" : undefined}
-                opacity={isDown ? 0.5 : 1}
-                style={{ transition }}
-              />
-              <rect x={SUB_X} y={y - boxH / 2} width={SUB_W} height={boxH} rx="7" fill="var(--bg-raised-2)" stroke={color} strokeWidth="2" strokeDasharray={isDown ? "4 3" : undefined} style={{ transition }} />
-              <text x={SUB_X + 8} y={y + 4} fill="var(--text)" fontSize="11" fontWeight={600}>
-                {nameOf(i)}
-              </text>
-              {got > 0 ? (
-                <text x={SUB_X + SUB_W - 8} y={y + 4} textAnchor="end" fill={color} fontSize="11" fontWeight={600}>
-                  {got > 1 ? `×${got}` : isDown ? "" : "✓"}
-                </text>
-              ) : null}
-              {isDown ? (
-                <text x={SUB_X + SUB_W - 8} y={y + 4} textAnchor="end" fill="var(--danger)" fontSize="11" fontWeight={600}>
-                  {downWord}
-                </text>
-              ) : null}
-              {lost ? (
-                <text x={SUB_X + SUB_W / 2} y={y + boxH / 2 + 13} textAnchor="middle" fill="var(--warn)" fontSize="11">
-                  {ackLost}
-                </text>
-              ) : null}
+              <IsoCube x={SUB_X} y={y} w={subW} tone={lost ? "yellow" : "green"} icon={SUB_ICONS[i % SUB_ICONS.length]} active={reachedAll && !isDown} dim={isDown} lines={[]} />
+              <Pill x={SUB_X + 100} y={y - 12} en={name.en} bn={name.bn} />
+              {status ? <Pill className="dts-hop" x={SUB_X + 100} y={y + 17} en={status.en} bn={status.bn} tone={acked || scene.direct ? "green" : "paper"} /> : null}
             </g>
           );
         })}
 
-        {/* Footer line */}
-        {live ? (
-          <text x={WIDTH / 2} y={HEIGHT - 6} textAnchor="middle" fill="var(--text-dim)" fontSize="11">
-            {topicWord} {scene.publisherSends} · {directWord} {directSends(scene.subs)}
-          </text>
-        ) : null}
-        {scene.direct ? (
-          <text x={WIDTH / 2} y={HEIGHT - 6} textAnchor="middle" fill="var(--warn)" fontSize="11">
-            {publisher} {sendsWord} {scene.publisherSends}
-          </text>
-        ) : null}
+        {live ? <Pill className="dts-hop" x={400} y={474} en={`with a topic ${scene.publisherSends} · direct ${directSends(scene.subs)}`} bn={`টপিকে ${scene.publisherSends} · সরাসরি ${directSends(scene.subs)}`} /> : null}
       </svg>
       {live ? (
-        <div className="mt-3">
-          <label className="flex flex-col gap-1 text-sm text-[var(--text-dim)]">
-            <span>
-              <T en="Subscriptions" bn="সাবস্ক্রিপশন" />: <strong className="text-[var(--text)]">{subs}</strong>
-            </span>
+        <div className="dts-controls" role="group" aria-label={groupLabel}>
+          <label>
+            <T en="Subscriptions" bn="সাবস্ক্রিপশন" />: <strong>{subs}</strong>{" "}
             <input
               type="range"
               min={MIN_SUBS}
               max={MAX_SUBS}
               step={1}
               value={subs}
-              aria-label="Number of subscriptions"
+              aria-label={sliderLabel}
               onChange={(e) => {
                 const next = Number(e.target.value);
                 setSubs(next);
                 onLive(next);
               }}
-              className="w-full"
             />
           </label>
         </div>
