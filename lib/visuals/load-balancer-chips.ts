@@ -15,10 +15,10 @@ export function loadBalancerChips(step: number, live: unknown): readonly Chip[] 
   const algorithm = STEP_ALGORITHM[at] ?? choice;
   const sim = simulate(algorithm, STEP_TICKS[at]);
   const name = algorithm === "round-robin" ? { en: "Round Robin", bn: "Round Robin" } : { en: "Least Connections", bn: "Least Connections" };
-  const speed: Chip = { label: { en: "Ticks per request", bn: "প্রতি request-এ tick" }, value: join(SERVICE_TICKS) };
+  const speed: Chip = { label: { en: "Ticks per request", bn: "প্রতি request-এ tick" }, value: join(SERVICE_TICKS), icon: "clock" };
   const queue: Chip = { label: { en: "Queue", bn: "Queue" }, value: join(sim.queue) };
   const longest: Chip = { label: { en: "Longest queue", bn: "সবচেয়ে লম্বা queue" }, value: String(longestQueue(sim)) };
-  if (at === 0) return [{ label: { en: "Servers", bn: "সার্ভার" }, value: String(SERVER_COUNT) }, speed, { label: { en: "Requests", bn: "Request" }, value: String(TOTAL_REQUESTS) }];
+  if (at === 0) return [{ label: { en: "Servers", bn: "সার্ভার" }, value: String(SERVER_COUNT), icon: "server" }, speed, { label: { en: "Requests", bn: "Request" }, value: String(TOTAL_REQUESTS) }];
   if (at === 1) return [{ label: { en: "Sent", bn: "পাঠানো" }, value: join(sim.sent) }, queue];
   if (at === 2 || at === 3) return [queue, longest];
   if (at === 4) return [{ label: { en: `Longest queue, ${name.en}`, bn: `সবচেয়ে লম্বা queue, ${name.bn}` }, value: String(longestQueue(sim)) }];
