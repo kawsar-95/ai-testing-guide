@@ -11,9 +11,9 @@ export function databaseReplicationChips(step: number, live: unknown): readonly 
   const target = TOGGLE_STEPS.includes(step) ? choice : DEFAULT_TARGET;
   const scene = sceneFor(step, target);
   const total = 1 + REPLICAS;
-  const copies: Chip = { label: { en: "Servers with the payment", bn: "payment আছে যে server-এ" }, value: `${scene.copies} / ${total}` };
-  const time: Chip = { label: { en: "Time after the write", bn: "write-এর পরে সময়" }, value: `${scene.t} s` };
-  const lag: Chip = { label: { en: "Replication lag", bn: "replication lag" }, value: `${LAG_S} s` };
+  const copies: Chip = { label: { en: "Servers with the payment", bn: "payment আছে যে server-এ" }, value: `${scene.copies} / ${total}`, icon: "server" };
+  const time: Chip = { label: { en: "Time after the write", bn: "write-এর পরে সময়" }, value: `${scene.t} s`, icon: "clock" };
+  const lag: Chip = { label: { en: "Replication lag", bn: "replication lag" }, value: `${LAG_S} s`, icon: "clock" };
   if (step === 0) return [{ label: { en: "Primary + replicas", bn: "primary + replica" }, value: `1 + ${REPLICAS}` }, copies];
   if (step === 1) return [copies, time];
   if (step === 2) return [copies, time, lag];
