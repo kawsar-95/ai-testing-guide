@@ -12,7 +12,7 @@ export function slaSloSliChips(step: number, live: unknown): readonly Chip[] {
   const scene = sceneFor(step, step === LAST_STEP ? slider : DEFAULT_FAILED);
   const f = clampFailed(scene.failed);
   const sli: Chip = { label: { en: "SLI", bn: "SLI" }, value: `${sliPercent(f)}%` };
-  if (step === 0) return [sli, { label: { en: "Requests", bn: "রিকুয়েস্ট" }, value: fmt(REQUESTS) }];
+  if (step === 0) return [sli, { label: { en: "Requests", bn: "রিকুয়েস্ট" }, value: fmt(REQUESTS), icon: "server" }];
   if (step === 1) return [sli, { label: { en: "SLO", bn: "SLO" }, value: "99.5%" }];
   if (step === 2) return [sli, { label: { en: "SLA", bn: "SLA" }, value: "99%" }];
   if (step === 3) return [{ label: { en: "Error budget", bn: "এরর বাজেট" }, value: fmt(BUDGET) }, { label: { en: "Budget", bn: "বাজেট" }, value: "0.5%" }];
