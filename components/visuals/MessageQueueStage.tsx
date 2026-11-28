@@ -4,11 +4,16 @@ import { useState } from "react";
 import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import { BURST, DEFAULT_CONSUMERS, MAX_CONSUMERS, MIN_CONSUMERS, SLIDER_STEP, sceneFor } from "@/lib/visuals/message-queue";
+import { IsoCube, IsoDefs, Link, Pill, SvgT, Tile, Traveller, linkPath } from "./iso";
 import type { StageProps } from "./StepVisual";
 
-const WIDTH = 360;
-const HEIGHT = 210;
-const SLOT = 26;
+const API = { x: 110, y: 250, w: 44 };
+const QUEUE = { x: 380, y: 250 };
+const CONS_X = 590;
+const CONS_W = 24;
+const SLOT = 28;
+const GAP = 4;
+const BEND = 0.06;
 
 /** The producer, the queue, and the consumers of the message-queue visual. */
 export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
@@ -17,88 +22,110 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
   const scene = sceneFor(step, consumers);
   const transition = reduced ? undefined : "fill 300ms ease, stroke 300ms ease, opacity 300ms ease";
 
-  const producer = useBn("API", "API");
-  const queueLabel = useBn("Queue", "Queue");
-  const consumersLabel = useBn("Consumers", "Consumer");
-  const doneLabel = useBn("done", "শেষ");
+  const label = useBn(
+    `Queue with ${scene.waiting} waiting jobs, ${scene.active} taken, ${scene.done} done`,
+    `Queue-তে ${scene.waiting}টি অপেক্ষমাণ job, ${scene.active}টি নেওয়া, ${scene.done}টি শেষ`,
+  );
   const sliderLabel = useBn("Consumers", "Consumer সংখ্যা");
+  const groupLabel = useBn("Consumers", "Consumer");
 
-  // The queue: 12 slots in 4 columns. Jobs wait from the first slot on.
-  const slotX = (i: number) => 112 + (i % 4) * (SLOT + 4);
-  const slotY = (i: number) => 58 + Math.floor(i / 4) * (SLOT + 4);
-  const workerY = (i: number) => 40 + i * 24;
+  const rowY = (i: number) => 250 + (i - (MAX_CONSUMERS - 1) / 2) * 64;
+  const apiOut: readonly [number, number] = [API.x + API.w + 12, API.y];
+  const queueIn: readonly [number, number] = [QUEUE.x - 110, QUEUE.y];
+  const queueOut: readonly [number, number] = [QUEUE.x + 100, QUEUE.y];
+  const cols = 4;
+  const slotPos = (i: number): [number, number] => [(i % cols) * (SLOT + GAP), Math.floor(i / cols) * (SLOT + GAP)];
+  const gridW = cols * SLOT + (cols - 1) * GAP;
+  const gridH = (BURST / cols) * SLOT + (BURST / cols - 1) * GAP;
 
   return (
     <div>
-      <svg
-        role="img"
-        aria-label={`Queue with ${scene.waiting} waiting jobs, ${scene.active} taken, ${scene.done} done`}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="mx-auto block h-auto w-full max-w-sm"
-        fontSize="12"
-      >
-        {/* Producer */}
-        <rect x="8" y="78" width="60" height="44" rx="8" fill="var(--bg-raised-2)" stroke="var(--accent)" strokeWidth="1.5" />
-        <text x="38" y="105" textAnchor="middle" fill="var(--text)" fontWeight={600}>{producer}</text>
-        {step <= 1 ? (
-          <text x="38" y="142" textAnchor="middle" fill="var(--good)" fontWeight={600}>202</text>
-        ) : null}
-        <path d="M70 100 H108" stroke="var(--text-faint)" strokeWidth="1.5" fill="none" />
+      <svg role="img" aria-label={label} viewBox="0 0 800 500" fontFamily="inherit">
+        <IsoDefs />
+        <Tile x={API.x} y={API.y + API.w * 0.75} w={API.w * 1.55} active={step <= 1} />
+        <Tile x={QUEUE.x} y={QUEUE.y + 24} w={230} active={scene.waiting > 0} />
+        {Array.from({ length: MAX_CONSUMERS }, (_, i) => (
+          <Tile key={i} x={CONS_X} y={rowY(i) + CONS_W * 0.7} w={CONS_W * 1.4} active={i < scene.active} />
+        ))}
 
-        {/* Queue */}
-        <rect x="106" y="34" width="132" height="124" rx="10" fill="var(--bg-raised)" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="172" y="50" textAnchor="middle" fill="var(--text-dim)" fontSize="11">{queueLabel} · {scene.waiting}</text>
-        {Array.from({ length: BURST }, (_, i) => {
-          const full = i < scene.waiting;
-          return (
-            <rect
-              key={i}
-              x={slotX(i) + 3}
-              y={slotY(i)}
-              width={SLOT}
-              height={SLOT}
-              rx="5"
-              fill={full ? "var(--accent)" : "none"}
-              stroke={full ? "var(--accent)" : "var(--text-faint)"}
-              strokeWidth="1.5"
-              strokeDasharray={full ? undefined : "3 3"}
-              style={{ transition }}
-            />
-          );
-        })}
-        {scene.crashed ? (
-          <text x="172" y="172" textAnchor="middle" fill="var(--warn)" fontSize="11">↩ 1</text>
-        ) : null}
-        <path d="M240 100 H262" stroke="var(--text-faint)" strokeWidth="1.5" fill="none" />
+        {/* API to queue */}
+        <Link id="mq-link-in" from={apiOut} to={queueIn} state="request" bend={BEND} />
+        {!reduced ? <Traveller path={linkPath(apiOut, queueIn, BEND)} /> : null}
 
-        {/* Consumers */}
-        <text x="306" y="30" textAnchor="middle" fill="var(--text-dim)" fontSize="11">{consumersLabel} · {scene.consumers}</text>
+        {/* Queue to consumers */}
         {Array.from({ length: MAX_CONSUMERS }, (_, i) => {
           const present = i < scene.consumers;
           const busy = i < scene.active;
           const dead = scene.crashed && i === scene.consumers - 1;
-          const color = dead ? "var(--danger)" : busy ? "var(--good)" : "var(--text-faint)";
+          const to: readonly [number, number] = [CONS_X - CONS_W - 10, rowY(i)];
+          if (!present) return null;
+          const state = dead ? "skipped" : busy ? "response" : "idle";
           return (
-            <g key={i} opacity={present ? 1 : 0.18} style={{ transition: reduced ? undefined : "opacity 300ms ease" }}>
-              <rect x="264" y={workerY(i)} width="84" height="20" rx="5" fill="none" stroke={color} strokeWidth="1.5" strokeDasharray={busy || dead ? undefined : "3 3"} style={{ transition }} />
-              <text x="306" y={workerY(i) + 14} textAnchor="middle" fill={color} fontSize="11">
-                {dead ? "✕" : busy ? "▶" : "·"} #{i + 1}
-              </text>
+            <g key={i}>
+              <Link id={`mq-link-${i}`} from={queueOut} to={to} state={state} bend={BEND} />
+              {!reduced && busy ? <Traveller path={linkPath(queueOut, to, BEND)} colour="#4f9a58" /> : null}
             </g>
           );
         })}
 
+        {/* API */}
+        <IsoCube x={API.x} y={API.y} w={API.w} tone="yellow" icon="server" active={step <= 1} lines={[<SvgT key="a" en="API" bn="API" />]} />
+        {step <= 1 ? <Pill className="dts-hop" x={API.x} y={API.y - API.w * 1.155 - 22} en="202 Accepted" bn="202 Accepted" tone="green" /> : null}
+
+        {/* Queue: slots drawn flat on the tile, turned into the iso plane */}
+        <g transform={`translate(${QUEUE.x} ${QUEUE.y + 6}) scale(1 0.5) rotate(45) translate(${-gridW / 2} ${-gridH / 2})`}>
+          {Array.from({ length: BURST }, (_, i) => {
+            const full = i < scene.waiting;
+            const [sx, sy] = slotPos(i);
+            return (
+              <rect
+                key={i}
+                x={sx}
+                y={sy}
+                width={SLOT}
+                height={SLOT}
+                rx="4"
+                fill={full ? "#d0683a" : "#fffdf8"}
+                stroke={full ? "#46413b" : "#8a8277"}
+                strokeWidth="1.5"
+                strokeDasharray={full ? undefined : "3 3"}
+                style={{ transition }}
+              />
+            );
+          })}
+        </g>
+        <Pill className="dts-hop" x={QUEUE.x} y={QUEUE.y - 78} en={`Queue · ${scene.waiting} waiting`} bn={`Queue · ${scene.waiting}টি অপেক্ষায়`} tone={scene.waiting > 0 ? "paper" : "green"} />
+        {scene.crashed ? <Pill className="dts-hop" x={QUEUE.x} y={QUEUE.y + 88} en="↩ 1 back in queue" bn="↩ 1টি queue-তে ফিরেছে" /> : null}
+
+        {/* Consumers */}
+        {Array.from({ length: MAX_CONSUMERS }, (_, i) => {
+          const present = i < scene.consumers;
+          const busy = i < scene.active;
+          const dead = scene.crashed && i === scene.consumers - 1;
+          const y = rowY(i);
+          const st = dead ? { en: "crashed", bn: "crash" } : busy ? { en: "working", bn: "কাজ করছে" } : { en: "idle", bn: "অলস" };
+          return (
+            <g key={i}>
+              <IsoCube x={CONS_X} y={y} w={CONS_W} tone={dead ? "yellow" : "green"} icon={dead ? "change" : "server"} active={busy} dim={!present} lines={[]} />
+              {present ? <Pill className="dts-hop" x={CONS_X + 100} y={y} en={`#${i + 1} ${st.en}`} bn={`#${i + 1} ${st.bn}`} tone={busy ? "green" : "paper"} /> : null}
+            </g>
+          );
+        })}
+        <Pill className="dts-hop" x={CONS_X + 50} y={40} en={`Consumers · ${scene.consumers}`} bn={`Consumer · ${scene.consumers}`} />
+
         {/* Footer */}
-        <text x="180" y="196" textAnchor="middle" fill="var(--text-dim)" fontSize="11">
-          {scene.workersOn ? `${doneLabel} ${scene.done} / ${scene.total} · ${scene.seconds} s` : `${scene.waiting} / ${scene.total}`}
-        </text>
+        <Pill
+          className="dts-hop"
+          x={QUEUE.x}
+          y={474}
+          en={scene.workersOn ? `done ${scene.done} / ${scene.total} · ${scene.seconds} s` : `${scene.waiting} / ${scene.total}`}
+          bn={scene.workersOn ? `শেষ ${scene.done} / ${scene.total} · ${scene.seconds} s` : `${scene.waiting} / ${scene.total}`}
+        />
       </svg>
       {live ? (
-        <div className="mt-3">
-          <label className="flex flex-col gap-1 text-sm text-[var(--text-dim)]">
-            <span>
-              <T en="Consumers" bn="Consumer সংখ্যা" />: <strong className="text-[var(--text)]">{consumers}</strong>
-            </span>
+        <div className="dts-controls" role="group" aria-label={groupLabel}>
+          <label>
+            <T en="Consumers" bn="Consumer সংখ্যা" />: <strong>{consumers}</strong>{" "}
             <input
               type="range"
               min={MIN_CONSUMERS}
@@ -111,7 +138,6 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
                 setConsumers(next);
                 onLive(next);
               }}
-              className="w-full"
             />
           </label>
         </div>
