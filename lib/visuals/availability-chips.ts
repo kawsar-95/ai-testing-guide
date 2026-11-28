@@ -26,26 +26,26 @@ function pickedIndex(live: unknown): number {
 export function availabilityChips(step: number, live: unknown): readonly Chip[] {
   const index = pickedIndex(live);
   const ppm = NINES_PPM[index]!;
-  const target: Chip = { label: { en: "Target", bn: "টার্গেট" }, value: `${percentText(ppm)} %` };
+  const target: Chip = { label: { en: "Target", bn: "টার্গেট" }, value: `${percentText(ppm)} %`, icon: "server" };
   switch (step) {
     case 0: {
       const base = NINES_PPM[DEFAULT_NINES]!;
       return [
-        { label: { en: "Availability", bn: "অ্যাভেইলেবিলিটি" }, value: `${percentText(base)} %` },
-        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(base, YEAR_MINUTES)) },
+        { label: { en: "Availability", bn: "অ্যাভেইলেবিলিটি" }, value: `${percentText(base)} %`, icon: "server" },
+        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(base, YEAR_MINUTES)), icon: "clock" },
       ];
     }
     case 1:
       return [
         target,
-        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(ppm, YEAR_MINUTES)) },
-        { label: { en: "Downtime / month", bn: "ডাউনটাইম / মাস" }, value: durationText(downtimeMinutes(ppm, MONTH_MINUTES)) },
-        { label: { en: "Downtime / day", bn: "ডাউনটাইম / দিন" }, value: durationText(downtimeMinutes(ppm, DAY_MINUTES)) },
+        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(ppm, YEAR_MINUTES)), icon: "clock" },
+        { label: { en: "Downtime / month", bn: "ডাউনটাইম / মাস" }, value: durationText(downtimeMinutes(ppm, MONTH_MINUTES)), icon: "clock" },
+        { label: { en: "Downtime / day", bn: "ডাউনটাইম / দিন" }, value: durationText(downtimeMinutes(ppm, DAY_MINUTES)), icon: "clock" },
       ];
     case 2: {
       const chips: Chip[] = [
         target,
-        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(ppm, YEAR_MINUTES)) },
+        { label: { en: "Downtime / year", bn: "ডাউনটাইম / বছর" }, value: durationText(downtimeMinutes(ppm, YEAR_MINUTES)), icon: "clock" },
       ];
       const ratio = tenfoldRatio(index);
       if (ratio > 0) {
