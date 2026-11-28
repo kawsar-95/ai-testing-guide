@@ -2,127 +2,106 @@
 
 import { useState } from "react";
 import { T } from "@/components/i18n/T";
+import { useBn } from "@/components/i18n/useBn";
 import { sceneFor, type Choice } from "@/lib/visuals/cap";
+import { IsoCube, IsoDefs, IsoLaptop, Link, Pill, SvgT, Tile, Traveller, linkPath, type Tone } from "./iso";
 import type { StageProps } from "./StepVisual";
 
-const W = 360;
-const H = 200;
-const NODE_W = 96;
-const NODE_H = 70;
-const AX = 20;
-const BX = W - 20 - NODE_W;
-const NODE_Y = 70;
+const LAPTOP = { x: 400, y: 120 };
+const NODE_A = { x: 190, y: 320, w: 62 };
+const NODE_B = { x: 610, y: 320, w: 62 };
 
 /** The two nodes, the link, the write, and the read of the CAP visual. */
 export function CapTheoremStage({ step, reduced, onLive }: StageProps) {
   const [choice, setChoice] = useState<Choice>("C");
   const scene = sceneFor(step, choice);
   const { cluster, read } = scene;
-  const transition = reduced ? undefined : "fill 340ms cubic-bezier(.2,.7,.2,1), stroke 340ms cubic-bezier(.2,.7,.2,1), opacity 340ms";
   const choosing = step === 3;
-  const linkY = NODE_Y + NODE_H / 2;
   const refused = read !== null && !read.served;
   const stale = read !== null && read.served && read.value !== cluster.a;
-  const bStroke = refused ? "var(--danger)" : stale ? "var(--warn)" : "var(--border-strong)";
+  const bTone: Tone = stale ? "yellow" : "blue";
+
+  const label = useBn(
+    `Node A holds ${cluster.a}, node B holds ${cluster.b}, the link is ${cluster.linkUp ? "up" : "cut"}`,
+    `নোড A-তে ${cluster.a}, নোড B-তে ${cluster.b}, লিংক ${cluster.linkUp ? "চালু" : "কাটা"}`,
+  );
+  const group = useBn("Choose consistency or availability", "কনসিসটেন্সি বা অ্যাভেইলেবিলিটি বাছুন");
+  const choosePrompt = useBn("During the partition, choose:", "পার্টিশনের সময় বাছুন:");
+
+  const hh = NODE_A.w * 1.155;
+  const w1 = [LAPTOP.x - 78, LAPTOP.y + 52] as const;
+  const w2 = [NODE_A.x + 10, NODE_A.y - hh - 14] as const;
+  const r1 = [LAPTOP.x + 78, LAPTOP.y + 52] as const;
+  const r2 = [NODE_B.x - 10, NODE_B.y - hh - 14] as const;
+  const ab1 = [NODE_A.x + NODE_A.w + 12, NODE_A.y] as const;
+  const ab2 = [NODE_B.x - NODE_B.w - 12, NODE_B.y] as const;
+  const writePath = linkPath(w1, w2, 0);
+  const readPath = linkPath(r1, r2, 0);
+  const copyPath = linkPath(ab1, ab2, 0);
+  const midX = (ab1[0] + ab2[0]) / 2;
+  const readColour = refused ? "#d0683a" : stale ? "#e0b040" : "#4f9a58";
 
   return (
     <div>
-      <svg
-        role="img"
-        aria-label={`Node A holds ${cluster.a}, node B holds ${cluster.b}, the link is ${cluster.linkUp ? "up" : "cut"}`}
-        viewBox={`0 0 ${W} ${H}`}
-        className="mx-auto block h-auto w-full max-w-sm"
-        fontSize="13"
-      >
+      <svg role="img" aria-label={label} viewBox="0 0 800 500" fontFamily="inherit">
+        <IsoDefs />
+        <Tile x={LAPTOP.x} y={LAPTOP.y + 28} w={104} active={scene.writing || read !== null} />
+        <Tile x={NODE_A.x} y={NODE_A.y + NODE_A.w * 0.75} w={NODE_A.w * 1.55} active={scene.writing} />
+        <Tile x={NODE_B.x} y={NODE_B.y + NODE_B.w * 0.75} w={NODE_B.w * 1.55} active={read !== null} />
+
+        {/* The write goes to A, the read goes to B. */}
+        <Link id="cap-write" from={w1} to={w2} state={scene.writing ? "request" : "idle"} bend={0} />
+        <Link id="cap-read" from={r1} to={r2} state={read === null ? "idle" : refused ? "skipped" : "response"} bend={0} />
         {/* The link between the nodes. */}
-        <line
-          x1={AX + NODE_W}
-          y1={linkY}
-          x2={BX}
-          y2={linkY}
-          stroke={cluster.linkUp ? "var(--good)" : "var(--danger)"}
-          strokeWidth="3"
-          strokeDasharray={cluster.linkUp ? undefined : "6 6"}
-          style={{ transition }}
-        />
+        <Link id="cap-link" from={ab1} to={ab2} state={cluster.linkUp ? "response" : "skipped"} bend={0} />
         {!cluster.linkUp ? (
-          <g stroke="var(--danger)" strokeWidth="3" strokeLinecap="round">
-            <line x1={W / 2 - 8} y1={linkY - 8} x2={W / 2 + 8} y2={linkY + 8} />
-            <line x1={W / 2 - 8} y1={linkY + 8} x2={W / 2 + 8} y2={linkY - 8} />
+          <g stroke="#d0683a" strokeWidth="4" strokeLinecap="round">
+            <line x1={midX - 10} y1={NODE_A.y - 10} x2={midX + 10} y2={NODE_A.y + 10} />
+            <line x1={midX - 10} y1={NODE_A.y + 10} x2={midX + 10} y2={NODE_A.y - 10} />
           </g>
         ) : null}
-        {/* The write copy travels to B only when the link is up. */}
-        {scene.writing && cluster.linkUp ? (
-          <circle cx={W / 2} cy={linkY} r="6" fill="var(--accent)" />
-        ) : null}
-        {/* The nodes. */}
-        <rect x={AX} y={NODE_Y} width={NODE_W} height={NODE_H} rx="10" fill="var(--bg-raised-2)" stroke="var(--accent)" strokeWidth="2" />
-        <text x={AX + NODE_W / 2} y={NODE_Y + 26} textAnchor="middle" fill="var(--text-dim)">
-          A
-        </text>
-        <text x={AX + NODE_W / 2} y={NODE_Y + 54} textAnchor="middle" fill="var(--text)" fontSize="24" fontWeight="600">
-          {cluster.a}
-        </text>
-        <rect x={BX} y={NODE_Y} width={NODE_W} height={NODE_H} rx="10" fill="var(--bg-raised-2)" stroke={bStroke} strokeWidth="2" style={{ transition }} />
-        <text x={BX + NODE_W / 2} y={NODE_Y + 26} textAnchor="middle" fill="var(--text-dim)">
-          B
-        </text>
-        <text x={BX + NODE_W / 2} y={NODE_Y + 54} textAnchor="middle" fill="var(--text)" fontSize="24" fontWeight="600">
-          {cluster.b}
-        </text>
-        {/* The clients: a write arrives at A, a read arrives at B. */}
-        {step === 2 || step === 0 ? (
-          <g>
-            <line x1={AX + NODE_W / 2} y1="28" x2={AX + NODE_W / 2} y2={NODE_Y - 2} stroke="var(--accent)" strokeWidth="2" />
-            <text x={AX + NODE_W / 2} y="20" textAnchor="middle" fill="var(--accent)">
-              write {cluster.a}
-            </text>
-          </g>
-        ) : null}
+        {!reduced && scene.writing ? <Traveller path={writePath} colour="#d0683a" /> : null}
+        {!reduced && scene.writing && cluster.linkUp ? <Traveller path={copyPath} colour="#4f9a58" /> : null}
+        {!reduced && read !== null && read.served ? <Traveller path={readPath} reverse colour={readColour} /> : null}
+
+        <Pill className="dts-hop" x={midX} y={NODE_A.y - 30} en={cluster.linkUp ? "link up" : "link cut"} bn={cluster.linkUp ? "লিংক চালু" : "লিংক কাটা"} tone={cluster.linkUp ? "green" : "paper"} />
+        {scene.writing ? <Pill className="dts-hop" x={(w1[0] + w2[0]) / 2 - 24} y={(w1[1] + w2[1]) / 2 - 18} en={`write ${cluster.a}`} bn={`লেখা ${cluster.a}`} /> : null}
+        {read !== null ? <Pill className="dts-hop" x={(r1[0] + r2[0]) / 2 + 24} y={(r1[1] + r2[1]) / 2 - 18} en="read" bn="রিড" /> : null}
+
+        <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active={scene.writing || read !== null} />
+        <Pill x={LAPTOP.x} y={LAPTOP.y + 92} en="client" bn="ক্লায়েন্ট" tone="green" />
+
+        <IsoCube x={NODE_A.x} y={NODE_A.y} w={NODE_A.w} tone="green" icon="db" active={scene.writing} lines={[<SvgT key="a" en="Node A" bn="নোড A" />, <SvgT key="b" en={`value ${cluster.a}`} bn={`মান ${cluster.a}`} />]} />
+        <Pill x={NODE_A.x} y={NODE_A.y + 108} en="group 1" bn="গ্রুপ ১" />
+
+        <IsoCube x={NODE_B.x} y={NODE_B.y} w={NODE_B.w} tone={bTone} icon="db" dim={refused} active={read !== null} lines={[<SvgT key="a" en="Node B" bn="নোড B" />, <SvgT key="b" en={`value ${cluster.b}`} bn={`মান ${cluster.b}`} />]} />
         {read !== null ? (
-          <g>
-            <line x1={BX + NODE_W / 2} y1="28" x2={BX + NODE_W / 2} y2={NODE_Y - 2} stroke="var(--accent-2)" strokeWidth="2" />
-            <text x={BX + NODE_W / 2} y="20" textAnchor="middle" fill="var(--accent-2)">
-              read
-            </text>
-            <text
-              x={BX + NODE_W / 2}
-              y={NODE_Y + NODE_H + 24}
-              textAnchor="middle"
-              fontWeight="600"
-              fill={refused ? "var(--danger)" : stale ? "var(--warn)" : "var(--good)"}
-            >
-              {refused ? "try again later" : `answer: ${read.value}`}
-            </text>
-          </g>
+          <Pill
+            className="dts-hop"
+            x={NODE_B.x}
+            y={NODE_B.y + 108}
+            en={refused ? "try again later" : `answer: ${read.value}`}
+            bn={refused ? "পরে আবার চেষ্টা করুন" : `উত্তর: ${read.value}`}
+            tone={refused || stale ? "paper" : "green"}
+          />
         ) : null}
-        <text x={AX + NODE_W / 2} y={NODE_Y + NODE_H + 24} textAnchor="middle" fill="var(--text-faint)" fontSize="11">
-          group 1
-        </text>
-        <text x={W / 2} y={linkY - 14} textAnchor="middle" fill="var(--text-faint)" fontSize="11">
-          {cluster.linkUp ? "link up" : "link cut"}
-        </text>
       </svg>
       {choosing ? (
-        <div className="mt-3 flex flex-col items-center gap-2">
-          <div className="text-xs text-[var(--text-dim)]">
-            <T en="During the partition, choose:" bn="পার্টিশনের সময় বাছুন:" />
-          </div>
-          <div className="flex justify-center gap-2" role="group" aria-label="Choose consistency or availability">
-            <button type="button" className="btn btn-outline" aria-pressed={choice === "C"} onClick={() => {
-                setChoice("C");
-                onLive("C");
-              }}>
-              <T en="Consistency (C)" bn="কনসিসটেন্সি (C)" />
-            </button>
-            <button type="button" className="btn btn-outline" aria-pressed={choice === "A"} onClick={() => {
-                setChoice("A");
-                onLive("A");
-              }}>
-              <T en="Availability (A)" bn="অ্যাভেইলেবিলিটি (A)" />
-            </button>
-          </div>
-          <p className="m-0 text-center text-sm text-[var(--text)]">
+        <div className="dts-controls" role="group" aria-label={group}>
+          <span>{choosePrompt}</span>
+          <button type="button" className="btn btn-outline" aria-pressed={choice === "C"} onClick={() => {
+              setChoice("C");
+              onLive("C");
+            }}>
+            <T en="Consistency (C)" bn="কনসিসটেন্সি (C)" />
+          </button>
+          <button type="button" className="btn btn-outline" aria-pressed={choice === "A"} onClick={() => {
+              setChoice("A");
+              onLive("A");
+            }}>
+            <T en="Availability (A)" bn="অ্যাভেইলেবিলিটি (A)" />
+          </button>
+          <p className="m-0 w-full text-center text-sm">
             {choice === "C" ? (
               <T en="B refuses. The read gets no answer, so availability is lost." bn="B প্রত্যাখ্যান করে। রিড উত্তর পায় না, তাই অ্যাভেইলেবিলিটি হারায়।" />
             ) : (
