@@ -10,20 +10,20 @@ export function tcpUdpChips(step: number, live: unknown): readonly Chip[] {
   const loss = step >= FIRST_LIVE_STEP ? slider : DEFAULT_LOSS;
   const tcp = runTcp(loss);
   const udp = runUdp(loss);
-  const sent: Chip = { label: { en: "Packets sent", bn: "পাঠানো packet" }, value: String(PACKETS) };
-  const lossChip: Chip = { label: { en: "Packet loss", bn: "packet loss" }, value: `${loss}%` };
+  const sent: Chip = { icon: "download", label: { en: "Packets sent", bn: "পাঠানো packet" }, value: String(PACKETS) };
+  const lossChip: Chip = { icon: "server", label: { en: "Packet loss", bn: "packet loss" }, value: `${loss}%` };
   if (step === 0) return [sent];
-  if (step === 1) return [{ label: { en: "Messages", bn: "মেসেজ" }, value: `${HANDSHAKE.length}` }, sent];
-  if (step === 2) return [{ label: { en: "TCP got", bn: "TCP পেল" }, value: `${PACKETS} / ${PACKETS}` }, sent];
-  if (step === 3) return [lossChip, { label: { en: "Lost", bn: "হারাল" }, value: `${lostCount(loss)} / ${PACKETS}` }];
+  if (step === 1) return [{ icon: "hops", label: { en: "Messages", bn: "মেসেজ" }, value: `${HANDSHAKE.length}` }, sent];
+  if (step === 2) return [{ icon: "download", label: { en: "TCP got", bn: "TCP পেল" }, value: `${PACKETS} / ${PACKETS}` }, sent];
+  if (step === 3) return [lossChip, { icon: "clock", label: { en: "Lost", bn: "হারাল" }, value: `${lostCount(loss)} / ${PACKETS}` }];
   if (step === 4) {
-    return [lossChip, { label: { en: "Sent again", bn: "আবার পাঠানো" }, value: String(tcp.resent) }, { label: { en: "TCP got", bn: "TCP পেল" }, value: `${tcp.delivered} / ${PACKETS}` }];
+    return [lossChip, { icon: "hops", label: { en: "Sent again", bn: "আবার পাঠানো" }, value: String(tcp.resent) }, { icon: "download", label: { en: "TCP got", bn: "TCP পেল" }, value: `${tcp.delivered} / ${PACKETS}` }];
   }
-  if (step === 5) return [lossChip, { label: { en: "UDP got", bn: "UDP পেল" }, value: `${udp.delivered} / ${PACKETS}` }];
+  if (step === 5) return [lossChip, { icon: "download", label: { en: "UDP got", bn: "UDP পেল" }, value: `${udp.delivered} / ${PACKETS}` }];
   return [
     lossChip,
-    { label: { en: "TCP got", bn: "TCP পেল" }, value: `${tcp.delivered} / ${PACKETS}` },
-    { label: { en: "UDP got", bn: "UDP পেল" }, value: `${udp.delivered} / ${PACKETS}` },
-    { label: { en: "UDP gaps", bn: "UDP ফাঁক" }, value: String(udp.gaps) },
+    { icon: "download", label: { en: "TCP got", bn: "TCP পেল" }, value: `${tcp.delivered} / ${PACKETS}` },
+    { icon: "download", label: { en: "UDP got", bn: "UDP পেল" }, value: `${udp.delivered} / ${PACKETS}` },
+    { icon: "globe", label: { en: "UDP gaps", bn: "UDP ফাঁক" }, value: String(udp.gaps) },
   ];
 }
