@@ -17,8 +17,8 @@ function ruleOf(live: unknown): HashRule {
 export function consistentHashingChips(step: number, live: unknown): readonly Chip[] {
   const rule = ruleOf(live);
   const scene = sceneFor(step, step === 4 ? rule : "ring");
-  const servers: Chip = { label: { en: "Servers", bn: "সার্ভার" }, value: String(scene.servers.length) };
-  const keys: Chip = { label: { en: "Keys", bn: "কী" }, value: String(KEY_COUNT) };
+  const servers: Chip = { label: { en: "Servers", bn: "সার্ভার" }, value: String(scene.servers.length), icon: "server" };
+  const keys: Chip = { label: { en: "Keys", bn: "কী" }, value: String(KEY_COUNT), icon: "download" };
   if (step === 3) {
     return [servers, keys, { label: { en: "Keys moved", bn: "সরেছে" }, value: `${scene.movedRing} / ${KEY_COUNT}` }];
   }
