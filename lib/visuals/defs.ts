@@ -54,6 +54,7 @@ import { DEF as pubSub } from "./def-pub-sub.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as sharding } from "./def-sharding.ts";
 import { DEF as slaSloSli } from "./def-sla-slo-sli.ts";
+import { DEF as slackFanoutHerd } from "./def-slack-fanout-herd.ts";
 import { DEF as tcpUdp } from "./def-tcp-udp.ts";
 
 /**
@@ -81,6 +82,7 @@ const ALL: readonly VisualDef[] = [
   rateLimiting,
   sharding,
   slaSloSli,
+  slackFanoutHerd,
   tcpUdp,
 ];
 
