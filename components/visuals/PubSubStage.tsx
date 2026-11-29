@@ -54,7 +54,7 @@ export function PubSubStage({ step, reduced, onLive }: StageProps) {
             {!reduced ? <Traveller path={linkPath(pubOut, topicIn, BEND)} /> : null}
           </g>
         ) : null}
-        {step === 0 ? <Pill className="dts-hop" x={250} y={318} en="answer submitted" bn="answer submitted" /> : null}
+        {step === 0 ? <Pill className="dts-hop" x={250} y={318} en="answer submitted" bn="উত্তর জমা হয়েছে" /> : null}
 
         {/* Links to the subscriptions */}
         {Array.from({ length: n }, (_, i) => {
