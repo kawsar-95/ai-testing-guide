@@ -54,6 +54,8 @@ import { ProspectiveMemoryStage } from "./ProspectiveMemoryStage";
 import { prospectiveMemoryChips } from "@/lib/visuals/prospective-memory-chips";
 import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
+import { QaWorkspacePermissionsStage } from "./QaWorkspacePermissionsStage";
+import { qaWorkspacePermissionsChips } from "@/lib/visuals/qa-workspace-permissions-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
 import { RetrievalMemoryStage } from "./RetrievalMemoryStage";
@@ -104,6 +106,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "procedural-memory": { chips: proceduralMemoryChips, stage: (props) => <ProceduralMemoryStage {...props} /> },
   "prospective-memory": { chips: prospectiveMemoryChips, stage: (props) => <ProspectiveMemoryStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
+  "qa-workspace-permissions": { chips: qaWorkspacePermissionsChips, stage: (props) => <QaWorkspacePermissionsStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "retrieval-memory": { chips: retrievalMemoryChips, stage: (props) => <RetrievalMemoryStage {...props} /> },
   "semantic-memory": { chips: semanticMemoryChips, stage: (props) => <SemanticMemoryStage {...props} /> },
