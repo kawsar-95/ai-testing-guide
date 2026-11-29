@@ -32,6 +32,8 @@ import { LoadBalancerStage } from "./LoadBalancerStage";
 import { loadBalancerChips } from "@/lib/visuals/load-balancer-chips";
 import { MessageQueueStage } from "./MessageQueueStage";
 import { messageQueueChips } from "@/lib/visuals/message-queue-chips";
+import { ModelComparisonCategoriesStage } from "./ModelComparisonCategoriesStage";
+import { modelComparisonCategoriesChips } from "@/lib/visuals/model-comparison-categories-chips";
 import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
 import { PubSubStage } from "./PubSubStage";
@@ -69,6 +71,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
+  "model-comparison-categories": { chips: modelComparisonCategoriesChips, stage: (props) => <ModelComparisonCategoriesStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
