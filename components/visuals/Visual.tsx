@@ -16,6 +16,8 @@ import { CircuitBreakerStage } from "./CircuitBreakerStage";
 import { circuitBreakerChips } from "@/lib/visuals/circuit-breaker-chips";
 import { ConsistentHashingStage } from "./ConsistentHashingStage";
 import { consistentHashingChips } from "@/lib/visuals/consistent-hashing-chips";
+import { DatabaseFederationStage } from "./DatabaseFederationStage";
+import { databaseFederationChips } from "@/lib/visuals/database-federation-chips";
 import { DatabaseReplicationStage } from "./DatabaseReplicationStage";
 import { databaseReplicationChips } from "@/lib/visuals/database-replication-chips";
 import { DnsStage } from "./DnsStage";
@@ -61,6 +63,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
+  "database-federation": { chips: databaseFederationChips, stage: (props) => <DatabaseFederationStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
