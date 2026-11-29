@@ -20,6 +20,8 @@ import { DatabaseReplicationStage } from "./DatabaseReplicationStage";
 import { databaseReplicationChips } from "@/lib/visuals/database-replication-chips";
 import { DnsStage } from "./DnsStage";
 import { dnsChips } from "@/lib/visuals/dns-chips";
+import { HarnessAgentLoopStage } from "./HarnessAgentLoopStage";
+import { harnessAgentLoopChips } from "@/lib/visuals/harness-agent-loop-chips";
 import { HorizontalScalingStage } from "./HorizontalScalingStage";
 import { horizontalScalingChips } from "@/lib/visuals/horizontal-scaling-chips";
 import { IdempotencyStage } from "./IdempotencyStage";
@@ -63,6 +65,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
+  "harness-agent-loop": { chips: harnessAgentLoopChips, stage: (props) => <HarnessAgentLoopStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
