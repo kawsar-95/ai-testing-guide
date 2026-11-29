@@ -19,9 +19,9 @@ export function k6ThresholdsChips(step: number, live: unknown): readonly Chip[] 
   const limit = clampLimit(typeof live === "number" && Number.isFinite(live) ? live : DEFAULT_LIMIT_MS);
   const v = verdictAt(limit);
   const p99: Chip = { label: { en: "p(99)", bn: "p(99)" }, value: `${v.value} ms` };
-  const requests: Chip = { label: { en: "Requests", bn: "Request" }, value: String(SAMPLE_COUNT) };
-  const limitChip: Chip = { label: { en: "Limit", bn: "Limit" }, value: `${limit} ms` };
-  const verdict: Chip = { label: { en: "Verdict", bn: "Verdict" }, value: mark(v.pass) };
+  const requests: Chip = { label: { en: "Requests", bn: "অনুরোধ" }, value: String(SAMPLE_COUNT) };
+  const limitChip: Chip = { label: { en: "Limit", bn: "সীমা" }, value: `${limit} ms` };
+  const verdict: Chip = { label: { en: "Verdict", bn: "ফলাফল" }, value: mark(v.pass) };
   if (step === 0) return [requests, { label: { en: "Run", bn: "Run" }, value: `${DURATION_S} s` }];
   if (step === 1) return [p99, requests];
   if (step === 2) return [p99, limitChip, verdict];
@@ -30,10 +30,10 @@ export function k6ThresholdsChips(step: number, live: unknown): readonly Chip[] 
   if (step === 5) {
     const at = abortSecond(ABORT_LIMIT_MS) ?? DURATION_S;
     return [
-      { label: { en: "Limit", bn: "Limit" }, value: `${ABORT_LIMIT_MS} ms` },
+      { label: { en: "Limit", bn: "সীমা" }, value: `${ABORT_LIMIT_MS} ms` },
       { label: { en: "Stopped at", bn: "থেমেছে" }, value: `${at} s` },
       { label: { en: "Run lasted", bn: "run চলেছে" }, value: `${at} / ${DURATION_S} s` },
     ];
   }
-  return [limitChip, { label: { en: "Exit code", bn: "Exit code" }, value: `exit ${v.exitCode}` }];
+  return [limitChip, { label: { en: "Exit code", bn: "এক্সিট কোড" }, value: `exit ${v.exitCode}` }];
 }
