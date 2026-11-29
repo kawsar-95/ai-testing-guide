@@ -42,6 +42,8 @@ import { ShardingStage } from "./ShardingStage";
 import { shardingChips } from "@/lib/visuals/sharding-chips";
 import { SlaSloSliStage } from "./SlaSloSliStage";
 import { slaSloSliChips } from "@/lib/visuals/sla-slo-sli-chips";
+import { SqlConstraintsStage } from "./SqlConstraintsStage";
+import { sqlConstraintsChips } from "@/lib/visuals/sql-constraints-chips";
 import { TcpUdpStage } from "./TcpUdpStage";
 import { tcpUdpChips } from "@/lib/visuals/tcp-udp-chips";
 import { StepVisual } from "./StepVisual";
@@ -74,6 +76,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
+  "sql-constraints": { chips: sqlConstraintsChips, stage: (props) => <SqlConstraintsStage {...props} /> },
   "tcp-udp": { chips: tcpUdpChips, stage: (props) => <TcpUdpStage {...props} /> },
 };
 
