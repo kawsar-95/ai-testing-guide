@@ -40,6 +40,7 @@ import { DEF as caching } from "./def-caching.ts";
 import { DEF as capTheorem } from "./def-cap-theorem.ts";
 import { DEF as cdn } from "./def-cdn.ts";
 import { DEF as circuitBreaker } from "./def-circuit-breaker.ts";
+import { DEF as configureSettings } from "./def-configure-settings.ts";
 import { DEF as consistentHashing } from "./def-consistent-hashing.ts";
 import { DEF as databaseReplication } from "./def-database-replication.ts";
 import { DEF as dns } from "./def-dns.ts";
@@ -67,6 +68,7 @@ const ALL: readonly VisualDef[] = [
   capTheorem,
   cdn,
   circuitBreaker,
+  configureSettings,
   consistentHashing,
   databaseReplication,
   dns,
