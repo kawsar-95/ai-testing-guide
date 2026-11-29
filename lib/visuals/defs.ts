@@ -51,6 +51,7 @@ import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
+import { DEF as parametricMemory } from "./def-parametric-memory.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as sharding } from "./def-sharding.ts";
@@ -79,6 +80,7 @@ const ALL: readonly VisualDef[] = [
   loadBalancer,
   messageQueue,
   oauthOidc,
+  parametricMemory,
   pubSub,
   rateLimiting,
   sharding,

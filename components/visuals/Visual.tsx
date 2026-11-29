@@ -36,6 +36,8 @@ import { MessageQueueStage } from "./MessageQueueStage";
 import { messageQueueChips } from "@/lib/visuals/message-queue-chips";
 import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
+import { ParametricMemoryStage } from "./ParametricMemoryStage";
+import { parametricMemoryChips } from "@/lib/visuals/parametric-memory-chips";
 import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
@@ -73,6 +75,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
+  "parametric-memory": { chips: parametricMemoryChips, stage: (props) => <ParametricMemoryStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
