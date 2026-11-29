@@ -38,6 +38,8 @@ import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
+import { RestGraphqlGrpcStage } from "./RestGraphqlGrpcStage";
+import { restGraphqlGrpcChips } from "@/lib/visuals/rest-graphql-grpc-chips";
 import { ShardingStage } from "./ShardingStage";
 import { shardingChips } from "@/lib/visuals/sharding-chips";
 import { SlaSloSliStage } from "./SlaSloSliStage";
@@ -72,6 +74,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
+  "rest-graphql-grpc": { chips: restGraphqlGrpcChips, stage: (props) => <RestGraphqlGrpcStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
   "tcp-udp": { chips: tcpUdpChips, stage: (props) => <TcpUdpStage {...props} /> },
