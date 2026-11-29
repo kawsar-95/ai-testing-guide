@@ -56,6 +56,7 @@ import { DEF as proceduralMemory } from "./def-procedural-memory.ts";
 import { DEF as prospectiveMemory } from "./def-prospective-memory.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
+import { DEF as retrievalMemory } from "./def-retrieval-memory.ts";
 import { DEF as sharding } from "./def-sharding.ts";
 import { DEF as slaSloSli } from "./def-sla-slo-sli.ts";
 import { DEF as tcpUdp } from "./def-tcp-udp.ts";
@@ -87,6 +88,7 @@ const ALL: readonly VisualDef[] = [
   prospectiveMemory,
   pubSub,
   rateLimiting,
+  retrievalMemory,
   sharding,
   slaSloSli,
   tcpUdp,

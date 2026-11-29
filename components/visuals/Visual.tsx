@@ -46,6 +46,8 @@ import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
+import { RetrievalMemoryStage } from "./RetrievalMemoryStage";
+import { retrievalMemoryChips } from "@/lib/visuals/retrieval-memory-chips";
 import { ShardingStage } from "./ShardingStage";
 import { shardingChips } from "@/lib/visuals/sharding-chips";
 import { SlaSloSliStage } from "./SlaSloSliStage";
@@ -84,6 +86,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "prospective-memory": { chips: prospectiveMemoryChips, stage: (props) => <ProspectiveMemoryStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
+  "retrieval-memory": { chips: retrievalMemoryChips, stage: (props) => <RetrievalMemoryStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
   "tcp-udp": { chips: tcpUdpChips, stage: (props) => <TcpUdpStage {...props} /> },
