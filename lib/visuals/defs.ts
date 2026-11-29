@@ -55,6 +55,7 @@ import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as sharding } from "./def-sharding.ts";
 import { DEF as slaSloSli } from "./def-sla-slo-sli.ts";
 import { DEF as tcpUdp } from "./def-tcp-udp.ts";
+import { DEF as vmContainers } from "./def-vm-containers.ts";
 
 /**
  * Every visual, by id. To add one: write `lib/visuals/def-<id>.ts` (it exports `DEF`) and add it here.
@@ -82,6 +83,7 @@ const ALL: readonly VisualDef[] = [
   sharding,
   slaSloSli,
   tcpUdp,
+  vmContainers,
 ];
 
 export const VISUAL_DEFS: Readonly<Record<string, VisualDef>> = Object.fromEntries(ALL.map((def) => [def.id, def]));
