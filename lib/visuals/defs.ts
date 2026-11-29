@@ -38,6 +38,7 @@ import { DEF as acidBase } from "./def-acid-base.ts";
 import { DEF as availability } from "./def-availability.ts";
 import { DEF as caching } from "./def-caching.ts";
 import { DEF as capTheorem } from "./def-cap-theorem.ts";
+import { DEF as capstonePipeline } from "./def-capstone-pipeline.ts";
 import { DEF as cdn } from "./def-cdn.ts";
 import { DEF as circuitBreaker } from "./def-circuit-breaker.ts";
 import { DEF as consistentHashing } from "./def-consistent-hashing.ts";
@@ -65,6 +66,7 @@ const ALL: readonly VisualDef[] = [
   availability,
   caching,
   capTheorem,
+  capstonePipeline,
   cdn,
   circuitBreaker,
   consistentHashing,
