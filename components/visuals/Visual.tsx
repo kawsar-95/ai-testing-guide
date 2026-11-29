@@ -14,6 +14,8 @@ import { CdnStage } from "./CdnStage";
 import { cdnChips } from "@/lib/visuals/cdn-chips";
 import { CircuitBreakerStage } from "./CircuitBreakerStage";
 import { circuitBreakerChips } from "@/lib/visuals/circuit-breaker-chips";
+import { CncfRuntimeDataStage } from "./CncfRuntimeDataStage";
+import { cncfRuntimeDataChips } from "@/lib/visuals/cncf-runtime-data-chips";
 import { ConsistentHashingStage } from "./ConsistentHashingStage";
 import { consistentHashingChips } from "@/lib/visuals/consistent-hashing-chips";
 import { DatabaseReplicationStage } from "./DatabaseReplicationStage";
@@ -60,6 +62,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
+  "cncf-runtime-data": { chips: cncfRuntimeDataChips, stage: (props) => <CncfRuntimeDataStage {...props} /> },
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
