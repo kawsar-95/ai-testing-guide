@@ -48,6 +48,7 @@ import { DEF as idempotency } from "./def-idempotency.ts";
 import { DEF as indexes } from "./def-indexes.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
+import { DEF as mcpConnectors } from "./def-mcp-connectors.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
@@ -75,6 +76,7 @@ const ALL: readonly VisualDef[] = [
   indexes,
   k6Thresholds,
   loadBalancer,
+  mcpConnectors,
   messageQueue,
   oauthOidc,
   pubSub,
