@@ -51,6 +51,7 @@ import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
+import { DEF as ragKbUpdateGate } from "./def-rag-kb-update-gate.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as sharding } from "./def-sharding.ts";
 import { DEF as slaSloSli } from "./def-sla-slo-sli.ts";
@@ -78,6 +79,7 @@ const ALL: readonly VisualDef[] = [
   messageQueue,
   oauthOidc,
   pubSub,
+  ragKbUpdateGate,
   rateLimiting,
   sharding,
   slaSloSli,
