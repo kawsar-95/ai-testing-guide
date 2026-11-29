@@ -6,6 +6,8 @@ import { AcidBaseStage } from "./AcidBaseStage";
 import { acidBaseChips } from "@/lib/visuals/acid-base-chips";
 import { AgenticQaTestChartersStage } from "./AgenticQaTestChartersStage";
 import { agenticQaTestChartersChips } from "@/lib/visuals/agentic-qa-test-charters-chips";
+import { AgenticQaTestExecutionStage } from "./AgenticQaTestExecutionStage";
+import { agenticQaTestExecutionChips } from "@/lib/visuals/agentic-qa-test-execution-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { BlastRadiusStage } from "./BlastRadiusStage";
@@ -86,6 +88,7 @@ type Picture = {
 const PICTURES: Readonly<Record<string, Picture>> = {
   "acid-base": { chips: acidBaseChips, stage: (props) => <AcidBaseStage {...props} /> },
   "agentic-qa-test-charters": { chips: agenticQaTestChartersChips, stage: (props) => <AgenticQaTestChartersStage {...props} /> },
+  "agentic-qa-test-execution": { chips: agenticQaTestExecutionChips, stage: (props) => <AgenticQaTestExecutionStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "blast-radius": { chips: blastRadiusChips, stage: (props) => <BlastRadiusStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
