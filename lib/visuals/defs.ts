@@ -60,6 +60,7 @@ import { DEF as playwrightWithClaude } from "./def-playwright-with-claude.ts";
 import { DEF as proceduralMemory } from "./def-procedural-memory.ts";
 import { DEF as prospectiveMemory } from "./def-prospective-memory.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
+import { DEF as qaWorkspacePermissions } from "./def-qa-workspace-permissions.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as retrievalMemory } from "./def-retrieval-memory.ts";
 import { DEF as semanticMemory } from "./def-semantic-memory.ts";
@@ -99,6 +100,7 @@ const ALL: readonly VisualDef[] = [
   proceduralMemory,
   prospectiveMemory,
   pubSub,
+  qaWorkspacePermissions,
   rateLimiting,
   retrievalMemory,
   semanticMemory,
