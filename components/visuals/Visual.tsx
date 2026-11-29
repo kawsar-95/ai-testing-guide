@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { visualDef } from "@/lib/visuals/defs";
 import { AcidBaseStage } from "./AcidBaseStage";
 import { acidBaseChips } from "@/lib/visuals/acid-base-chips";
+import { AgenticQaTestChartersStage } from "./AgenticQaTestChartersStage";
+import { agenticQaTestChartersChips } from "@/lib/visuals/agentic-qa-test-charters-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { BlastRadiusStage } from "./BlastRadiusStage";
@@ -83,6 +85,7 @@ type Picture = {
 /** The picture of each visual, by the id of its definition in lib/visuals/defs.ts. */
 const PICTURES: Readonly<Record<string, Picture>> = {
   "acid-base": { chips: acidBaseChips, stage: (props) => <AcidBaseStage {...props} /> },
+  "agentic-qa-test-charters": { chips: agenticQaTestChartersChips, stage: (props) => <AgenticQaTestChartersStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "blast-radius": { chips: blastRadiusChips, stage: (props) => <BlastRadiusStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
