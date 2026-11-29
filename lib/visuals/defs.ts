@@ -46,6 +46,7 @@ import { DEF as dns } from "./def-dns.ts";
 import { DEF as horizontalScaling } from "./def-horizontal-scaling.ts";
 import { DEF as idempotency } from "./def-idempotency.ts";
 import { DEF as indexes } from "./def-indexes.ts";
+import { DEF as k6CustomMetrics } from "./def-k6-custom-metrics.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
@@ -73,6 +74,7 @@ const ALL: readonly VisualDef[] = [
   horizontalScaling,
   idempotency,
   indexes,
+  k6CustomMetrics,
   k6Thresholds,
   loadBalancer,
   messageQueue,
