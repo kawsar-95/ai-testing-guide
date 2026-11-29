@@ -35,6 +35,7 @@ export type VisualDef = {
 };
 
 import { DEF as acidBase } from "./def-acid-base.ts";
+import { DEF as architectureApiGateway } from "./def-architecture-api-gateway.ts";
 import { DEF as availability } from "./def-availability.ts";
 import { DEF as caching } from "./def-caching.ts";
 import { DEF as capTheorem } from "./def-cap-theorem.ts";
@@ -62,6 +63,7 @@ import { DEF as tcpUdp } from "./def-tcp-udp.ts";
  */
 const ALL: readonly VisualDef[] = [
   acidBase,
+  architectureApiGateway,
   availability,
   caching,
   capTheorem,
