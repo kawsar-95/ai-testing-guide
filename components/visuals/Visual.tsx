@@ -22,6 +22,8 @@ import { AiAgentsLlmDecidesStage } from "./AiAgentsLlmDecidesStage";
 import { aiAgentsLlmDecidesChips } from "@/lib/visuals/ai-agents-llm-decides-chips";
 import { AiAgentsMemoryStage } from "./AiAgentsMemoryStage";
 import { aiAgentsMemoryChips } from "@/lib/visuals/ai-agents-memory-chips";
+import { AiAgentsObservabilityAndEvalsStage } from "./AiAgentsObservabilityAndEvalsStage";
+import { aiAgentsObservabilityAndEvalsChips } from "@/lib/visuals/ai-agents-observability-and-evals-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { BlastRadiusStage } from "./BlastRadiusStage";
@@ -110,6 +112,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "ai-agents-guardrails": { chips: aiAgentsGuardrailsChips, stage: (props) => <AiAgentsGuardrailsStage {...props} /> },
   "ai-agents-llm-decides": { chips: aiAgentsLlmDecidesChips, stage: (props) => <AiAgentsLlmDecidesStage {...props} /> },
   "ai-agents-memory": { chips: aiAgentsMemoryChips, stage: (props) => <AiAgentsMemoryStage {...props} /> },
+  "ai-agents-observability-and-evals": { chips: aiAgentsObservabilityAndEvalsChips, stage: (props) => <AiAgentsObservabilityAndEvalsStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "blast-radius": { chips: blastRadiusChips, stage: (props) => <BlastRadiusStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
