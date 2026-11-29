@@ -44,6 +44,8 @@ import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
 import { ParametricMemoryStage } from "./ParametricMemoryStage";
 import { parametricMemoryChips } from "@/lib/visuals/parametric-memory-chips";
+import { PlaywrightFrameworkStage } from "./PlaywrightFrameworkStage";
+import { playwrightFrameworkChips } from "@/lib/visuals/playwright-framework-chips";
 import { ProceduralMemoryStage } from "./ProceduralMemoryStage";
 import { proceduralMemoryChips } from "@/lib/visuals/procedural-memory-chips";
 import { ProspectiveMemoryStage } from "./ProspectiveMemoryStage";
@@ -95,6 +97,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "multi-agent-qa": { chips: multiAgentQaChips, stage: (props) => <MultiAgentQaStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "parametric-memory": { chips: parametricMemoryChips, stage: (props) => <ParametricMemoryStage {...props} /> },
+  "playwright-framework": { chips: playwrightFrameworkChips, stage: (props) => <PlaywrightFrameworkStage {...props} /> },
   "procedural-memory": { chips: proceduralMemoryChips, stage: (props) => <ProceduralMemoryStage {...props} /> },
   "prospective-memory": { chips: prospectiveMemoryChips, stage: (props) => <ProspectiveMemoryStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
