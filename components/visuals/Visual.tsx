@@ -10,6 +10,8 @@ import { AgenticQaTestExecutionStage } from "./AgenticQaTestExecutionStage";
 import { agenticQaTestExecutionChips } from "@/lib/visuals/agentic-qa-test-execution-chips";
 import { AiAgentsActWithToolsStage } from "./AiAgentsActWithToolsStage";
 import { aiAgentsActWithToolsChips } from "@/lib/visuals/ai-agents-act-with-tools-chips";
+import { AiAgentsAgentBasicsStage } from "./AiAgentsAgentBasicsStage";
+import { aiAgentsAgentBasicsChips } from "@/lib/visuals/ai-agents-agent-basics-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { BlastRadiusStage } from "./BlastRadiusStage";
@@ -92,6 +94,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "agentic-qa-test-charters": { chips: agenticQaTestChartersChips, stage: (props) => <AgenticQaTestChartersStage {...props} /> },
   "agentic-qa-test-execution": { chips: agenticQaTestExecutionChips, stage: (props) => <AgenticQaTestExecutionStage {...props} /> },
   "ai-agents-act-with-tools": { chips: aiAgentsActWithToolsChips, stage: (props) => <AiAgentsActWithToolsStage {...props} /> },
+  "ai-agents-agent-basics": { chips: aiAgentsAgentBasicsChips, stage: (props) => <AiAgentsAgentBasicsStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "blast-radius": { chips: blastRadiusChips, stage: (props) => <BlastRadiusStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
