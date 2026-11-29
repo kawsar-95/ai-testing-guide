@@ -119,7 +119,7 @@ export function AiAgentsStopCheckStage({ step, reduced, onLive }: StageProps) {
         <IsoCube x={LIMIT.x} y={LIMIT.y} w={LIMIT.w} tone="blue" icon="clock" active={exit === "error_max_turns"} dim={dim("error_max_turns")} lines={[<SvgT key="a" en="Turn limit" bn="turn সীমা" />]} />
         <Pill className="dts-hop" x={LIMIT.x} y={cubeBottom(LIMIT.y, LIMIT.w)} en="error_max_turns" bn="error_max_turns" />
 
-        <IsoCube x={BUDGET.x} y={BUDGET.y} w={BUDGET.w} tone="blue" icon="download" active={exit === "error_max_budget_usd"} dim={dim("error_max_budget_usd")} lines={[<SvgT key="a" en="Budget limit" bn="budget সীমা" />]} />
+        <IsoCube x={BUDGET.x} y={BUDGET.y} w={BUDGET.w} tone="blue" icon="download" active={exit === "error_max_budget_usd"} dim={dim("error_max_budget_usd")} lines={[<SvgT key="a" en="Budget cap" bn="budget সীমা" />]} />
         <Pill className="dts-hop" x={BUDGET.x} y={cubeBottom(BUDGET.y, BUDGET.w)} en="error_max_budget_usd" bn="error_max_budget_usd" />
 
         {/* One cell for each turn the cap allows. */}

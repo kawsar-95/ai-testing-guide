@@ -8,6 +8,7 @@ import type { VisualDef } from "@/lib/visuals/defs";
 
 import type { Chip } from "@/lib/visuals/chips";
 import { ChipGlyph, Icon } from "./icons";
+import { IsoNodes } from "./iso";
 
 export type { Chip };
 
@@ -62,8 +63,10 @@ function useBleed(wrap: React.RefObject<HTMLDivElement | null>): number {
       const style = getComputedStyle(grid);
       const tracks = style.gridTemplateColumns.split(" ").map(parseFloat).filter((n) => !Number.isNaN(n));
       const gap = parseFloat(style.columnGap) || 0;
-      if (tracks.length < 2) return setBleed(0);
-      const track = tracks[tracks.length === 3 ? 1 : 1];
+      // Only the three-column layout (list, article, "On this page") has room on both sides. With
+      // two columns the card would run under the list on the left and past the page on the right.
+      if (tracks.length < 3) return setBleed(0);
+      const track = tracks[1];
       const room = Math.min(track + 2 * gap - 32, MAX_WIDTH);
       setBleed(Math.max(0, Math.floor((room - el.getBoundingClientRect().width) / 2)));
     };
@@ -212,14 +215,14 @@ export function StepVisual({
               </div>
             </div>
 
-            <div className="dts-canvas">{stage({ step, reduced, onLive: setLive })}</div>
+            <div className="dts-canvas"><IsoNodes>{stage({ step, reduced, onLive: setLive })}</IsoNodes></div>
             <p className="dts-legend" aria-hidden="true">
               <span>
-                <i style={{ background: "var(--dts-rust)" }} />
+                <i style={{ background: "#f3b47f" }} />
                 <T en="request" bn="অনুরোধ" />
               </span>
               <span>
-                <i style={{ background: "var(--dts-green-3)" }} />
+                <i style={{ background: "#9fd28f" }} />
                 <T en="response" bn="উত্তর" />
               </span>
             </p>
