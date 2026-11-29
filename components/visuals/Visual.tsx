@@ -22,6 +22,8 @@ import { DnsStage } from "./DnsStage";
 import { dnsChips } from "@/lib/visuals/dns-chips";
 import { HorizontalScalingStage } from "./HorizontalScalingStage";
 import { horizontalScalingChips } from "@/lib/visuals/horizontal-scaling-chips";
+import { HowClaudeCodeWorksStage } from "./HowClaudeCodeWorksStage";
+import { howClaudeCodeWorksChips } from "@/lib/visuals/how-claude-code-works-chips";
 import { IdempotencyStage } from "./IdempotencyStage";
 import { idempotencyChips } from "@/lib/visuals/idempotency-chips";
 import { IndexesStage } from "./IndexesStage";
@@ -64,6 +66,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
+  "how-claude-code-works": { chips: howClaudeCodeWorksChips, stage: (props) => <HowClaudeCodeWorksStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
