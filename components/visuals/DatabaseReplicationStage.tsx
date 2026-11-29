@@ -105,7 +105,7 @@ export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) 
           tone={scene.primaryPaid ? "green" : "yellow"}
           icon="db"
           active={primaryActive}
-          lines={[<SvgT key="a" en="Primary" bn="Primary" />, scene.primaryPaid ? <SvgT key="b" en="Paid" bn="Paid" /> : <SvgT key="b" en="Unpaid" bn="Unpaid" />]}
+          lines={[<SvgT key="a" en="Primary" bn="প্রাইমারি" />, scene.primaryPaid ? <SvgT key="b" en="Paid" bn="পরিশোধিত" /> : <SvgT key="b" en="Unpaid" bn="অপরিশোধিত" />]}
         />
         {REPLICAS.map((r) => (
           <IsoCube
@@ -117,7 +117,7 @@ export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) 
             icon="db"
             active={replicaActive}
             dim={step === 5 && r.name === 2}
-            lines={[<SvgT key="a" en={`Replica ${r.name}`} bn={`Replica ${r.name}`} />, scene.replicasPaid ? <SvgT key="b" en="Paid" bn="Paid" /> : <SvgT key="b" en="Unpaid" bn="Unpaid" />]}
+            lines={[<SvgT key="a" en={`Replica ${r.name}`} bn={`রেপ্লিকা ${r.name}`} />, scene.replicasPaid ? <SvgT key="b" en="Paid" bn="পরিশোধিত" /> : <SvgT key="b" en="Unpaid" bn="অপরিশোধিত" />]}
           />
         ))}
         <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active={writeActive || scene.read !== null} />
@@ -125,15 +125,15 @@ export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) 
         {/* Pills */}
         <Pill x={110} y={110} en={`${scene.t} s after the write`} bn={`write-এর ${scene.t} s পরে`} />
         {step === 0 ? <Pill x={400} y={480} en="no payment yet" bn="এখনও payment নেই" /> : null}
-        {step === 1 ? <Pill x={640} y={110} en="Write → primary" bn="Write → primary" /> : null}
-        {scene.inFlight ? <Pill x={286} y={184} en={`lag ${LAG_S} s`} bn={`lag ${LAG_S} s`} /> : null}
+        {step === 1 ? <Pill x={640} y={110} en="Write → primary" bn="লেখা → প্রাইমারি" /> : null}
+        {scene.inFlight ? <Pill x={286} y={184} en={`lag ${LAG_S} s`} bn={`ল্যাগ ${LAG_S} s`} /> : null}
         {step === 4 ? <Pill x={514} y={184} en="copied" bn="copy হয়েছে" tone="green" /> : null}
         {scene.read ? (
           <Pill
             x={150}
             y={440}
             en={scene.splitting ? "Payment status: Primary" : `Read: ${scene.read.from === "primary" ? "Primary" : "Replica"}`}
-            bn={scene.splitting ? "Payment status: Primary" : `Read: ${scene.read.from === "primary" ? "Primary" : "Replica"}`}
+            bn={scene.splitting ? "পেমেন্ট স্ট্যাটাস: প্রাইমারি" : `পড়া: ${scene.read.from === "primary" ? "প্রাইমারি" : "রেপ্লিকা"}`}
           />
         ) : null}
         {scene.read ? (
@@ -141,11 +141,11 @@ export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) 
             x={650}
             y={440}
             en={`${scene.read.status === "paid" ? "Paid" : "Unpaid"} (${stale ? "stale" : "fresh"})`}
-            bn={`${scene.read.status === "paid" ? "Paid" : "Unpaid"} (${stale ? "stale" : "fresh"})`}
+            bn={`${scene.read.status === "paid" ? "পরিশোধিত" : "অপরিশোধিত"} (${stale ? "পুরোনো" : "নতুন"})`}
             tone={stale ? "paper" : "green"}
           />
         ) : null}
-        {scene.splitting ? <Pill x={650} y={480} en="Course list: Replica" bn="Course list: Replica" tone="green" /> : null}
+        {scene.splitting ? <Pill x={650} y={480} en="Course list: Replica" bn="কোর্স লিস্ট: রেপ্লিকা" tone="green" /> : null}
       </svg>
       {hasToggle ? (
         <div className="dts-controls" role="group" aria-label={groupLabel}>
@@ -161,7 +161,7 @@ export function DatabaseReplicationStage({ step, reduced, onLive }: StageProps) 
                 onLive(choice);
               }}
             >
-              {choice === "primary" ? <T en="Primary" bn="Primary" /> : <T en="Replica" bn="Replica" />}
+              {choice === "primary" ? <T en="Primary" bn="প্রাইমারি" /> : <T en="Replica" bn="রেপ্লিকা" />}
             </button>
           ))}
         </div>
