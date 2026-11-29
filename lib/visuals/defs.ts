@@ -45,6 +45,7 @@ import { DEF as databaseReplication } from "./def-database-replication.ts";
 import { DEF as dns } from "./def-dns.ts";
 import { DEF as horizontalScaling } from "./def-horizontal-scaling.ts";
 import { DEF as idempotency } from "./def-idempotency.ts";
+import { DEF as imageGeneration } from "./def-image-generation.ts";
 import { DEF as indexes } from "./def-indexes.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
@@ -72,6 +73,7 @@ const ALL: readonly VisualDef[] = [
   dns,
   horizontalScaling,
   idempotency,
+  imageGeneration,
   indexes,
   k6Thresholds,
   loadBalancer,

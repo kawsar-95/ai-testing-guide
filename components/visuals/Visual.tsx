@@ -24,6 +24,8 @@ import { HorizontalScalingStage } from "./HorizontalScalingStage";
 import { horizontalScalingChips } from "@/lib/visuals/horizontal-scaling-chips";
 import { IdempotencyStage } from "./IdempotencyStage";
 import { idempotencyChips } from "@/lib/visuals/idempotency-chips";
+import { ImageGenerationStage } from "./ImageGenerationStage";
+import { imageGenerationChips } from "@/lib/visuals/image-generation-chips";
 import { IndexesStage } from "./IndexesStage";
 import { indexesChips } from "@/lib/visuals/indexes-chips";
 import { K6ThresholdsStage } from "./K6ThresholdsStage";
@@ -65,6 +67,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
+  "image-generation": { chips: imageGenerationChips, stage: (props) => <ImageGenerationStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
