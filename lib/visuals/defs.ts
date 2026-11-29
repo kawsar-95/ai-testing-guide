@@ -39,6 +39,7 @@ import { DEF as availability } from "./def-availability.ts";
 import { DEF as caching } from "./def-caching.ts";
 import { DEF as capTheorem } from "./def-cap-theorem.ts";
 import { DEF as cdn } from "./def-cdn.ts";
+import { DEF as cicdGateThreshold } from "./def-cicd-gate-threshold.ts";
 import { DEF as circuitBreaker } from "./def-circuit-breaker.ts";
 import { DEF as consistentHashing } from "./def-consistent-hashing.ts";
 import { DEF as databaseReplication } from "./def-database-replication.ts";
@@ -66,6 +67,7 @@ const ALL: readonly VisualDef[] = [
   caching,
   capTheorem,
   cdn,
+  cicdGateThreshold,
   circuitBreaker,
   consistentHashing,
   databaseReplication,

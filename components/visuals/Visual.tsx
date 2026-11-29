@@ -12,6 +12,8 @@ import { CapTheoremStage } from "./CapTheoremStage";
 import { capTheoremChips } from "@/lib/visuals/cap-theorem-chips";
 import { CdnStage } from "./CdnStage";
 import { cdnChips } from "@/lib/visuals/cdn-chips";
+import { CicdGateThresholdStage } from "./CicdGateThresholdStage";
+import { cicdGateThresholdChips } from "@/lib/visuals/cicd-gate-threshold-chips";
 import { CircuitBreakerStage } from "./CircuitBreakerStage";
 import { circuitBreakerChips } from "@/lib/visuals/circuit-breaker-chips";
 import { ConsistentHashingStage } from "./ConsistentHashingStage";
@@ -59,6 +61,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
+  "cicd-gate-threshold": { chips: cicdGateThresholdChips, stage: (props) => <CicdGateThresholdStage {...props} /> },
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
