@@ -52,6 +52,7 @@ import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as parametricMemory } from "./def-parametric-memory.ts";
+import { DEF as proceduralMemory } from "./def-procedural-memory.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
 import { DEF as sharding } from "./def-sharding.ts";
@@ -81,6 +82,7 @@ const ALL: readonly VisualDef[] = [
   messageQueue,
   oauthOidc,
   parametricMemory,
+  proceduralMemory,
   pubSub,
   rateLimiting,
   sharding,
