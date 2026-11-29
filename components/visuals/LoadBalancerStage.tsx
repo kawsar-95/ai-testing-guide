@@ -32,11 +32,12 @@ export function LoadBalancerStage({ step, reduced, onLive }: StageProps) {
   const sim = simulate(algorithm, STEP_TICKS[at]);
   const transition = reduced ? undefined : "width 340ms cubic-bezier(.2,.7,.2,1)";
   const rule = algorithm === "round-robin" ? "Round Robin" : "Least Connections";
+  const ruleBn = algorithm === "round-robin" ? "রাউন্ড রবিন" : "সবচেয়ে কম কানেকশন";
   const label = useBn(
     `Load balancer with ${SERVER_COUNT} servers, rule ${rule}, queues ${sim.queue.join(", ")}`,
-    `${SERVER_COUNT}টি সার্ভার সহ load balancer, নিয়ম ${rule}, queue ${sim.queue.join(", ")}`,
+    `${SERVER_COUNT}টি সার্ভার সহ load balancer, নিয়ম ${ruleBn}, কিউ ${sim.queue.join(", ")}`,
   );
-  const group = useBn("Algorithm", "Algorithm");
+  const group = useBn("Algorithm", "অ্যালগরিদম");
   const started = at > 0;
 
   return (
@@ -64,15 +65,15 @@ export function LoadBalancerStage({ step, reduced, onLive }: StageProps) {
         })}
 
         <IsoLaptop x={CLIENT.x} y={CLIENT.y} active={at === 0} />
-        <Pill x={CLIENT.x} y={CLIENT.y + 78} en="you · client" bn="আপনি · client" tone="green" />
+        <Pill x={CLIENT.x} y={CLIENT.y + 78} en="you · client" bn="আপনি · ক্লায়েন্ট" tone="green" />
         {started ? (
-          <Pill className="dts-hop" x={CLIENT.x} y={CLIENT.y - 110} en={`tick ${sim.tick} / ${TOTAL_REQUESTS}`} bn={`tick ${sim.tick} / ${TOTAL_REQUESTS}`} />
+          <Pill className="dts-hop" x={CLIENT.x} y={CLIENT.y - 110} en={`tick ${sim.tick} / ${TOTAL_REQUESTS}`} bn={`টিক ${sim.tick} / ${TOTAL_REQUESTS}`} />
         ) : (
-          <Pill className="dts-hop" x={CLIENT.x} y={CLIENT.y - 110} en={`${TOTAL_REQUESTS} requests`} bn={`${TOTAL_REQUESTS}টি request`} />
+          <Pill className="dts-hop" x={CLIENT.x} y={CLIENT.y - 110} en={`${TOTAL_REQUESTS} requests`} bn={`${TOTAL_REQUESTS}টি অনুরোধ`} />
         )}
 
         <IsoCube x={LB.x} y={LB.y} w={LB.w} tone="blue" icon="hops" active={at === 0 || started} lines={[<SvgT key="a" en="Balancer" bn="ব্যালান্সার" />]} />
-        {started ? <Pill className="dts-hop" x={LB.x} y={LB.y + LB.w * 1.155 + 40} en={rule} bn={rule} tone={algorithm === "least-connections" ? "green" : "paper"} /> : null}
+        {started ? <Pill className="dts-hop" x={LB.x} y={LB.y + LB.w * 1.155 + 40} en={rule} bn={ruleBn} tone={algorithm === "least-connections" ? "green" : "paper"} /> : null}
 
         {SERVICE_TICKS.map((ticks, i) => {
           const y = ROW_Y[i];
@@ -88,7 +89,7 @@ export function LoadBalancerStage({ step, reduced, onLive }: StageProps) {
                 icon="server"
                 active={q > 0}
                 dim={!started}
-                lines={[<SvgT key="a" en={`Server ${i + 1}`} bn={`সার্ভার ${i + 1}`} />, <SvgT key="b" en={`${ticks} ticks`} bn={`${ticks} tick`} />]}
+                lines={[<SvgT key="a" en={`Server ${i + 1}`} bn={`সার্ভার ${i + 1}`} />, <SvgT key="b" en={`${ticks} ticks`} bn={`${ticks} টিক`} />]}
               />
               {Array.from({ length: shown }, (_, k) => (
                 <rect key={k} x={QUEUE_X + k * (BOX + GAP)} y={y - BOX / 2} width={BOX} height={BOX} rx="2" fill={boxColour(q)} stroke="#46413b" strokeWidth="1" style={{ transition }} />
@@ -97,7 +98,7 @@ export function LoadBalancerStage({ step, reduced, onLive }: StageProps) {
                 <text x={QUEUE_X + MAX_BOXES * (BOX + GAP)} y={y + 4} fontSize="12" fontWeight="700" fill="#1d1b18">{`+${q - MAX_BOXES}`}</text>
               ) : null}
               {started ? (
-                <Pill className="dts-hop" x={QUEUE_X + 70} y={y + 32} en={`queue ${q} · sent ${sim.sent[i]}`} bn={`queue ${q} · পাঠানো ${sim.sent[i]}`} />
+                <Pill className="dts-hop" x={QUEUE_X + 70} y={y + 32} en={`queue ${q} · sent ${sim.sent[i]}`} bn={`কিউ ${q} · পাঠানো ${sim.sent[i]}`} />
               ) : null}
             </g>
           );
@@ -106,10 +107,10 @@ export function LoadBalancerStage({ step, reduced, onLive }: StageProps) {
       {forced === null ? (
         <div className="dts-controls" role="group" aria-label={group}>
           <button type="button" className="btn btn-outline" aria-pressed={algorithm === "round-robin"} aria-label="Round Robin" onClick={() => { setChoice("round-robin"); onLive("round-robin"); }}>
-            <T en="Round Robin" bn="Round Robin" />
+            <T en="Round Robin" bn="রাউন্ড রবিন" />
           </button>
           <button type="button" className="btn btn-outline" aria-pressed={algorithm === "least-connections"} aria-label="Least Connections" onClick={() => { setChoice("least-connections"); onLive("least-connections"); }}>
-            <T en="Least Connections" bn="Least Connections" />
+            <T en="Least Connections" bn="সবচেয়ে কম কানেকশন" />
           </button>
         </div>
       ) : null}
