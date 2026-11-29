@@ -52,6 +52,7 @@ import { DEF as indexes } from "./def-indexes.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
+import { DEF as multiAgentQa } from "./def-multi-agent-qa.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as parametricMemory } from "./def-parametric-memory.ts";
 import { DEF as proceduralMemory } from "./def-procedural-memory.ts";
@@ -88,6 +89,7 @@ const ALL: readonly VisualDef[] = [
   k6Thresholds,
   loadBalancer,
   messageQueue,
+  multiAgentQa,
   oauthOidc,
   parametricMemory,
   proceduralMemory,

@@ -38,6 +38,8 @@ import { LoadBalancerStage } from "./LoadBalancerStage";
 import { loadBalancerChips } from "@/lib/visuals/load-balancer-chips";
 import { MessageQueueStage } from "./MessageQueueStage";
 import { messageQueueChips } from "@/lib/visuals/message-queue-chips";
+import { MultiAgentQaStage } from "./MultiAgentQaStage";
+import { multiAgentQaChips } from "@/lib/visuals/multi-agent-qa-chips";
 import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
 import { ParametricMemoryStage } from "./ParametricMemoryStage";
@@ -90,6 +92,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
+  "multi-agent-qa": { chips: multiAgentQaChips, stage: (props) => <MultiAgentQaStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "parametric-memory": { chips: parametricMemoryChips, stage: (props) => <ParametricMemoryStage {...props} /> },
   "procedural-memory": { chips: proceduralMemoryChips, stage: (props) => <ProceduralMemoryStage {...props} /> },
