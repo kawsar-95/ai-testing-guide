@@ -14,9 +14,9 @@ export const DEF: VisualDef = {
       title: { en: "Publish an event", bn: "একটি ইভেন্ট পাবলিশ করুন" },
       body: {
         en: "An exam platform publishes the event \"answer submitted\" to a topic. The publisher does not know who will receive it.",
-        bn: "একটি পরীক্ষার প্ল্যাটফর্ম একটি টপিকে \"answer submitted\" ইভেন্ট পাবলিশ করে। কে এটি পাবে, তা পাবলিশার জানে না।",
+        bn: "একটি পরীক্ষার প্ল্যাটফর্ম একটি টপিকে \"উত্তর জমা হয়েছে\" ইভেন্ট পাবলিশ করে। কে এটি পাবে, তা পাবলিশার জানে না।",
       },
-      changed: [{ kind: "add", text: { en: "Publisher and topic", bn: "পাবলিশার ও টপিক" } }, { kind: "add", text: { en: "Event: answer submitted", bn: "ইভেন্ট: answer submitted" } }],
+      changed: [{ kind: "add", text: { en: "Publisher and topic", bn: "পাবলিশার ও টপিক" } }, { kind: "add", text: { en: "Event: answer submitted", bn: "ইভেন্ট: উত্তর জমা হয়েছে" } }],
     },
     {
       title: { en: "Subscriptions listen", bn: "সাবস্ক্রিপশন শোনে" },
