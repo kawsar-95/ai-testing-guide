@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { visualDef } from "@/lib/visuals/defs";
 import { AcidBaseStage } from "./AcidBaseStage";
 import { acidBaseChips } from "@/lib/visuals/acid-base-chips";
+import { AiSkillsAiAgentsStage } from "./AiSkillsAiAgentsStage";
+import { aiSkillsAiAgentsChips } from "@/lib/visuals/ai-skills-ai-agents-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { CachingStage } from "./CachingStage";
@@ -55,6 +57,7 @@ type Picture = {
 /** The picture of each visual, by the id of its definition in lib/visuals/defs.ts. */
 const PICTURES: Readonly<Record<string, Picture>> = {
   "acid-base": { chips: acidBaseChips, stage: (props) => <AcidBaseStage {...props} /> },
+  "ai-skills-ai-agents": { chips: aiSkillsAiAgentsChips, stage: (props) => <AiSkillsAiAgentsStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
