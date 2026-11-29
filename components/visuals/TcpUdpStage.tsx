@@ -58,7 +58,7 @@ export function TcpUdpStage({ step, reduced, onLive }: StageProps) {
   const [loss, setLoss] = useState(DEFAULT_LOSS);
   const live = step >= FIRST_LIVE_STEP;
   const shown = live ? loss : DEFAULT_LOSS;
-  const lossLabel = useBn("Packet loss in percent", "packet loss, শতাংশে");
+  const lossLabel = useBn("Packet loss in percent", "প্যাকেট লস, শতাংশে");
   const tcp = runTcp(shown);
   const udp = runUdp(shown);
   const label1 = useBn(`TCP gets ${tcp.delivered} of ${PACKETS}, UDP gets ${udp.delivered} of ${PACKETS}`, `TCP পায় ${tcp.delivered} / ${PACKETS}, UDP পায় ${udp.delivered} / ${PACKETS}`);
@@ -138,7 +138,7 @@ export function TcpUdpStage({ step, reduced, onLive }: StageProps) {
         <div className="dts-controls" role="group" aria-label={lossLabel}>
           <label className="flex w-full flex-col gap-1 text-sm">
             <span>
-              <T en="Packet loss" bn="Packet loss" />: <strong>{loss}%</strong>
+              <T en="Packet loss" bn="প্যাকেট লস" />: <strong>{loss}%</strong>
             </span>
             <input
               type="range"

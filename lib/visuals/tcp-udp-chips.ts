@@ -11,7 +11,7 @@ export function tcpUdpChips(step: number, live: unknown): readonly Chip[] {
   const tcp = runTcp(loss);
   const udp = runUdp(loss);
   const sent: Chip = { icon: "download", label: { en: "Packets sent", bn: "পাঠানো packet" }, value: String(PACKETS) };
-  const lossChip: Chip = { icon: "server", label: { en: "Packet loss", bn: "packet loss" }, value: `${loss}%` };
+  const lossChip: Chip = { icon: "server", label: { en: "Packet loss", bn: "প্যাকেট লস" }, value: `${loss}%` };
   if (step === 0) return [sent];
   if (step === 1) return [{ icon: "hops", label: { en: "Messages", bn: "মেসেজ" }, value: `${HANDSHAKE.length}` }, sent];
   if (step === 2) return [{ icon: "download", label: { en: "TCP got", bn: "TCP পেল" }, value: `${PACKETS} / ${PACKETS}` }, sent];
