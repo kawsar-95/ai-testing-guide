@@ -30,6 +30,8 @@ import { K6ThresholdsStage } from "./K6ThresholdsStage";
 import { k6ThresholdsChips } from "@/lib/visuals/k6-thresholds-chips";
 import { LoadBalancerStage } from "./LoadBalancerStage";
 import { loadBalancerChips } from "@/lib/visuals/load-balancer-chips";
+import { MeetingIntelligenceStage } from "./MeetingIntelligenceStage";
+import { meetingIntelligenceChips } from "@/lib/visuals/meeting-intelligence-chips";
 import { MessageQueueStage } from "./MessageQueueStage";
 import { messageQueueChips } from "@/lib/visuals/message-queue-chips";
 import { OauthOidcStage } from "./OauthOidcStage";
@@ -68,6 +70,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
+  "meeting-intelligence": { chips: meetingIntelligenceChips, stage: (props) => <MeetingIntelligenceStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
