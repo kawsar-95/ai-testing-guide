@@ -65,11 +65,11 @@ export function RateLimitingStage({ step, reduced, onLive }: StageProps) {
         <Link id="rl-link-out" from={a2} to={b2} state={passedNow ? "response" : "idle"} bend={0} />
         {!reduced && scene.burstHere ? <Traveller path={path1} colour="#d0683a" /> : null}
         {!reduced && passedNow ? <Traveller path={path2} colour="#4f9a58" /> : null}
-        {scene.burstHere ? <Pill className="dts-hop" x={(a1[0] + b1[0]) / 2} y={a1[1] - 22} en={`${BURST} requests`} bn={`${BURST}টি request`} /> : null}
-        {passedNow ? <Pill className="dts-hop" x={(a2[0] + b2[0]) / 2} y={a2[1] - 22} en={`${run.passed} pass`} bn={`${run.passed}টি pass`} tone="green" /> : null}
+        {scene.burstHere ? <Pill className="dts-hop" x={(a1[0] + b1[0]) / 2} y={a1[1] - 22} en={`${BURST} requests`} bn={`${BURST}টি অনুরোধ`} /> : null}
+        {passedNow ? <Pill className="dts-hop" x={(a2[0] + b2[0]) / 2} y={a2[1] - 22} en={`${run.passed} pass`} bn={`${run.passed}টি পাস`} tone="green" /> : null}
 
         <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active={scene.burstHere} />
-        <Pill x={LAPTOP.x} y={LAPTOP.y + 92} en="client" bn="client" tone="green" />
+        <Pill x={LAPTOP.x} y={LAPTOP.y + 92} en="client" bn="ক্লায়েন্ট" tone="green" />
 
         <IsoCube x={BUCKET.x} y={BUCKET.y} w={BUCKET.w} tone={empty ? "yellow" : "green"} icon="level" active lines={[<SvgT key="a" en="Bucket" bn="বাকেট" />, <SvgT key="b" en={`${scene.tokens} / ${scene.limit}`} bn={`${scene.tokens} / ${scene.limit}`} />]} />
         <Pill className="dts-hop" x={BUCKET.x} y={BUCKET.y - BUCKET.w * 1.155 - 18} en={`tokens ${scene.tokens} / ${scene.limit}`} bn={`টোকেন ${scene.tokens} / ${scene.limit}`} />
@@ -128,13 +128,13 @@ export function RateLimitingStage({ step, reduced, onLive }: StageProps) {
         {step === 4 || step === 5 ? (
           <Pill x={400} y={472} en={`+${scene.tokens - run.tokensLeft} token after ${scene.waited} s`} bn={`${scene.waited} s পরে +${scene.tokens - run.tokensLeft} টোকেন`} tone="green" />
         ) : null}
-        {live ? <Pill x={400} y={472} en={`${run.passed} pass, ${run.rejected} get 429`} bn={`${run.passed}টি pass, ${run.rejected}টি 429 পায়`} /> : null}
+        {live ? <Pill x={400} y={472} en={`${run.passed} pass, ${run.rejected} get 429`} bn={`${run.passed}টি পাস, ${run.rejected}টি 429 পায়`} /> : null}
       </svg>
       {live ? (
         <div className="dts-controls" role="group" aria-label={group}>
           <label className="flex flex-col gap-1 text-sm">
             <span>
-              <T en="Limit per 5 minutes" bn="5 মিনিটে limit" />: <strong>{limit}</strong>
+              <T en="Limit per 5 minutes" bn="5 মিনিটে সীমা" />: <strong>{limit}</strong>
             </span>
             <input
               type="range"
@@ -153,7 +153,7 @@ export function RateLimitingStage({ step, reduced, onLive }: StageProps) {
           </label>
           <ul className="m-0 mt-2 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0 text-sm">
             <li className="mb-0">
-              <T en="Passed" bn="pass" />: <strong>{run.passed} / {BURST}</strong>
+              <T en="Passed" bn="পাস" />: <strong>{run.passed} / {BURST}</strong>
             </li>
             <li className="mb-0">
               <T en="429 answers" bn="429 উত্তর" />: <strong>{run.rejected} / {BURST}</strong>
