@@ -59,7 +59,7 @@ export function K6ThresholdsStage({ step, reduced, onLive }: StageProps) {
   const limitY = yOf(limit);
   const label = useBn("Request times of one run, the p(99) value, and the limit line", "একটা run-এর request-এর সময়, p(99) মান আর limit রেখা");
   const sliderLabel = useBn("p(99) limit in milliseconds", "p(99) limit, millisecond-এ");
-  const groupLabel = useBn("Limit", "Limit");
+  const groupLabel = useBn("Limit", "সীমা");
   const p99Below = limit < v.value && showLimit;
 
   return (
@@ -135,7 +135,7 @@ export function K6ThresholdsStage({ step, reduced, onLive }: StageProps) {
           <g>
             <line x1={LEFT} y1={limitY} x2={RIGHT} y2={limitY} stroke={verdictColor} strokeWidth={3} style={{ transition: lineTransition }} />
             <text x={LEFT + 6} y={limitY + (limit > 700 ? 16 : -6)} fontSize={12} fontWeight={700} fill={verdictColor}>
-              <SvgT en={`limit ${limit}`} bn={`limit ${limit}`} />
+              <SvgT en={`limit ${limit}`} bn={`সীমা ${limit}`} />
             </text>
           </g>
         ) : null}
@@ -143,7 +143,7 @@ export function K6ThresholdsStage({ step, reduced, onLive }: StageProps) {
         {/* header pill: the verdict, the time it is judged, or the exit code */}
         {step >= 2 && step !== 4 && step !== 6 ? <Pill className="dts-hop" x={175} y={52} en={`${mark(v.pass)} p(99)<${limit}`} bn={`${mark(v.pass)} p(99)<${limit}`} tone={v.pass ? "green" : "paper"} /> : null}
         {step === 4 && full ? <Pill className="dts-hop" x={175} y={52} en={`${mark(full.pass)} at ${DURATION_S} s`} bn={`${mark(full.pass)} ${DURATION_S} s-এ`} tone={full.pass ? "green" : "paper"} /> : null}
-        {step === 6 ? <Pill className="dts-hop" x={175} y={52} en={`exit ${full.exitCode}`} bn={`exit ${full.exitCode}`} tone={full.pass ? "green" : "paper"} /> : null}
+        {step === 6 ? <Pill className="dts-hop" x={175} y={52} en={`exit ${full.exitCode}`} bn={`এক্সিট ${full.exitCode}`} tone={full.pass ? "green" : "paper"} /> : null}
         {step === 6 ? <Glyph name={full.pass ? "tick" : "change"} x={265} y={52} size={22} colour={full.pass ? GREEN : RED} /> : null}
 
         {/* the gauge */}
@@ -163,7 +163,7 @@ export function K6ThresholdsStage({ step, reduced, onLive }: StageProps) {
       {step === 3 || step === 6 ? (
         <div className="dts-controls" role="group" aria-label={groupLabel}>
           <label htmlFor="k6-threshold-limit" className="shrink-0">
-            <T en="Limit (ms)" bn="Limit (ms)" />
+            <T en="Limit (ms)" bn="সীমা (ms)" />
           </label>
           <input
             id="k6-threshold-limit"
