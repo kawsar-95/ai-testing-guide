@@ -43,6 +43,7 @@ import { DEF as circuitBreaker } from "./def-circuit-breaker.ts";
 import { DEF as consistentHashing } from "./def-consistent-hashing.ts";
 import { DEF as databaseReplication } from "./def-database-replication.ts";
 import { DEF as dns } from "./def-dns.ts";
+import { DEF as dockerImagesCompose } from "./def-docker-images-compose.ts";
 import { DEF as horizontalScaling } from "./def-horizontal-scaling.ts";
 import { DEF as idempotency } from "./def-idempotency.ts";
 import { DEF as indexes } from "./def-indexes.ts";
@@ -70,6 +71,7 @@ const ALL: readonly VisualDef[] = [
   consistentHashing,
   databaseReplication,
   dns,
+  dockerImagesCompose,
   horizontalScaling,
   idempotency,
   indexes,
