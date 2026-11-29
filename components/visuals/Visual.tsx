@@ -26,6 +26,8 @@ import { IdempotencyStage } from "./IdempotencyStage";
 import { idempotencyChips } from "@/lib/visuals/idempotency-chips";
 import { IndexesStage } from "./IndexesStage";
 import { indexesChips } from "@/lib/visuals/indexes-chips";
+import { K6ChooseByEliminationStage } from "./K6ChooseByEliminationStage";
+import { k6ChooseByEliminationChips } from "@/lib/visuals/k6-choose-by-elimination-chips";
 import { K6ThresholdsStage } from "./K6ThresholdsStage";
 import { k6ThresholdsChips } from "@/lib/visuals/k6-thresholds-chips";
 import { LoadBalancerStage } from "./LoadBalancerStage";
@@ -66,6 +68,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
+  "k6-choose-by-elimination": { chips: k6ChooseByEliminationChips, stage: (props) => <K6ChooseByEliminationStage {...props} /> },
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
