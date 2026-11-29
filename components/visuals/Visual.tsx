@@ -44,6 +44,8 @@ import { SlaSloSliStage } from "./SlaSloSliStage";
 import { slaSloSliChips } from "@/lib/visuals/sla-slo-sli-chips";
 import { TcpUdpStage } from "./TcpUdpStage";
 import { tcpUdpChips } from "@/lib/visuals/tcp-udp-chips";
+import { WhiteBoxCoverageStage } from "./WhiteBoxCoverageStage";
+import { whiteBoxCoverageChips } from "@/lib/visuals/white-box-coverage-chips";
 import { StepVisual } from "./StepVisual";
 import type { Chip, StageProps } from "./StepVisual";
 
@@ -75,6 +77,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
   "tcp-udp": { chips: tcpUdpChips, stage: (props) => <TcpUdpStage {...props} /> },
+  "white-box-coverage": { chips: whiteBoxCoverageChips, stage: (props) => <WhiteBoxCoverageStage {...props} /> },
 };
 
 /**
