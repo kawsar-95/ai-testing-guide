@@ -20,6 +20,8 @@ import { DatabaseReplicationStage } from "./DatabaseReplicationStage";
 import { databaseReplicationChips } from "@/lib/visuals/database-replication-chips";
 import { DnsStage } from "./DnsStage";
 import { dnsChips } from "@/lib/visuals/dns-chips";
+import { FineTuningStage } from "./FineTuningStage";
+import { fineTuningChips } from "@/lib/visuals/fine-tuning-chips";
 import { HorizontalScalingStage } from "./HorizontalScalingStage";
 import { horizontalScalingChips } from "@/lib/visuals/horizontal-scaling-chips";
 import { IdempotencyStage } from "./IdempotencyStage";
@@ -63,6 +65,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
+  "fine-tuning": { chips: fineTuningChips, stage: (props) => <FineTuningStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
