@@ -58,6 +58,8 @@ import { QaWorkspacePermissionsStage } from "./QaWorkspacePermissionsStage";
 import { qaWorkspacePermissionsChips } from "@/lib/visuals/qa-workspace-permissions-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
+import { RequirementsReadinessStage } from "./RequirementsReadinessStage";
+import { requirementsReadinessChips } from "@/lib/visuals/requirements-readiness-chips";
 import { RetrievalMemoryStage } from "./RetrievalMemoryStage";
 import { retrievalMemoryChips } from "@/lib/visuals/retrieval-memory-chips";
 import { SemanticMemoryStage } from "./SemanticMemoryStage";
@@ -108,6 +110,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "qa-workspace-permissions": { chips: qaWorkspacePermissionsChips, stage: (props) => <QaWorkspacePermissionsStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
+  "requirements-readiness": { chips: requirementsReadinessChips, stage: (props) => <RequirementsReadinessStage {...props} /> },
   "retrieval-memory": { chips: retrievalMemoryChips, stage: (props) => <RetrievalMemoryStage {...props} /> },
   "semantic-memory": { chips: semanticMemoryChips, stage: (props) => <SemanticMemoryStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
