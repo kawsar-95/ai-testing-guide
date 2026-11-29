@@ -40,6 +40,8 @@ import { ParametricMemoryStage } from "./ParametricMemoryStage";
 import { parametricMemoryChips } from "@/lib/visuals/parametric-memory-chips";
 import { ProceduralMemoryStage } from "./ProceduralMemoryStage";
 import { proceduralMemoryChips } from "@/lib/visuals/procedural-memory-chips";
+import { ProspectiveMemoryStage } from "./ProspectiveMemoryStage";
+import { prospectiveMemoryChips } from "@/lib/visuals/prospective-memory-chips";
 import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
@@ -79,6 +81,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "parametric-memory": { chips: parametricMemoryChips, stage: (props) => <ParametricMemoryStage {...props} /> },
   "procedural-memory": { chips: proceduralMemoryChips, stage: (props) => <ProceduralMemoryStage {...props} /> },
+  "prospective-memory": { chips: prospectiveMemoryChips, stage: (props) => <ProspectiveMemoryStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
