@@ -47,6 +47,7 @@ import { DEF as horizontalScaling } from "./def-horizontal-scaling.ts";
 import { DEF as idempotency } from "./def-idempotency.ts";
 import { DEF as indexes } from "./def-indexes.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
+import { DEF as k8sBasicsRollingUpdate } from "./def-k8s-basics-rolling-update.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
@@ -74,6 +75,7 @@ const ALL: readonly VisualDef[] = [
   idempotency,
   indexes,
   k6Thresholds,
+  k8sBasicsRollingUpdate,
   loadBalancer,
   messageQueue,
   oauthOidc,
