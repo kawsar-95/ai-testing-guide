@@ -43,6 +43,7 @@ import { DEF as aiAgentsBuildContext } from "./def-ai-agents-build-context.ts";
 import { DEF as aiAgentsFinalOutput } from "./def-ai-agents-final-output.ts";
 import { DEF as aiAgentsGuardrails } from "./def-ai-agents-guardrails.ts";
 import { DEF as aiAgentsLlmDecides } from "./def-ai-agents-llm-decides.ts";
+import { DEF as aiAgentsMemory } from "./def-ai-agents-memory.ts";
 import { DEF as availability } from "./def-availability.ts";
 import { DEF as blastRadius } from "./def-blast-radius.ts";
 import { DEF as caching } from "./def-caching.ts";
@@ -92,6 +93,7 @@ const ALL: readonly VisualDef[] = [
   aiAgentsFinalOutput,
   aiAgentsGuardrails,
   aiAgentsLlmDecides,
+  aiAgentsMemory,
   availability,
   blastRadius,
   caching,
