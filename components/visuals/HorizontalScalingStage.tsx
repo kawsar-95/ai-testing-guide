@@ -27,8 +27,8 @@ export function HorizontalScalingStage({ step, reduced, onLive }: StageProps) {
     `${scene.serversUp} of ${count} servers up, demand ${scene.demand}, served ${Math.round(scene.served)}`,
     `${count}টির মধ্যে ${scene.serversUp}টি server চালু, demand ${scene.demand}, served ${Math.round(scene.served)}`,
   );
-  const sliderLabel = useBn("Demand in requests a second", "প্রতি সেকেন্ডে request-এর demand");
-  const controlsLabel = useBn("Demand", "Demand");
+  const sliderLabel = useBn("Demand in requests a second", "প্রতি সেকেন্ডে অনুরোধের চাহিদা");
+  const controlsLabel = useBn("Demand", "চাহিদা");
   const dbSlow = scene.dbLimit !== null;
   const userPoint: readonly [number, number] = [USER.x + 78, USER.y + 6];
   const lbIn: readonly [number, number] = [LB.x - LB.w - 8, LB.y];
@@ -70,10 +70,10 @@ export function HorizontalScalingStage({ step, reduced, onLive }: StageProps) {
         })}
 
         <IsoLaptop x={USER.x} y={USER.y} active />
-        <Pill x={USER.x} y={USER.y + 78} en={`Users: ${scene.demand}`} bn={`User: ${scene.demand}`} tone="green" />
+        <Pill x={USER.x} y={USER.y + 78} en={`Users: ${scene.demand}`} bn={`ব্যবহারকারী: ${scene.demand}`} tone="green" />
 
         {scene.hasBalancer ? (
-          <IsoCube x={LB.x} y={LB.y} w={LB.w} tone="violet" icon="steps" active lines={[<SvgT key="a" en="Load" bn="Load" />, <SvgT key="b" en="balancer" bn="balancer" />]} />
+          <IsoCube x={LB.x} y={LB.y} w={LB.w} tone="violet" icon="steps" active lines={[<SvgT key="a" en="Load" bn="লোড" />, <SvgT key="b" en="balancer" bn="ব্যালান্সার" />]} />
         ) : null}
 
         {scene.servers.map((s) => {
@@ -92,7 +92,7 @@ export function HorizontalScalingStage({ step, reduced, onLive }: StageProps) {
                 active={s.up}
                 dim={!s.up}
                 lines={[
-                  <SvgT key="a" en={`App ${s.index + 1}`} bn={`App ${s.index + 1}`} />,
+                  <SvgT key="a" en={`App ${s.index + 1}`} bn={`অ্যাপ ${s.index + 1}`} />,
                   s.up ? <SvgT key="b" en={`${Math.round(s.load)} / ${CAPACITY_PER_SERVER}`} bn={`${Math.round(s.load)} / ${CAPACITY_PER_SERVER}`} /> : <SvgT key="b" en="down" bn="বন্ধ" />,
                 ]}
               />
@@ -118,18 +118,18 @@ export function HorizontalScalingStage({ step, reduced, onLive }: StageProps) {
           );
         })}
 
-        <IsoCube x={DB.x} y={DB.y} w={DB.w} tone="blue" icon="db" active={dbSlow} lines={[<SvgT key="a" en="Database" bn="Database" />]} />
+        <IsoCube x={DB.x} y={DB.y} w={DB.w} tone="blue" icon="db" active={dbSlow} lines={[<SvgT key="a" en="Database" bn="ডেটাবেস" />]} />
         {dbSlow ? <Pill className="dts-hop" x={DB.x} y={DB.y + DB.w * 1.155 + 24} en={`slow: ${scene.dbLimit}`} bn={`ধীর: ${scene.dbLimit}`} /> : null}
       </svg>
       {live ? (
         <div className="dts-controls" role="group" aria-label={controlsLabel}>
           <label className="flex flex-col gap-1 text-sm">
             <span>
-              <T en="Demand (requests a second)" bn="Demand (প্রতি সেকেন্ডে request)" />: <strong>{scene.demand}</strong>
+              <T en="Demand (requests a second)" bn="চাহিদা (প্রতি সেকেন্ডে অনুরোধ)" />: <strong>{scene.demand}</strong>
               {" · "}
-              <T en="Served" bn="Served" />: <strong>{Math.round(scene.served)}</strong>
+              <T en="Served" bn="সেবা পেয়েছে" />: <strong>{Math.round(scene.served)}</strong>
               {" · "}
-              <T en="Dropped" bn="Dropped" />: <strong>{Math.round(scene.dropped)}</strong>
+              <T en="Dropped" bn="বাদ পড়েছে" />: <strong>{Math.round(scene.dropped)}</strong>
             </span>
             <input
               type="range"
