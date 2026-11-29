@@ -174,7 +174,7 @@ export function IndexesStage({ step, reduced, onLive }: StageProps) {
             <rect x="231.5" y="123.5" width="344" height="84" rx="10" fill={INK} />
             <rect x="228" y="120" width="344" height="84" rx="10" fill="#fffaf2" stroke={INK} strokeWidth="2" />
             <text x="246" y="153" fontSize="13" fontWeight={700} fill="#8a5f0a">
-              <SvgT en="Seq Scan on enrollments" bn="Seq Scan on enrollments" />
+              <SvgT en="Seq Scan on enrollments" bn="enrollments-এ Seq Scan" />
             </text>
             <text x="246" y="179" fontSize="12" fill="#34302b">
               <SvgT en="Filter: (student_id = 42)" bn="Filter: (student_id = 42)" />
@@ -182,7 +182,7 @@ export function IndexesStage({ step, reduced, onLive }: StageProps) {
             <rect x="231.5" y="313.5" width="344" height="84" rx="10" fill={INK} />
             <rect x="228" y="310" width="344" height="84" rx="10" fill="#cfe3b2" stroke={INK} strokeWidth="2" />
             <text x="246" y="343" fontSize="13" fontWeight={700} fill="#2f6b38">
-              <SvgT en="Index Scan on enrollments" bn="Index Scan on enrollments" />
+              <SvgT en="Index Scan on enrollments" bn="enrollments-এ Index Scan" />
             </text>
             <text x="246" y="369" fontSize="12" fill="#34302b">
               <SvgT en="Index Cond: (student_id = 42)" bn="Index Cond: (student_id = 42)" />
