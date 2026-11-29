@@ -28,6 +28,8 @@ import { IndexesStage } from "./IndexesStage";
 import { indexesChips } from "@/lib/visuals/indexes-chips";
 import { K6ThresholdsStage } from "./K6ThresholdsStage";
 import { k6ThresholdsChips } from "@/lib/visuals/k6-thresholds-chips";
+import { LlmApiRetryStormStage } from "./LlmApiRetryStormStage";
+import { llmApiRetryStormChips } from "@/lib/visuals/llm-api-retry-storm-chips";
 import { LoadBalancerStage } from "./LoadBalancerStage";
 import { loadBalancerChips } from "@/lib/visuals/load-balancer-chips";
 import { MessageQueueStage } from "./MessageQueueStage";
@@ -67,6 +69,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
   "indexes": { chips: indexesChips, stage: (props) => <IndexesStage {...props} /> },
   "k6-thresholds": { chips: k6ThresholdsChips, stage: (props) => <K6ThresholdsStage {...props} /> },
+  "llm-api-retry-storm": { chips: llmApiRetryStormChips, stage: (props) => <LlmApiRetryStormStage {...props} /> },
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
