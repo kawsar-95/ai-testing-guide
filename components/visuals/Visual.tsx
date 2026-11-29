@@ -34,6 +34,8 @@ import { MessageQueueStage } from "./MessageQueueStage";
 import { messageQueueChips } from "@/lib/visuals/message-queue-chips";
 import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
+import { PentestRateFindingStage } from "./PentestRateFindingStage";
+import { pentestRateFindingChips } from "@/lib/visuals/pentest-rate-finding-chips";
 import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
@@ -70,6 +72,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "load-balancer": { chips: loadBalancerChips, stage: (props) => <LoadBalancerStage {...props} /> },
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
+  "pentest-rate-finding": { chips: pentestRateFindingChips, stage: (props) => <PentestRateFindingStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
