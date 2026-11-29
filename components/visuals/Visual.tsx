@@ -36,6 +36,8 @@ import { OauthOidcStage } from "./OauthOidcStage";
 import { oauthOidcChips } from "@/lib/visuals/oauth-oidc-chips";
 import { PubSubStage } from "./PubSubStage";
 import { pubSubChips } from "@/lib/visuals/pub-sub-chips";
+import { RagRetrievalVsAnswerStage } from "./RagRetrievalVsAnswerStage";
+import { ragRetrievalVsAnswerChips } from "@/lib/visuals/rag-retrieval-vs-answer-chips";
 import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
 import { ShardingStage } from "./ShardingStage";
@@ -71,6 +73,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "message-queue": { chips: messageQueueChips, stage: (props) => <MessageQueueStage {...props} /> },
   "oauth-oidc": { chips: oauthOidcChips, stage: (props) => <OauthOidcStage {...props} /> },
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
+  "rag-retrieval-vs-answer": { chips: ragRetrievalVsAnswerChips, stage: (props) => <RagRetrievalVsAnswerStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
