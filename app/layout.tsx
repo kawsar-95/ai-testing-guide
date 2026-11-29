@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Crimson_Pro, Inter, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
+import { JetBrains_Mono, Noto_Sans_Bengali, Sofia_Sans } from "next/font/google";
 import "./globals.css";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { DEFAULT_VERSION, VERSION_INIT_SCRIPT } from "@/lib/fundamentals/version";
@@ -11,15 +11,9 @@ import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 import { RegisterServiceWorker } from "@/components/layout/RegisterServiceWorker";
 import { GA_ID, OWNER, SITE_DESCRIPTION, SITE_NAME, SITE_SHORT_NAME, SITE_URL } from "@/lib/site";
 
-const crimson = Crimson_Pro({
-  variable: "--font-crimson",
-  subsets: ["latin"],
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
+// One variable font for headings and text, so every weight (500, 600, 700) exists.
+const sofia = Sofia_Sans({
+  variable: "--font-sofia",
   subsets: ["latin"],
   display: "swap",
 });
@@ -91,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-fundamentals-version={DEFAULT_VERSION}
       data-voice-default="technical"
       suppressHydrationWarning
-      className={`${crimson.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoBengali.variable} h-full antialiased`}
+      className={`${sofia.variable} ${jetbrainsMono.variable} ${notoBengali.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
