@@ -10,6 +10,8 @@ import { CachingStage } from "./CachingStage";
 import { cachingChips } from "@/lib/visuals/caching-chips";
 import { CapTheoremStage } from "./CapTheoremStage";
 import { capTheoremChips } from "@/lib/visuals/cap-theorem-chips";
+import { CapstoneTestOrderStage } from "./CapstoneTestOrderStage";
+import { capstoneTestOrderChips } from "@/lib/visuals/capstone-test-order-chips";
 import { CdnStage } from "./CdnStage";
 import { cdnChips } from "@/lib/visuals/cdn-chips";
 import { CircuitBreakerStage } from "./CircuitBreakerStage";
@@ -58,6 +60,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
+  "capstone-test-order": { chips: capstoneTestOrderChips, stage: (props) => <CapstoneTestOrderStage {...props} /> },
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
