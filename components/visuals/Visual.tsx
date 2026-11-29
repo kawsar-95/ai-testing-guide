@@ -40,6 +40,8 @@ import { RateLimitingStage } from "./RateLimitingStage";
 import { rateLimitingChips } from "@/lib/visuals/rate-limiting-chips";
 import { ShardingStage } from "./ShardingStage";
 import { shardingChips } from "@/lib/visuals/sharding-chips";
+import { SingleServerStage } from "./SingleServerStage";
+import { singleServerChips } from "@/lib/visuals/single-server-chips";
 import { SlaSloSliStage } from "./SlaSloSliStage";
 import { slaSloSliChips } from "@/lib/visuals/sla-slo-sli-chips";
 import { TcpUdpStage } from "./TcpUdpStage";
@@ -73,6 +75,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "pub-sub": { chips: pubSubChips, stage: (props) => <PubSubStage {...props} /> },
   "rate-limiting": { chips: rateLimitingChips, stage: (props) => <RateLimitingStage {...props} /> },
   "sharding": { chips: shardingChips, stage: (props) => <ShardingStage {...props} /> },
+  "single-server": { chips: singleServerChips, stage: (props) => <SingleServerStage {...props} /> },
   "sla-slo-sli": { chips: slaSloSliChips, stage: (props) => <SlaSloSliStage {...props} /> },
   "tcp-udp": { chips: tcpUdpChips, stage: (props) => <TcpUdpStage {...props} /> },
 };
