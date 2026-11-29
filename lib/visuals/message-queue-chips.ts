@@ -9,7 +9,7 @@ export function messageQueueChips(step: number, live: unknown): readonly Chip[] 
   const slider = typeof live === "number" && Number.isFinite(live) ? Math.min(MAX_CONSUMERS, Math.max(MIN_CONSUMERS, Math.round(live))) : DEFAULT_CONSUMERS;
   const scene = sceneFor(step, slider);
   const waiting: Chip = { label: { en: "Waiting", bn: "অপেক্ষায়" }, value: String(scene.waiting), icon: "download" };
-  const consumers: Chip = { label: { en: "Consumers", bn: "Consumer" }, value: String(scene.consumers), icon: "server" };
+  const consumers: Chip = { label: { en: "Consumers", bn: "কনজিউমার" }, value: String(scene.consumers), icon: "server" };
   const drain: Chip = { label: { en: "Queue empty after", bn: "queue খালি হবে" }, value: `${scene.drain} s`, icon: "clock" };
   if (step === 0) return [waiting, { label: { en: "API answer", bn: "API-র উত্তর" }, value: "202" }];
   if (step === 1) return [waiting, { label: { en: "API answer", bn: "API-র উত্তর" }, value: "202" }];

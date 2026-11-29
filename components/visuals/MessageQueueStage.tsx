@@ -26,8 +26,8 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
     `Queue with ${scene.waiting} waiting jobs, ${scene.active} taken, ${scene.done} done`,
     `Queue-তে ${scene.waiting}টি অপেক্ষমাণ job, ${scene.active}টি নেওয়া, ${scene.done}টি শেষ`,
   );
-  const sliderLabel = useBn("Consumers", "Consumer সংখ্যা");
-  const groupLabel = useBn("Consumers", "Consumer");
+  const sliderLabel = useBn("Consumers", "কনজিউমার সংখ্যা");
+  const groupLabel = useBn("Consumers", "কনজিউমার");
 
   const rowY = (i: number) => 250 + (i - (MAX_CONSUMERS - 1) / 2) * 64;
   const apiOut: readonly [number, number] = [API.x + API.w + 12, API.y];
@@ -103,7 +103,7 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
           const busy = i < scene.active;
           const dead = scene.crashed && i === scene.consumers - 1;
           const y = rowY(i);
-          const st = dead ? { en: "crashed", bn: "crash" } : busy ? { en: "working", bn: "কাজ করছে" } : { en: "idle", bn: "অলস" };
+          const st = dead ? { en: "crashed", bn: "ক্র্যাশ" } : busy ? { en: "working", bn: "কাজ করছে" } : { en: "idle", bn: "অলস" };
           return (
             <g key={i}>
               <IsoCube x={CONS_X} y={y} w={CONS_W} tone={dead ? "yellow" : "green"} icon={dead ? "change" : "server"} active={busy} dim={!present} lines={[]} />
@@ -111,7 +111,7 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
             </g>
           );
         })}
-        <Pill className="dts-hop" x={CONS_X + 50} y={40} en={`Consumers · ${scene.consumers}`} bn={`Consumer · ${scene.consumers}`} />
+        <Pill className="dts-hop" x={CONS_X + 50} y={40} en={`Consumers · ${scene.consumers}`} bn={`কনজিউমার · ${scene.consumers}`} />
 
         {/* Footer */}
         <Pill
@@ -125,7 +125,7 @@ export function MessageQueueStage({ step, reduced, onLive }: StageProps) {
       {live ? (
         <div className="dts-controls" role="group" aria-label={groupLabel}>
           <label>
-            <T en="Consumers" bn="Consumer সংখ্যা" />: <strong>{consumers}</strong>{" "}
+            <T en="Consumers" bn="কনজিউমার সংখ্যা" />: <strong>{consumers}</strong>{" "}
             <input
               type="range"
               min={MIN_CONSUMERS}
