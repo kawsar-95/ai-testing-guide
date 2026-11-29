@@ -49,6 +49,7 @@ import { DEF as indexes } from "./def-indexes.ts";
 import { DEF as k6Thresholds } from "./def-k6-thresholds.ts";
 import { DEF as loadBalancer } from "./def-load-balancer.ts";
 import { DEF as messageQueue } from "./def-message-queue.ts";
+import { DEF as networkScanHardening } from "./def-network-scan-hardening.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
 import { DEF as rateLimiting } from "./def-rate-limiting.ts";
@@ -76,6 +77,7 @@ const ALL: readonly VisualDef[] = [
   k6Thresholds,
   loadBalancer,
   messageQueue,
+  networkScanHardening,
   oauthOidc,
   pubSub,
   rateLimiting,
