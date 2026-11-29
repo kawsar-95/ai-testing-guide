@@ -37,6 +37,7 @@ export type VisualDef = {
 import { DEF as acidBase } from "./def-acid-base.ts";
 import { DEF as agenticQaTestCharters } from "./def-agentic-qa-test-charters.ts";
 import { DEF as agenticQaTestExecution } from "./def-agentic-qa-test-execution.ts";
+import { DEF as aiAgentsActWithTools } from "./def-ai-agents-act-with-tools.ts";
 import { DEF as availability } from "./def-availability.ts";
 import { DEF as blastRadius } from "./def-blast-radius.ts";
 import { DEF as caching } from "./def-caching.ts";
@@ -80,6 +81,7 @@ const ALL: readonly VisualDef[] = [
   acidBase,
   agenticQaTestCharters,
   agenticQaTestExecution,
+  aiAgentsActWithTools,
   availability,
   blastRadius,
   caching,
