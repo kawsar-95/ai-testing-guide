@@ -56,6 +56,7 @@ import { DEF as multiAgentQa } from "./def-multi-agent-qa.ts";
 import { DEF as oauthOidc } from "./def-oauth-oidc.ts";
 import { DEF as parametricMemory } from "./def-parametric-memory.ts";
 import { DEF as playwrightFramework } from "./def-playwright-framework.ts";
+import { DEF as playwrightWithClaude } from "./def-playwright-with-claude.ts";
 import { DEF as proceduralMemory } from "./def-procedural-memory.ts";
 import { DEF as prospectiveMemory } from "./def-prospective-memory.ts";
 import { DEF as pubSub } from "./def-pub-sub.ts";
@@ -94,6 +95,7 @@ const ALL: readonly VisualDef[] = [
   oauthOidc,
   parametricMemory,
   playwrightFramework,
+  playwrightWithClaude,
   proceduralMemory,
   prospectiveMemory,
   pubSub,
