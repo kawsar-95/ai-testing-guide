@@ -18,6 +18,8 @@ import { ConsistentHashingStage } from "./ConsistentHashingStage";
 import { consistentHashingChips } from "@/lib/visuals/consistent-hashing-chips";
 import { DatabaseReplicationStage } from "./DatabaseReplicationStage";
 import { databaseReplicationChips } from "@/lib/visuals/database-replication-chips";
+import { DeepevalJudgeCallsStage } from "./DeepevalJudgeCallsStage";
+import { deepevalJudgeCallsChips } from "@/lib/visuals/deepeval-judge-calls-chips";
 import { DnsStage } from "./DnsStage";
 import { dnsChips } from "@/lib/visuals/dns-chips";
 import { HorizontalScalingStage } from "./HorizontalScalingStage";
@@ -62,6 +64,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
   "consistent-hashing": { chips: consistentHashingChips, stage: (props) => <ConsistentHashingStage {...props} /> },
   "database-replication": { chips: databaseReplicationChips, stage: (props) => <DatabaseReplicationStage {...props} /> },
+  "deepeval-judge-calls": { chips: deepevalJudgeCallsChips, stage: (props) => <DeepevalJudgeCallsStage {...props} /> },
   "dns": { chips: dnsChips, stage: (props) => <DnsStage {...props} /> },
   "horizontal-scaling": { chips: horizontalScalingChips, stage: (props) => <HorizontalScalingStage {...props} /> },
   "idempotency": { chips: idempotencyChips, stage: (props) => <IdempotencyStage {...props} /> },
