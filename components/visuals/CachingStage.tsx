@@ -15,11 +15,11 @@ const DB = { x: 570, y: 355 };
 
 const LABELS: Record<number, { redis?: { en: string; bn: string }; db?: { en: string; bn: string } }> = {
   0: { redis: { en: "get key", bn: "key চাই" } },
-  1: { redis: { en: "hit: data", bn: "hit: data" } },
-  2: { redis: { en: "miss", bn: "miss" }, db: { en: "read", bn: "read" } },
-  3: { redis: { en: "save + TTL", bn: "save + TTL" }, db: { en: "data", bn: "data" } },
+  1: { redis: { en: "hit: data", bn: "হিট: ডেটা" } },
+  2: { redis: { en: "miss", bn: "মিস" }, db: { en: "read", bn: "পড়া" } },
+  3: { redis: { en: "save + TTL", bn: "সেভ + TTL" }, db: { en: "data", bn: "ডেটা" } },
   5: { redis: { en: "delete old copy", bn: "পুরোনো copy মুছুন" }, db: { en: "write first", bn: "আগে লিখুন" } },
-  6: { redis: { en: "miss", bn: "miss" }, db: { en: "read", bn: "read" } },
+  6: { redis: { en: "miss", bn: "মিস" }, db: { en: "read", bn: "পড়া" } },
 };
 
 type Pt = readonly [number, number];
@@ -35,9 +35,9 @@ const midOf = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2 + (b[1] - a[1]) * -0.09, 
 /** App, Redis, and database, with the path of the read in each step. */
 export function CachingStage({ step, reduced, onLive }: StageProps) {
   const [slider, setSlider] = useState(DEFAULT_HIT_PERCENT);
-  const sliderLabel = useBn("Hit rate", "Hit rate");
+  const sliderLabel = useBn("Hit rate", "হিট রেট");
   const label = useBn("App, Redis cache, and database", "App, Redis cache ও database");
-  const group = useBn("Hit rate", "Hit rate");
+  const group = useBn("Hit rate", "হিট রেট");
   const scene = sceneFor(step);
   const onSlider = step === SLIDER_STEP;
   const hit = hitPercentFor(step, slider);
@@ -71,9 +71,9 @@ export function CachingStage({ step, reduced, onLive }: StageProps) {
         {!reduced && redisOn ? <Traveller path={linkPath(aR, rA)} reverse={redisBack} colour={redisBack ? "#4f9a58" : "#d0683a"} /> : null}
         {!reduced && dbOn ? <Traveller path={linkPath(aD, dA)} reverse={dbBack} colour={dbBack ? "#4f9a58" : "#d0683a"} /> : null}
 
-        <IsoCube x={APP.x} y={APP.y} w={W} tone="blue" icon="server" active={step === 0} lines={[<SvgT key="a" en="App" bn="App" />]} />
-        <IsoCube x={REDIS.x} y={REDIS.y} w={W} tone="yellow" icon="download" active={redisOn} dim={!redisOn} lines={[<SvgT key="a" en="Redis" bn="Redis" />, <SvgT key="b" en="cache" bn="cache" />]} />
-        <IsoCube x={DB.x} y={DB.y} w={W} tone="green" icon="db" active={dbOn} dim={!dbOn} lines={[<SvgT key="a" en="Database" bn="Database" />]} />
+        <IsoCube x={APP.x} y={APP.y} w={W} tone="blue" icon="server" active={step === 0} lines={[<SvgT key="a" en="App" bn="অ্যাপ" />]} />
+        <IsoCube x={REDIS.x} y={REDIS.y} w={W} tone="yellow" icon="download" active={redisOn} dim={!redisOn} lines={[<SvgT key="a" en="Redis" bn="Redis" />, <SvgT key="b" en="cache" bn="ক্যাশ" />]} />
+        <IsoCube x={DB.x} y={DB.y} w={W} tone="green" icon="db" active={dbOn} dim={!dbOn} lines={[<SvgT key="a" en="Database" bn="ডেটাবেস" />]} />
 
         {/* The copy in Redis: a filled tag when it holds the key, a dashed one when it does not. */}
         <g transform={`translate(${REDIS.x + W + 18} ${REDIS.y - 14})`}>
@@ -85,8 +85,8 @@ export function CachingStage({ step, reduced, onLive }: StageProps) {
 
         {onSlider ? (
           <>
-            <Pill className="dts-hop" x={redisMid[0]} y={redisMid[1]} en={`hit ${hit} %`} bn={`hit ${hit} %`} tone="green" />
-            <Pill className="dts-hop" x={dbMid[0]} y={dbMid[1]} en={`miss ${miss} %`} bn={`miss ${miss} %`} />
+            <Pill className="dts-hop" x={redisMid[0]} y={redisMid[1]} en={`hit ${hit} %`} bn={`হিট ${hit} %`} tone="green" />
+            <Pill className="dts-hop" x={dbMid[0]} y={dbMid[1]} en={`miss ${miss} %`} bn={`মিস ${miss} %`} />
           </>
         ) : text ? (
           <>
@@ -99,7 +99,7 @@ export function CachingStage({ step, reduced, onLive }: StageProps) {
         <div className="dts-controls" role="group" aria-label={group}>
           <label className="mb-0 flex items-center justify-between gap-3 text-sm">
             <span>
-              <T en="Hit rate" bn="Hit rate" />: <strong>{slider} %</strong>
+              <T en="Hit rate" bn="হিট রেট" />: <strong>{slider} %</strong>
             </span>
             <span>
               <T en="Average read" bn="গড় read" />: <strong>{fmt(averageMs(slider))}</strong>
@@ -121,7 +121,7 @@ export function CachingStage({ step, reduced, onLive }: StageProps) {
             style={{ accentColor: "#d0683a" }}
           />
           <p className="mb-0 mt-1 text-xs">
-            <T en={`Database reads: ${dbReads(slider)} / ${READS}`} bn={`Database read: ${dbReads(slider)} / ${READS}`} />
+            <T en={`Database reads: ${dbReads(slider)} / ${READS}`} bn={`ডেটাবেস পড়া: ${dbReads(slider)} / ${READS}`} />
           </p>
         </div>
       ) : null}
