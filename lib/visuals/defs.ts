@@ -36,6 +36,7 @@ export type VisualDef = {
 
 import { DEF as acidBase } from "./def-acid-base.ts";
 import { DEF as availability } from "./def-availability.ts";
+import { DEF as blastRadius } from "./def-blast-radius.ts";
 import { DEF as caching } from "./def-caching.ts";
 import { DEF as capTheorem } from "./def-cap-theorem.ts";
 import { DEF as cdn } from "./def-cdn.ts";
@@ -70,6 +71,7 @@ import { DEF as workingMemory } from "./def-working-memory.ts";
 const ALL: readonly VisualDef[] = [
   acidBase,
   availability,
+  blastRadius,
   caching,
   capTheorem,
   cdn,
