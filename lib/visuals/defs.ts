@@ -40,6 +40,7 @@ import { DEF as agenticQaTestExecution } from "./def-agentic-qa-test-execution.t
 import { DEF as aiAgentsActWithTools } from "./def-ai-agents-act-with-tools.ts";
 import { DEF as aiAgentsAgentBasics } from "./def-ai-agents-agent-basics.ts";
 import { DEF as aiAgentsBuildContext } from "./def-ai-agents-build-context.ts";
+import { DEF as aiAgentsFinalOutput } from "./def-ai-agents-final-output.ts";
 import { DEF as availability } from "./def-availability.ts";
 import { DEF as blastRadius } from "./def-blast-radius.ts";
 import { DEF as caching } from "./def-caching.ts";
@@ -86,6 +87,7 @@ const ALL: readonly VisualDef[] = [
   aiAgentsActWithTools,
   aiAgentsAgentBasics,
   aiAgentsBuildContext,
+  aiAgentsFinalOutput,
   availability,
   blastRadius,
   caching,

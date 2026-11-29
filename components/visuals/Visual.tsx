@@ -14,6 +14,8 @@ import { AiAgentsAgentBasicsStage } from "./AiAgentsAgentBasicsStage";
 import { aiAgentsAgentBasicsChips } from "@/lib/visuals/ai-agents-agent-basics-chips";
 import { AiAgentsBuildContextStage } from "./AiAgentsBuildContextStage";
 import { aiAgentsBuildContextChips } from "@/lib/visuals/ai-agents-build-context-chips";
+import { AiAgentsFinalOutputStage } from "./AiAgentsFinalOutputStage";
+import { aiAgentsFinalOutputChips } from "@/lib/visuals/ai-agents-final-output-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { BlastRadiusStage } from "./BlastRadiusStage";
@@ -98,6 +100,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "ai-agents-act-with-tools": { chips: aiAgentsActWithToolsChips, stage: (props) => <AiAgentsActWithToolsStage {...props} /> },
   "ai-agents-agent-basics": { chips: aiAgentsAgentBasicsChips, stage: (props) => <AiAgentsAgentBasicsStage {...props} /> },
   "ai-agents-build-context": { chips: aiAgentsBuildContextChips, stage: (props) => <AiAgentsBuildContextStage {...props} /> },
+  "ai-agents-final-output": { chips: aiAgentsFinalOutputChips, stage: (props) => <AiAgentsFinalOutputStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "blast-radius": { chips: blastRadiusChips, stage: (props) => <BlastRadiusStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
