@@ -59,23 +59,23 @@ export function CdnStage({ step, reduced, onLive }: StageProps) {
         {copying ? <Pill className="dts-hop" x={(a3[0] + b3[0]) / 2 + 10} y={(a3[1] + b3[1]) / 2 + 14} en="copy sent" bn="copy পাঠানো" tone="green" /> : null}
 
         <IsoLaptop x={LAPTOP.x} y={LAPTOP.y} active />
-        <Pill x={LAPTOP.x} y={LAPTOP.y + 92} en="User" bn="User" tone="green" />
+        <Pill x={LAPTOP.x} y={LAPTOP.y + 92} en="User" bn="ব্যবহারকারী" tone="green" />
 
         {scene.edgeShown ? (
           <>
-            <IsoCube x={EDGE.x} y={EDGE.y} w={EDGE.w} tone={scene.edgeHasCopy ? "green" : "blue"} icon="globe" active={toEdge} dim={!toEdge && !scene.edgeHasCopy} lines={[<SvgT key="a" en="Edge" bn="Edge" />, <SvgT key="b" en={scene.edgeHasCopy ? "copy" : "empty"} bn={scene.edgeHasCopy ? "copy" : "খালি"} />]} />
+            <IsoCube x={EDGE.x} y={EDGE.y} w={EDGE.w} tone={scene.edgeHasCopy ? "green" : "blue"} icon="globe" active={toEdge} dim={!toEdge && !scene.edgeHasCopy} lines={[<SvgT key="a" en="Edge" bn="এজ" />, <SvgT key="b" en={scene.edgeHasCopy ? "copy" : "empty"} bn={scene.edgeHasCopy ? "কপি" : "খালি"} />]} />
             {toEdge ? <Pill className="dts-hop" x={EDGE.x} y={EDGE.y + 108} en={timeText} bn={timeText} tone="green" /> : null}
           </>
         ) : null}
 
-        <IsoCube x={ORIGIN.x} y={ORIGIN.y} w={ORIGIN.w} tone="violet" icon="server" active={originActive || step === 0} dim={toEdge} lines={[<SvgT key="a" en="Origin" bn="Origin" />]} />
+        <IsoCube x={ORIGIN.x} y={ORIGIN.y} w={ORIGIN.w} tone="violet" icon="server" active={originActive || step === 0} dim={toEdge} lines={[<SvgT key="a" en="Origin" bn="অরিজিন" />]} />
         {step === 0 ? null : <Pill className="dts-hop" x={ORIGIN.x} y={ORIGIN.y - ORIGIN.w * 1.155 - 18} en={`origin requests ${scene.originRequests}`} bn={`origin-এ request ${scene.originRequests}`} />}
         {step === 0 ? null : (
           <Pill
             x={ORIGIN.x}
             y={ORIGIN.y + 108}
             en={step === 1 ? "no request yet" : toOrigin ? "miss" : "hit"}
-            bn={step === 1 ? "এখনো request নেই" : toOrigin ? "miss" : "hit"}
+            bn={step === 1 ? "এখনো request নেই" : toOrigin ? "মিস" : "হিট"}
             tone={toOrigin ? "paper" : "green"}
           />
         )}
@@ -93,7 +93,7 @@ export function CdnStage({ step, reduced, onLive }: StageProps) {
               onLive(next);
             }}
           >
-            {mode === "hit" ? <T en="Make it a miss" bn="miss বানান" /> : <T en="Make it a hit" bn="hit বানান" />}
+            {mode === "hit" ? <T en="Make it a miss" bn="মিস বানান" /> : <T en="Make it a hit" bn="হিট বানান" />}
           </button>
         </div>
       ) : null}
