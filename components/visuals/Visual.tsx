@@ -6,6 +6,8 @@ import { AcidBaseStage } from "./AcidBaseStage";
 import { acidBaseChips } from "@/lib/visuals/acid-base-chips";
 import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
+import { AwsDataServerlessStage } from "./AwsDataServerlessStage";
+import { awsDataServerlessChips } from "@/lib/visuals/aws-data-serverless-chips";
 import { CachingStage } from "./CachingStage";
 import { cachingChips } from "@/lib/visuals/caching-chips";
 import { CapTheoremStage } from "./CapTheoremStage";
@@ -56,6 +58,7 @@ type Picture = {
 const PICTURES: Readonly<Record<string, Picture>> = {
   "acid-base": { chips: acidBaseChips, stage: (props) => <AcidBaseStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
+  "aws-data-serverless": { chips: awsDataServerlessChips, stage: (props) => <AwsDataServerlessStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
