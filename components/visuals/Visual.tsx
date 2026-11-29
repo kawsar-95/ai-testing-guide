@@ -8,6 +8,8 @@ import { AvailabilityStage } from "./AvailabilityStage";
 import { availabilityChips } from "@/lib/visuals/availability-chips";
 import { CachingStage } from "./CachingStage";
 import { cachingChips } from "@/lib/visuals/caching-chips";
+import { CallingLlmApisStage } from "./CallingLlmApisStage";
+import { callingLlmApisChips } from "@/lib/visuals/calling-llm-apis-chips";
 import { CapTheoremStage } from "./CapTheoremStage";
 import { capTheoremChips } from "@/lib/visuals/cap-theorem-chips";
 import { CdnStage } from "./CdnStage";
@@ -57,6 +59,7 @@ const PICTURES: Readonly<Record<string, Picture>> = {
   "acid-base": { chips: acidBaseChips, stage: (props) => <AcidBaseStage {...props} /> },
   "availability": { chips: availabilityChips, stage: (props) => <AvailabilityStage {...props} /> },
   "caching": { chips: cachingChips, stage: (props) => <CachingStage {...props} /> },
+  "calling-llm-apis": { chips: callingLlmApisChips, stage: (props) => <CallingLlmApisStage {...props} /> },
   "cap-theorem": { chips: capTheoremChips, stage: (props) => <CapTheoremStage {...props} /> },
   "cdn": { chips: cdnChips, stage: (props) => <CdnStage {...props} /> },
   "circuit-breaker": { chips: circuitBreakerChips, stage: (props) => <CircuitBreakerStage {...props} /> },
