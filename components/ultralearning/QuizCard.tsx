@@ -6,7 +6,7 @@ import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
 import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
 import { useBn } from "@/components/i18n/useBn";
 import type { TopicId } from "@/lib/ultralearning/topics";
-import type { TopicMastery } from "@/lib/ultralearning/mastery";
+import { DEFAULT_PASS_SCORE, type TopicMastery } from "@/lib/ultralearning/mastery";
 
 /** One topic's active-recall quiz: pick an answer for each question, submit, see the score. */
 export function QuizCard({
@@ -27,6 +27,10 @@ export function QuizCard({
   const startLabel = useBn(mastery ? ui.quizRetake : ui.quizStart, mastery ? bn.quizRetake : bn.quizStart);
   const submitLabel = useBn(ui.quizSubmit, bn.quizSubmit);
   const closeLabel = useBn(ui.quizClose, bn.quizClose);
+  const whyLabel = useBn(ui.quizWhy, bn.quizWhy);
+  const sourceLabel = useBn(ui.quizSource, bn.quizSource);
+  const correctLabel = useBn(ui.quizCorrect, bn.quizCorrect);
+  const incorrectLabel = useBn(ui.quizIncorrect, bn.quizIncorrect);
 
   if (!quiz) return null;
 
@@ -68,12 +72,26 @@ export function QuizCard({
                     name={q.id}
                     checked={answers[q.id] === ci}
                     onChange={() => setAnswers((a) => ({ ...a, [q.id]: ci }))}
+                    disabled={result !== null}
                     className="mt-1"
                   />
                   <span>{choice}</span>
                 </label>
               ))}
             </div>
+            {result !== null && (
+              <div className="mt-2 rounded-md border border-border-strong p-3 text-[13px] text-text-dim" role="note" data-quiz-why={q.id}>
+                <p className="m-0 font-medium text-text">
+                  {answers[q.id] === q.answer ? correctLabel : incorrectLabel}
+                  {answers[q.id] !== q.answer && <span className="font-normal text-text-dim"> — {q.choices[q.answer]}</span>}
+                </p>
+                <p className="m-0 mt-1">
+                  <span className="font-medium text-text">{whyLabel}: </span>
+                  {q.why}
+                </p>
+                <p className="m-0 mt-1 font-mono text-[12px] text-text-faint">{sourceLabel}: {q.source}</p>
+              </div>
+            )}
           </li>
         ))}
       </ol>
@@ -90,7 +108,7 @@ export function QuizCard({
         <div className="mt-4" data-quiz-result>
           <p className="m-0 font-mono text-[13px] font-medium text-text">{ui.quizScore(result)}</p>
           <p className="m-0 mt-1 text-[13px] text-text-dim">
-            {mastery && mastery.bestScore >= result ? (result >= 70 ? ui.quizPassed : ui.quizFailed) : result >= 70 ? ui.quizPassed : ui.quizFailed}
+            {result >= DEFAULT_PASS_SCORE ? ui.quizPassed : ui.quizFailed}
           </p>
           <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost btn-sm mt-2">
             {closeLabel}

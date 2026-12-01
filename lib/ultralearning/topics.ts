@@ -12,13 +12,16 @@
  * Tier 4 Specialization (~20%): defer until a Tier 1-3 skill creates a real need for it.
  */
 import type { ContentPage } from "../reading-state.ts";
+import { PRIORITY_DATA, type TopicPriorityData } from "./priority-data.ts";
+
+export type { TopicPriority, PriorityRationale } from "./priority-data.ts";
 
 export type Tier = 1 | 2 | 3 | 4;
 
 /** One topic's id: the folder/module id used across CONTENT_PAGES, dashboard rows, and progress keys. */
 export type TopicId = ContentPage["dir"];
 
-export type UltralearningTopic = {
+type BaseTopic = {
   id: TopicId;
   title: string;
   tier: Tier;
@@ -42,7 +45,10 @@ export type UltralearningTopic = {
   overlaps?: { with: readonly TopicId[]; note: string };
 };
 
-export const TOPICS: readonly UltralearningTopic[] = [
+/** A topic with its priority ratings and optional tier note. */
+export type UltralearningTopic = BaseTopic & TopicPriorityData;
+
+const BASE_TOPICS: readonly BaseTopic[] = [
   // ---------- Tier 1: Critical 20% — learn deeply, daily-driver skills ----------
   {
     id: "agentic-qa",
@@ -163,7 +169,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Write a specific, checkable prompt for a QA task", "Turn one requirement into boundary and equivalence-class test cases"],
     prerequisites: ["getting-started"],
     exercise: "Take one real user story and derive test cases with two ISTQB techniques (equivalence partitioning + boundary value analysis), then verify Claude Code's own suggestions against them.",
-    masteryCriteria: "Score 75%+ on the Foundations quiz.",
+    masteryCriteria: "Score 80%+ on the Foundations quiz.",
     effortHours: 8,
   },
   {
@@ -176,7 +182,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Install and authenticate Claude Code", "Pick a permission mode appropriate to a task's risk"],
     prerequisites: [],
     exercise: "Install Claude Code, run one task in each of the three permission modes, and note the practical difference observed.",
-    masteryCriteria: "Score 70%+ on the Getting Started quiz.",
+    masteryCriteria: "Score 80%+ on the Getting Started quiz.",
     effortHours: 3,
   },
   {
@@ -189,7 +195,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Write a CLAUDE.md capturing one real project's stack and conventions", "Configure settings.json permissions for a QA workspace"],
     prerequisites: ["getting-started"],
     exercise: "Write a CLAUDE.md for a real or practice repo and verify Claude Code actually follows one convention from it in a fresh session.",
-    masteryCriteria: "Score 75%+ on the Configure quiz.",
+    masteryCriteria: "Score 80%+ on the Configure quiz.",
     effortHours: 4,
   },
   {
@@ -202,7 +208,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Run the bug-hunt skill against the dMoney app", "Produce a PR-review blast-radius report", "Run the k6 concurrency test and the role-based Playwright suite"],
     prerequisites: ["agentic-qa"],
     exercise: "Clone the dMoney practice app, run the bug-hunt skill, and produce one bug report with evidence end to end.",
-    masteryCriteria: "Score 75%+ on the Case Study quiz AND one real bug report produced from the practice app.",
+    masteryCriteria: "Score 80%+ on the Case Study quiz AND one real bug report produced from the practice app.",
     effortHours: 12,
     overlaps: { with: ["agentic-qa"], note: "see agentic-qa's overlap note." },
   },
@@ -216,7 +222,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Diagram one agent's loop from a real trace", "Identify the stop condition in a given transcript"],
     prerequisites: [],
     exercise: "Diagram the full loop of one real Claude Code or LangChain agent run you've observed, labeling each of the 8 loop/wrapper stages.",
-    masteryCriteria: "Score 75%+ on the AI Agents quiz.",
+    masteryCriteria: "Score 80%+ on the AI Agents quiz.",
     effortHours: 6,
     overlaps: { with: ["ai-concepts", "ai-engineering"], note: "see ai-ml-testing's overlap note." },
   },
@@ -230,7 +236,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Call an LLM API and get a structured (JSON) output", "Build a minimal RAG pipeline over a small document set", "Set up one observability trace for an agent call"],
     prerequisites: ["ai-agents", "ai-concepts"],
     exercise: "Build the smallest possible RAG pipeline (one document, one query) and show the retrieved chunk plus the model's answer, side by side.",
-    masteryCriteria: "Score 75%+ on the AI Engineering quiz AND one working RAG-pipeline demo.",
+    masteryCriteria: "Score 80%+ on the AI Engineering quiz AND one working RAG-pipeline demo.",
     effortHours: 18,
     overlaps: { with: ["ai-ml-testing", "ai-concepts", "ai-agents"], note: "see ai-ml-testing's overlap note." },
   },
@@ -244,7 +250,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Send and assert on requests in Postman, including a CLI run of a collection", "Write one SQL query joining two tables to verify a business rule", "Build a tiny REST endpoint and a tiny React/Next.js page to understand what you test"],
     prerequisites: ["foundations"],
     exercise: "Build a 2-endpoint Express API with a MySQL-backed check, then verify its behavior with a Postman collection run from the CLI.",
-    masteryCriteria: "Score 75%+ on the SDET quiz.",
+    masteryCriteria: "Score 80%+ on the SDET quiz.",
     effortHours: 30,
   },
 
@@ -259,7 +265,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Write a test case in standard ISTQB format"],
     prerequisites: [],
     exercise: "Write 5 test cases for one feature using the ISTQB test-case template.",
-    masteryCriteria: "Score 70%+ on the Fundamentals quiz.",
+    masteryCriteria: "Score 80%+ on the Fundamentals quiz.",
     effortHours: 10,
   },
   {
@@ -272,7 +278,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Navigate, inspect processes, and tail logs on a remote Linux host", "Diagnose one failing service from its status and logs"],
     prerequisites: [],
     exercise: "SSH into a Linux VM, find a deliberately misconfigured service, and fix it using only the shell.",
-    masteryCriteria: "Score 70%+ on the Linux quiz.",
+    masteryCriteria: "Score 80%+ on the Linux quiz.",
     effortHours: 12,
   },
   {
@@ -285,7 +291,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Use one Tier 1 AI skill (e.g. context engineering) in a real task"],
     prerequisites: [],
     exercise: "Pick 3 skills you don't use yet and apply each once to a real work task.",
-    masteryCriteria: "Score 65%+ on the AI Skills quiz.",
+    masteryCriteria: "Score 80%+ on the AI Skills quiz.",
     effortHours: 10,
   },
   {
@@ -298,7 +304,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Explain all 9 terms from memory in under 5 minutes"],
     prerequisites: [],
     exercise: "Write a one-paragraph plain-English definition of each of the 9 terms with no notes, then check against the module.",
-    masteryCriteria: "Score 70%+ on the AI Concepts quiz.",
+    masteryCriteria: "Score 80%+ on the AI Concepts quiz.",
     effortHours: 5,
     overlaps: { with: ["ai-agents", "harness", "ai-ml-testing"], note: "ai-concepts is a glossary; use it for quick review, not first-pass learning — read ai-agents/harness/ai-ml-testing for depth." },
   },
@@ -312,7 +318,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Identify which memory type explains a given agent behavior (e.g. forgetting a fact vs. forgetting a preference)"],
     prerequisites: ["ai-agents"],
     exercise: "Given 3 short agent-failure scenarios, label each with the memory type responsible.",
-    masteryCriteria: "Score 70%+ on the Agent Memory quiz.",
+    masteryCriteria: "Score 80%+ on the Agent Memory quiz.",
     effortHours: 5,
   },
   {
@@ -325,7 +331,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Containerize a small app with Docker Compose", "Add one CI/CD stage that runs a test suite"],
     prerequisites: ["linux"],
     exercise: "Containerize a practice app with Docker Compose and add one GitHub Actions job that runs its test suite inside the container.",
-    masteryCriteria: "Score 70%+ on the DevOps quiz AND a working Dockerized CI job.",
+    masteryCriteria: "Score 80%+ on the DevOps quiz AND a working Dockerized CI job.",
     effortHours: 20,
   },
   {
@@ -338,7 +344,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Run Burp Suite or ZAP against a deliberately vulnerable app", "Add one security scan step to a CI pipeline"],
     prerequisites: ["devops"],
     exercise: "Run ZAP against an intentionally vulnerable practice app (e.g. OWASP Juice Shop) and document 3 real findings.",
-    masteryCriteria: "Score 70%+ on the Security quiz AND a 3-finding scan report.",
+    masteryCriteria: "Score 80%+ on the Security quiz AND a 3-finding scan report.",
     effortHours: 16,
   },
   {
@@ -351,7 +357,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Write a k6 script with checks and thresholds", "Read a results report and identify a threshold breach"],
     prerequisites: [],
     exercise: "Write a k6 script against a practice API with 2 thresholds, and report whether both pass under 50 VUs.",
-    masteryCriteria: "Score 70%+ on the k6 quiz AND a passing k6 script with thresholds.",
+    masteryCriteria: "Score 80%+ on the k6 quiz AND a passing k6 script with thresholds.",
     effortHours: 10,
   },
 
@@ -366,7 +372,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Walk through one case study and state the trade-offs made"],
     prerequisites: ["architecture", "course"],
     exercise: "Pick one case study and present it in 10 minutes, naming every trade-off made.",
-    masteryCriteria: "Score 65%+ on the System Design quiz.",
+    masteryCriteria: "Score 80%+ on the System Design quiz.",
     effortHours: 15,
   },
   {
@@ -379,7 +385,7 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Identify the single point of failure in a simple architecture diagram and propose a fix"],
     prerequisites: [],
     exercise: "Sketch the architecture of a system you test and mark where a cache, a queue, and a load balancer could remove a bottleneck.",
-    masteryCriteria: "Score 65%+ on the Architecture quiz.",
+    masteryCriteria: "Score 80%+ on the Architecture quiz.",
     effortHours: 15,
   },
   {
@@ -392,10 +398,13 @@ export const TOPICS: readonly UltralearningTopic[] = [
     doAction: ["Explain the CAP theorem trade-off for a named real system"],
     prerequisites: [],
     exercise: "Pick a system you use daily and argue which 2 of the 3 CAP properties it actually favors.",
-    masteryCriteria: "Score 60%+ on the Course quiz.",
+    masteryCriteria: "Score 80%+ on the Course quiz.",
     effortHours: 25,
   },
-] as const;
+];
+
+/** Every topic with its priority ratings (priority-data.ts) merged in. */
+export const TOPICS: readonly UltralearningTopic[] = BASE_TOPICS.map((t) => ({ ...t, ...PRIORITY_DATA[t.id]! }));
 
 export const TIER_LABELS: Record<Tier, string> = {
   1: "Tier 1 · Critical",

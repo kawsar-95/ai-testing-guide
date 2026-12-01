@@ -5,6 +5,7 @@ import { useBn } from "@/components/i18n/useBn";
 import { reveal } from "@/components/motion/reveal";
 import { ProgressBar } from "@/components/prep/ProgressBar";
 import { useMastery } from "@/components/ultralearning/useMastery";
+import { GuideSection } from "@/components/ultralearning/GuideSection";
 import { QuizCard } from "@/components/ultralearning/QuizCard";
 import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
 import {
@@ -15,6 +16,7 @@ import {
   weakAreas,
 } from "@/lib/ultralearning/mastery";
 import { getQuiz } from "@/lib/ultralearning/quizzes";
+import { topicPriority } from "@/lib/ultralearning/priority";
 import { TIER_LABELS, TOPICS, type Tier, topicsByTier } from "@/lib/ultralearning/topics";
 import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
 
@@ -148,6 +150,7 @@ export function UltralearningPage() {
               const m = state[topic.id];
               const mastered = isMastered(state, topic.id);
               const hasQuiz = Boolean(getQuiz(topic.id));
+              const pr = topicPriority(topic, TOPICS);
               return (
                 <li key={topic.id} id={`topic-${topic.id}`} className="border-b border-border py-5" {...reveal("up", i)} data-topic={topic.id} data-mastered={mastered}>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -161,6 +164,53 @@ export function UltralearningPage() {
                     <strong className="text-text">{ui.whyHeading}: </strong>
                     {topic.why}
                   </p>
+
+                  <div className="mt-2 text-[13px] leading-relaxed text-text-dim" data-priority={topic.id}>
+                    <p className="m-0">
+                      <strong className="text-text"><T en={ui.priority.scoreLabel(Math.round(pr.score))} bn={bn.priority.scoreLabel(Math.round(pr.score))} /></strong>
+                      {" · "}
+                      <T en={ui.priority.efficiencyLabel(pr.learningEfficiency.toFixed(1))} bn={bn.priority.efficiencyLabel(pr.learningEfficiency.toFixed(1))} />
+                      {" · "}
+                      <T en={ui.priority.difficultyLabel(topic.priority.difficulty)} bn={bn.priority.difficultyLabel(topic.priority.difficulty)} />
+                    </p>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-text-faint"><T en={ui.priority.tableSummary} bn={bn.priority.tableSummary} /></summary>
+                      <table className="mt-2 w-full border-collapse text-left text-[12px]">
+                        <thead>
+                          <tr className="text-text-faint">
+                            <th className="py-1 pr-3 font-normal"><T en={ui.priority.factorHeading} bn={bn.priority.factorHeading} /></th>
+                            <th className="py-1 pr-3 font-normal"><T en={ui.priority.ratingHeading} bn={bn.priority.ratingHeading} /></th>
+                            <th className="py-1 pr-3 font-normal"><T en={ui.priority.weightHeading} bn={bn.priority.weightHeading} /></th>
+                            <th className="py-1 font-normal"><T en={ui.priority.pointsHeading} bn={bn.priority.pointsHeading} /></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {pr.breakdown.map((b) => (
+                            <tr key={b.factor} className="border-t border-border">
+                              <td className="py-1 pr-3"><T en={ui.priority.factors[b.factor]} bn={bn.priority.factors[b.factor]} /></td>
+                              <td className="py-1 pr-3">{b.rating}</td>
+                              <td className="py-1 pr-3">{Math.round(b.weight * 100)}%</td>
+                              <td className="py-1">{b.points.toFixed(1)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      <ul className="m-0 mt-2 list-disc pl-4">
+                        <li>{topic.priority.rationale.relevance}</li>
+                        <li>{topic.priority.rationale.frequency}</li>
+                        <li>{topic.priority.rationale.impact}</li>
+                        <li>{topic.priority.rationale.difficulty}</li>
+                      </ul>
+                      <p className="mt-2 mb-0 text-text-faint"><T en={ui.priority.dependencyNote} bn={bn.priority.dependencyNote} /></p>
+                      <p className="mt-1 mb-0 text-text-faint"><T en={ui.priority.effortNote} bn={bn.priority.effortNote} /></p>
+                    </details>
+                    {topic.tierNote && (
+                      <p className="mt-1 mb-0">
+                        <strong className="text-text"><T en={ui.priority.tierNoteHeading} bn={bn.priority.tierNoteHeading} />: </strong>
+                        {topic.tierNote}
+                      </p>
+                    )}
+                  </div>
 
                   <div className="mt-2 grid gap-3 sm:grid-cols-2">
                     <div>
@@ -189,6 +239,7 @@ export function UltralearningPage() {
                     <strong className="text-text">{ui.masteryHeading}: </strong>
                     {topic.masteryCriteria}
                   </p>
+                  <GuideSection topicId={topic.id} />
                   {topic.overlaps && (
                     <p className="mt-1 text-[13px] leading-relaxed text-text-faint">
                       <strong>{ui.overlapHeading}: </strong>

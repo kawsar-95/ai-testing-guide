@@ -118,15 +118,94 @@ or deleting any content, the roadmap tells the learner which order removes the r
 - **Retention (spaced repetition)** — every mastered topic is scheduled for review at **same-day, +1,
   +3, +7, +30 days** (`REVIEW_INTERVALS_DAYS` in `lib/ultralearning/mastery.ts`); a failed review resets
   the topic to same-day (it stays "mastered" but is flagged for re-study).
+- **Intuition** — each topic's `understand` list and each guide's analogy ask you to explain the idea in
+  plain words and to predict what happens before you run it.
 - **Experimentation** — every topic's `exercise` field asks the learner to build or break something
   real (a skill, a RAG pipeline, a CI job, a scan report) rather than just read.
+
+## How the priority score works
+
+Every topic has a priority score from 0 to 100. You can see each part of it on `/ultralearning/` and in the table below. The code is in `lib/ultralearning/priority.ts`. The ratings are in `lib/ultralearning/priority-data.ts`.
+
+### Formula
+
+```
+score = 100 x ( sum of weight x rating - 1 ) / 4
+```
+
+Each of four factors has a rating from 1 to 5. A topic with all 1s scores 0. A topic with all 5s scores 100.
+
+| Factor | Weight | What it measures | Who sets it |
+|---|---|---|---|
+| Relevance | 30% | How close the topic is to the work of an AI-ready QA/SDET. The 1-5 starting point is the audit in `docs/learning-system/audit-ai-testing-guide.md`. | Written judgment, with a reason |
+| Frequency | 20% | How often the learner will use the topic | Written judgment, with a reason |
+| Impact | 30% | How much the topic improves the learner's results | Written judgment, with a reason |
+| Dependency | 20% | How many other topics need this one | Computed from the prerequisite graph |
+
+The weights add up to 100%. They sit in `PRIORITY_WEIGHTS`. Relevance and impact carry the most weight. Frequency and dependency support them.
+
+### Dependency rule
+
+The dependency rating is not a guess. The code counts every topic that needs this one, directly or through other prerequisites. It maps the count to a rating:
+
+| Topics that need it (direct or indirect) | Rating |
+|---|---|
+| 0 | 1 |
+| 1-2 | 2 |
+| 3-5 | 3 |
+| 6-10 | 4 |
+| 11 or more | 5 |
+
+For example, `getting-started` is needed by seven topics, so it gets 4. A topic that no other topic needs gets 1.
+
+### Why difficulty and effort are not in the score
+
+A hard topic is not a more important topic. Difficulty is rated 1 to 5 from the effort hours and the breadth of the topic. It is shown, but it is not in the formula. Use it to plan time, not to rank importance. Learning efficiency is the score divided by the effort hours.
+
+### Tiers and the score
+
+The tier means must fall in order: Tier 1 above Tier 2, above Tier 3, above Tier 4. If a topic's tier disagrees with its score, the topic carries a `tierNote` that says why.
+
+### Score of every topic
+
+The table is generated. Run `node scripts/generate-priority-table.mjs` after you change a rating, a tier, a prerequisite or an effort estimate.
+
+<!-- priority-table:start -->
+| Tier | Topic id | Score | Relevance | Frequency | Impact | Dependency | Difficulty | Hours | Points per hour |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `extend` | 90 | 5 | 5 | 5 | 3 | 3 | 14 | 6.4 |
+| 1 | `agentic-qa` | 85 | 5 | 5 | 5 | 2 | 4 | 20 | 4.3 |
+| 1 | `automate` | 80 | 5 | 5 | 5 | 1 | 3 | 16 | 5.0 |
+| 1 | `ai-ml-testing` | 75 | 5 | 4 | 5 | 1 | 5 | 40 | 1.9 |
+| 1 | `harness` | 68 | 5 | 4 | 4 | 1 | 2 | 8 | 8.4 |
+| 2 | `foundations` | 75 | 4 | 5 | 4 | 3 | 3 | 8 | 9.4 |
+| 2 | `configure` | 70 | 4 | 4 | 4 | 3 | 3 | 4 | 17.5 |
+| 2 | `ai-agents` | 65 | 4 | 3 | 4 | 3 | 2 | 6 | 10.8 |
+| 2 | `getting-started` | 65 | 5 | 2 | 3 | 4 | 2 | 3 | 21.7 |
+| 2 | `sdet` | 60 | 4 | 4 | 4 | 1 | 5 | 30 | 2.0 |
+| 2 | `case-study` | 55 | 4 | 3 | 4 | 1 | 3 | 12 | 4.6 |
+| 2 | `ai-engineering` | 48 | 3 | 3 | 4 | 1 | 4 | 18 | 2.6 |
+| 3 | `linux` | 53 | 4 | 3 | 3 | 2 | 3 | 12 | 4.4 |
+| 3 | `devops` | 53 | 4 | 3 | 3 | 2 | 4 | 20 | 2.6 |
+| 3 | `ai-concepts` | 45 | 3 | 3 | 3 | 2 | 1 | 5 | 9.0 |
+| 3 | `fundamentals` | 40 | 3 | 3 | 3 | 1 | 2 | 10 | 4.0 |
+| 3 | `k6` | 40 | 3 | 3 | 3 | 1 | 3 | 10 | 4.0 |
+| 3 | `agent-memory` | 35 | 3 | 2 | 3 | 1 | 2 | 5 | 7.0 |
+| 3 | `security` | 35 | 3 | 2 | 3 | 1 | 4 | 16 | 2.2 |
+| 3 | `ai-skills` | 20 | 2 | 2 | 2 | 1 | 2 | 10 | 2.0 |
+| 4 | `architecture` | 32 | 3 | 2 | 2 | 2 | 3 | 15 | 2.2 |
+| 4 | `system-design` | 28 | 2 | 2 | 3 | 1 | 3 | 15 | 1.8 |
+| 4 | `course` | 20 | 2 | 1 | 2 | 2 | 4 | 25 | 0.8 |
+
+Mean score by tier: Tier 1: 79.5, Tier 2: 62.5, Tier 3: 40.0, Tier 4: 26.7.
+<!-- priority-table:end -->
 
 ## 5. How mastery, spaced repetition, and weak areas are modeled and persisted
 
 - **"Read" vs "mastered" are different signals.** "Read" already exists: `page-read` in
   `localStorage` via `lib/reading-state.ts`. "Mastered" is new: a `TopicMastery` record is only created,
   and `masteredAt` only set, after a quiz attempt scores at or above the pass threshold
-  (`DEFAULT_PASS_SCORE = 70`, in `lib/ultralearning/mastery.ts::recordQuizResult`). Visiting every page
+  (`DEFAULT_PASS_SCORE = 80`, in `lib/ultralearning/mastery.ts::recordQuizResult`). Visiting every page
   of a topic has **no effect** on its mastery record.
 - **Storage.** One JSON blob at the `ultralearning-mastery` localStorage key (`MASTERY_KEY`), following
   the same `createStorageStore`/`useSyncExternalStore` pattern as every other progress store in the app

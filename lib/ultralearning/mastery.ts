@@ -49,8 +49,8 @@ export function serializeMasteryState(state: MasteryState): string {
   return JSON.stringify(state);
 }
 
-/** Quiz results are "passed" at this score and above, by default — individual topics may set a stricter bar via their own masteryCriteria text, but the engine itself gates on this generic default when a topic doesn't need a custom one. */
-export const DEFAULT_PASS_SCORE = 70;
+/** Quiz results are "passed" at this score and above, by default — every topic card promises this same bar (80%), so the engine enforces it. */
+export const DEFAULT_PASS_SCORE = 80;
 
 /**
  * Record one quiz attempt's result (0-100). On the first passing attempt, marks the topic mastered
@@ -106,9 +106,17 @@ export function recordQuizResult(
     };
   }
 
-  // Already mastered: a passing review attempt advances the spaced-repetition schedule;
-  // a failing one resets to stage 0 (the topic has decayed and needs same-day review again).
+  // Already mastered: a passing review attempt advances the spaced-repetition schedule by one stage,
+  // but only once the review is due. A pass before nextReviewAt keeps the schedule (cramming earns
+  // nothing). A failing one resets to stage 0 (the topic has decayed and needs same-day review again).
   if (passed) {
+    const due = !prev.nextReviewAt || now.getTime() >= new Date(prev.nextReviewAt).getTime();
+    if (!due) {
+      return {
+        ...state,
+        [topicId]: { ...prev, bestScore, lastScore: score, attempts, lastAttemptAt: nowIso },
+      };
+    }
     const nextStage = Math.min(prev.reviewStage + 1, REVIEW_INTERVALS_DAYS.length - 1);
     return {
       ...state,
