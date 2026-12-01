@@ -6,6 +6,7 @@ import { useBn } from "@/components/i18n/useBn";
 import { reveal } from "@/components/motion/reveal";
 import { ProgressBar } from "@/components/prep/ProgressBar";
 import { useMastery } from "@/components/ultralearning/useMastery";
+import { CorePages } from "@/components/ultralearning/CorePages";
 import { GuideSection } from "@/components/ultralearning/GuideSection";
 import { QuizCard } from "@/components/ultralearning/QuizCard";
 import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
@@ -16,6 +17,7 @@ import {
   tierCompletionPercent,
   weakAreas,
 } from "@/lib/ultralearning/mastery";
+import type { ResolvedCoreTopic } from "@/lib/ultralearning/core";
 import { getQuiz } from "@/lib/ultralearning/quizzes";
 import { recommendNext, topicPriority } from "@/lib/ultralearning/priority";
 import { TIER_LABELS, TOPICS, type Tier, type TopicId, type UltralearningTopic, topicsByTier } from "@/lib/ultralearning/topics";
@@ -37,7 +39,8 @@ const SORTERS: Record<SortKey, (a: UltralearningTopic, b: UltralearningTopic) =>
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
 /** /ultralearning/: the 80/20 tier roadmap, per-topic quizzes, spaced-repetition review, and weak-area analytics. */
-export function UltralearningPage() {
+/** `core` is the page-level 80/20 of each essential topic. The route page resolves it at build time (it reads the MDX files for the reading minutes). */
+export function UltralearningPage({ core = {} }: { core?: Readonly<Record<string, ResolvedCoreTopic>> }) {
   const ui = ULTRALEARNING_UI;
   const bn = ULTRALEARNING_UI_BN;
   const { state, submitQuiz } = useMastery();
@@ -301,6 +304,7 @@ export function UltralearningPage() {
                       {topic.masteryCriteria}
                     </p>
                   )}
+                  {core[topic.id] && <CorePages topicId={topic.id} core={core[topic.id]} />}
                   <GuideSection topicId={topic.id} />
                   {topic.overlaps && (
                     <p className="mt-1 text-[13px] leading-relaxed text-text-faint">

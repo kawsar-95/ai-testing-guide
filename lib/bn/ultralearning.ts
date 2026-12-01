@@ -78,6 +78,17 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
     verifiedOn: (date: string) => `যাচাই করা হয়েছে ${date}`,
   },
 
+  corePages: {
+    summary: "যে পেজগুলো আগে পড়বেন",
+    hint: "এই মডিউলের যে পেজগুলো একজন QA/SDET-এর আগে দরকার। কিছুই মোছা হয়নি। প্রতিটি পেজের লিংক আগের মতোই আছে।",
+    allCore: (pages: number, minutes: number) => `সব ${pages}টি পেজই মূল। পড়তে প্রায় ${minutes} মিনিট লাগবে।`,
+    someCore: (core: number, total: number, minutes: number) => `${total}টির মধ্যে ${core}টি পেজ মূল। পড়তে প্রায় ${minutes} মিনিট লাগবে।`,
+    coreHeading: "আগে পড়ুন",
+    otherSummary: (pages: number, minutes: number) => `এখন বাদ রাখা: ${pages}টি পেজ, প্রায় ${minutes} মিনিট`,
+    otherHint: "কোনো প্রজেক্টে দরকার হলে তখন খুলুন।",
+    minutes: (n: number) => `${n} মিনিট`,
+  },
+
   summaryHeading: "আপনার লার্নিং অ্যানালিটিক্স",
   tierCompletionLabel: (tier: number, pct: number) => `টায়ার ${tier}: ${pct}% মাস্টার হয়েছে`,
   masteredLabel: "মাস্টার হয়েছে",

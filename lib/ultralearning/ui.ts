@@ -82,6 +82,17 @@ export const ULTRALEARNING_UI = {
     verifiedOn: (date: string) => `Verified on ${date}`,
   },
 
+  corePages: {
+    summary: "Pages to read first",
+    hint: "The pages of this module that a QA/SDET needs first. Nothing is deleted. Every page keeps its link.",
+    allCore: (pages: number, minutes: number) => `All ${pages} pages are core. About ${minutes} min of reading.`,
+    someCore: (core: number, total: number, minutes: number) => `${core} of ${total} pages are core. About ${minutes} min of reading.`,
+    coreHeading: "Read first",
+    otherSummary: (pages: number, minutes: number) => `Put off for now: ${pages} pages, about ${minutes} min`,
+    otherHint: "Open them when a project needs them.",
+    minutes: (n: number) => `${n} min`,
+  },
+
   summaryHeading: "Your learning analytics",
   tierCompletionLabel: (tier: number, pct: number) => `Tier ${tier}: ${pct}% mastered`,
   masteredLabel: "Mastered",

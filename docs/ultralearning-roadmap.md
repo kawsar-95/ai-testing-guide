@@ -8,6 +8,9 @@ code wins). The companion files are:
 - `lib/ultralearning/topics.ts` — the 23-topic audit and tier classification (this document, as data)
 - `lib/ultralearning/mastery.ts` — the mastery + spaced-repetition model (pure functions)
 - `lib/ultralearning/quizzes.ts` — the active-recall quiz bank for every Tier 1/2 topic
+- `lib/ultralearning/guides.ts` — the nine-step guide of each Tier 1 topic (drills, recall questions, sources)
+- `lib/ultralearning/priority.ts` / `priority-data.ts` — the priority score and its ratings (see "How the priority score works")
+- `lib/ultralearning/core.ts` — the pages to read first in each essential module (section 7)
 - `lib/ultralearning/ui.ts` / `lib/bn/ultralearning.ts` — the English/Bangla UI strings
 - `components/pages/UltralearningPage.tsx`, `components/ultralearning/*` — the UI
 - `app/(site)/ultralearning/page.tsx` — the route
@@ -108,7 +111,8 @@ or deleting any content, the roadmap tells the learner which order removes the r
 ## 4. The Ultralearning techniques applied
 
 - **Metalearning** — this document itself: map the terrain (23 topics), rank by real leverage, before
-  drilling into any one of them.
+  drilling into any one of them. Each essential topic card also lists "Pages to read first" (section 7),
+  so the map goes down to single pages.
 - **Focus & directness** — the exercises are hands-on against the dMoney practice app, real CI jobs,
   and real eval tools (Promptfoo/DeepEval), not abstract reading.
 - **Drill** — the quiz bank (`lib/ultralearning/quizzes.ts`) isolates the specific sub-skills of each
@@ -252,3 +256,67 @@ Mean score by tier: Tier 1: 79.5, Tier 2: 62.5, Tier 3: 40.0, Tier 4: 26.7.
 - `PROGRESS_KEYS`, `sitemapPaths()`, `tests/reading-state.test.ts`, and `tests/sitemap.test.ts` were
   updated to include the one new key/route — the literal counts they assert changed from
   13→14 keys and 349→350 routes, reflecting the new (additive) key/route, not a behavior regression.
+
+## 7. The essential path at page level
+
+Section 2 tiers whole topics. This section goes one level down, for the 12 topics of Tier 1 and Tier 2.
+`lib/ultralearning/core.ts` (`CORE_PAGES`) says which pages of each module to read first. The Ultralearning
+page shows them in each topic card, under "Pages to read first", with a link and the reading minutes of
+each page.
+
+- **Nothing is deleted.** A page that is not core keeps its place in the nav and its link. The card lists
+  it under "Put off for now" and says when to open it.
+- **A small module is core as a whole** (`all: true`). The nine small modules are steps of one workflow. A
+  reader needs all of them.
+- **A large module lists the core pages.** `ai-ml-testing`, `ai-engineering` and `sdet` have more pages than
+  a QA/SDET needs first. Each core page has its own short reason.
+- **Every page that a quiz question cites is core.** The quiz never asks about a page that the path leaves
+  out. `tests/core-pages.test.ts` checks this.
+- **Tier 3 and Tier 4 topics have no entry.** They are put off as a whole until a task needs them.
+- **Overlap is shown, not hidden.** A TF-IDF comparison of the text of every page flags pairs that cover the
+  same ground. Two cases matter here: `sdet/playwright-ui` and `agentic-qa/playwright-with-claude` (overlap
+  0.68), and five pages of `ai-agents` that repeat pages of `harness` (overlap 0.37 to 0.48). The overlap is a
+  signal for a person to read the two pages. It is not proof of a copy, and the pages are not merged.
+
+<!-- core-pages:start -->
+The site has 325 content pages, about 50.6 h of reading (12 Linux pages have no MDX file, so their time is not counted). The 12 essential modules have 139 of those pages, about 19.6 h. The core pages are 92 of them, about 14.2 h. That is 28% of the pages and 28% of the reading time of the whole site. Reading time is words / 200 plus code lines / 20, the same estimate as the reading-time pill on each page. It does not include the drills or the quiz.
+
+| Tier | Topic id | Core pages | Core reading time | Put off |
+|---|---|---|---|---|
+| 1 | `agentic-qa` | all 15 core | 221 min | none |
+| 1 | `ai-ml-testing` | 22 of 47 core | 174 min | 25 pages, 186 min |
+| 1 | `automate` | all 3 core | 29 min | none |
+| 1 | `extend` | all 5 core | 59 min | none |
+| 1 | `harness` | all 6 core | 24 min | none |
+| 2 | `ai-agents` | all 10 core | 70 min | none |
+| 2 | `ai-engineering` | 10 of 28 core | 63 min | 18 pages, 106 min |
+| 2 | `case-study` | all 7 core | 83 min | none |
+| 2 | `configure` | all 2 core | 22 min | none |
+| 2 | `foundations` | all 4 core | 42 min | none |
+| 2 | `getting-started` | all 3 core | 30 min | none |
+| 2 | `sdet` | 5 of 9 core | 35 min | 4 pages, 29 min |
+
+#### `ai-ml-testing`: 22 core pages of 47
+
+Keep the pages that teach the test methods: evals, hallucination checks, RAG, agents, red teaming and CI. Do the capstone for practice.
+
+Core pages: `ai-ml-for-testers`, `llm-tokens-temperature`, `prompt-testing`, `promptfoo-first-eval`, `promptfoo-assertions`, `deepeval-pytest`, `hallucination-detection`, `rag-testing-basics`, `llm-api-testing`, `chatbot-ui-testing`, `langgraph-agent-testing`, `owasp-llm-risks`, `red-teaming`, `guardrails-bias`, `ai-test-strategy`, `capstone-project-setup`, `capstone-test-pipeline`, `capstone-cicd-presentation`, `agent-architecture`, `agent-decision-testing`, `multi-agent-testing`, `cicd-eval-pipelines`.
+
+Put off (25 pages, 186 min): `ai-application-architecture`, `prompt-engineering-basics`, `structured-outputs`, `model-comparison-regression`, `langchain-testing`, `ai-quality-metrics`, `ai-observability`, `ai-testing-career-kit`, `advanced-rag-failures`, `chunking-embedding-testing`, `rag-synthetic-regression`, `vector-db-basics`, `vector-db-quality-performance`, `multi-turn-testing`, `virtual-assistant-testing`, `multimodal-testing`, `finetuned-model-testing`, `synthetic-data-dspy`, `production-observability`, `model-drift-ab-testing`, `ai-load-testing`, `advanced-capstone-setup`, `advanced-capstone-test-suite`, `advanced-capstone-pipeline`, `advanced-capstone-presentation`. Pages such as structured outputs, model comparison, vector databases, multimodal, fine-tuned models, drift, load testing and the advanced capstone go deeper. Take them when a project needs them.
+
+#### `ai-engineering`: 10 core pages of 28
+
+Keep the pages on the building blocks that you test: prompts, APIs, RAG, context, evals, tools, structured output, guardrails, security and CI.
+
+Core pages: `prompt-engineering`, `calling-llm-apis`, `rag-basics`, `context-engineering`, `model-evaluation`, `tool-calling`, `structured-outputs`, `guardrails-and-safety`, `security`, `ci-cd-for-ai`.
+
+Put off (18 pages, 106 min): `building-chatbots`, `using-langchain`, `ai-agents`, `vector-databases`, `fine-tuning`, `data-pipelines`, `retrieval-engineering`, `agent-orchestration`, `model-routing`, `observability`, `latency-optimization`, `cost-optimization`, `reliability-engineering`, `ai-infrastructure`, `production-monitoring`, `human-in-the-loop`, `data-governance`, `system-design`. The other pages cover chatbots, LangChain, vector databases, fine-tuning, pipelines, routing, latency, cost, infrastructure, monitoring, human-in-the-loop, governance and system design. Take them when a project needs them.
+
+#### `sdet`: 5 core pages of 9
+
+Keep the pages on API tests, TypeScript, SQL and Playwright. They are the base of backend and browser test automation.
+
+Core pages: `api-testing-postman`, `typescript`, `sql-mysql`, `playwright-ui`, `playwright-api`.
+
+Put off (4 pages, 29 min): `javascript`, `problem-solving`, `backend-node-express`, `frontend-nextjs`. JavaScript basics, problem solving, and the backend and frontend build pages are useful if you build apps. Take them when a project needs them.
+<!-- core-pages:end -->
