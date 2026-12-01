@@ -53,10 +53,11 @@ test("the storage keys", () => {
     "ai-ml-testing-progress",
     "security-progress",
     "sdet-progress",
+    "ultralearning-mastery",
   ]);
 });
 
-test("exportProgress has version 1, the time, and all 13 keys", () => {
+test("exportProgress has version 1, the time, and all 14 keys", () => {
   const now = new Date("2026-10-22T08:00:00Z");
   const storage = { getItem: (key: string) => (key === "page-read" ? '["/extend/hooks/"]' : null) };
   const file = exportProgress(storage, now);

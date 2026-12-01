@@ -18,6 +18,10 @@ import { ALL_TOPIC_IDS, LINUX_HOME } from "@/lib/linux/stages";
 import { PROGRESS_MODULES } from "@/lib/modules/registry";
 import { CONTENT_PAGES, exportProgress } from "@/lib/reading-state";
 import { reveal } from "@/components/motion/reveal";
+import { useMastery } from "@/components/ultralearning/useMastery";
+import { dueForReview, masteryDistribution, weakAreas } from "@/lib/ultralearning/mastery";
+import { TOPICS } from "@/lib/ultralearning/topics";
+import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
 
 const LABEL = "font-mono text-[12px] font-medium tracking-normal";
 const NO_STORAGE = { getItem: () => null };
@@ -153,6 +157,13 @@ export function DashboardPage() {
 
   const readPercent = percent(readPages.length, CONTENT_PAGES.length);
 
+  const mastery = useMastery();
+  const now = new Date();
+  const allTopicIds = TOPICS.map((t) => t.id);
+  const dist = masteryDistribution(mastery.state, allTopicIds);
+  const due = dueForReview(mastery.state, now);
+  const weak = weakAreas(mastery.state, now);
+
   function reset() {
     if (!window.confirm(resetConfirm)) return;
     for (const store of [read, marks, linux, fundamentals, ...flatStores]) store.clear();
@@ -273,6 +284,24 @@ export function DashboardPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="ultralearning-heading" className="mt-12" data-ultralearning-summary>
+        <SectionTitle id="ultralearning-heading" meta={<span data-stat="mastered">{dist.mastered} / {dist.total}</span>}>
+          Ultralearning
+        </SectionTitle>
+        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-text-dim">
+          The 80/20 tier roadmap, your mastery score per topic, spaced-repetition review, and weak-area
+          analytics live on their own page.
+        </p>
+        <ul className="m-0 mt-3 flex flex-wrap gap-x-6 gap-y-1 list-none p-0 font-mono text-[13px] text-text-dim">
+          <li data-stat="due">{due.length} due for review</li>
+          <li data-stat="weak">{weak.length} weak area{weak.length === 1 ? "" : "s"}</li>
+          <li data-stat="studying">{dist.studying} in progress</li>
+        </ul>
+        <Link href="/ultralearning/" className="mt-3 inline-block text-[14px] text-accent underline underline-offset-2">
+          {ULTRALEARNING_UI.navLabel} →
+        </Link>
       </section>
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">

@@ -1,0 +1,216 @@
+"use client";
+
+import { T } from "@/components/i18n/T";
+import { useBn } from "@/components/i18n/useBn";
+import { reveal } from "@/components/motion/reveal";
+import { ProgressBar } from "@/components/prep/ProgressBar";
+import { useMastery } from "@/components/ultralearning/useMastery";
+import { QuizCard } from "@/components/ultralearning/QuizCard";
+import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
+import {
+  dueForReview,
+  isMastered,
+  masteryDistribution,
+  tierCompletionPercent,
+  weakAreas,
+} from "@/lib/ultralearning/mastery";
+import { getQuiz } from "@/lib/ultralearning/quizzes";
+import { TIER_LABELS, TOPICS, type Tier, topicsByTier } from "@/lib/ultralearning/topics";
+import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
+
+const LABEL = "font-mono text-[12px] font-medium tracking-normal";
+const H1 = "mt-3 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.025em] text-balance text-text";
+const LEDE = "mt-4 max-w-2xl text-[17px] leading-relaxed text-pretty text-text-dim sm:text-lg sm:leading-relaxed";
+const TIERS: readonly Tier[] = [1, 2, 3, 4];
+
+const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+/** /ultralearning/: the 80/20 tier roadmap, per-topic quizzes, spaced-repetition review, and weak-area analytics. */
+export function UltralearningPage() {
+  const ui = ULTRALEARNING_UI;
+  const bn = ULTRALEARNING_UI_BN;
+  const { state, submitQuiz } = useMastery();
+  const now = new Date();
+  const due = dueForReview(state, now);
+  const weak = weakAreas(state, now);
+  const allIds = TOPICS.map((t) => t.id);
+  const dist = masteryDistribution(state, allIds);
+  const essentialLabel = useBn(ui.essentialLabel, bn.essentialLabel);
+  const optionalLabel = useBn(ui.optionalLabel, bn.optionalLabel);
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 pt-10 pb-8 sm:px-6 sm:pt-14">
+      <header className="max-w-3xl" {...reveal("up", 0)}>
+        <p className={`${LABEL} text-text-faint`}>
+          <T en={ui.eyebrow} bn={bn.eyebrow} />
+        </p>
+        <h1 className={H1}>
+          <T en={ui.heading} bn={bn.heading} />
+        </h1>
+        <p className={LEDE}>
+          <T en={ui.lede} bn={bn.lede} />
+        </p>
+        <p className="mt-3 text-[13px] text-text-faint">
+          <T en={ui.docLinkLabel} bn={bn.docLinkLabel} />
+        </p>
+      </header>
+
+      {/* Learning analytics */}
+      <section aria-labelledby="summary-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 1)}>
+        <h2 id="summary-heading" className={`${LABEL} text-text-dim`}>
+          <T en={ui.summaryHeading} bn={bn.summaryHeading} />
+        </h2>
+        <p className="mt-2 font-mono text-[13px] text-text-dim" data-mastery-distribution>
+          {ui.masteredLabel} {dist.mastered} · {ui.studyingLabel} {dist.studying} · {ui.notStartedLabel} {dist.notStarted} / {dist.total}
+        </p>
+        <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2">
+          {TIERS.map((tier) => {
+            const ids = topicsByTier(tier).map((t) => t.id);
+            const pct = tierCompletionPercent(state, ids);
+            return (
+              <li key={tier} data-tier-completion={tier}>
+                <p className="m-0 flex items-baseline justify-between text-[13px] text-text-dim">
+                  <span>{TIER_LABELS[tier]}</span>
+                  <span className="font-mono tabular-nums">{pct}%</span>
+                </p>
+                <ProgressBar value={pct} label={ui.tierCompletionLabel(tier, pct)} className="mt-1.5" />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* Due for review (spaced repetition) */}
+      <section aria-labelledby="due-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 2)}>
+        <h2 id="due-heading" className={`${LABEL} flex items-baseline justify-between text-text-dim`}>
+          <T en={ui.dueHeading} bn={bn.dueHeading} />
+          {due.length > 0 && <span className="font-mono text-[12px] text-text-faint">{ui.dueCount(due.length)}</span>}
+        </h2>
+        {due.length === 0 ? (
+          <p className="mt-3 text-[14px] text-text-dim">
+            <T en={ui.dueEmpty} bn={bn.dueEmpty} />
+          </p>
+        ) : (
+          <ul className="m-0 mt-3 list-none space-y-1 p-0" data-due-list>
+            {due.map((id) => {
+              const topic = TOPICS.find((t) => t.id === id)!;
+              return (
+                <li key={id} className="row-hover flex items-center justify-between border-b border-border py-2">
+                  <a href={`#topic-${id}`} className="text-[14px] text-text no-underline hover:text-accent">
+                    {topic.title}
+                  </a>
+                  <a href={`#topic-${id}`} className="font-mono text-[12px] text-accent underline underline-offset-2">
+                    {ui.reviewNow}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* Weak areas */}
+      <section aria-labelledby="weak-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 3)}>
+        <h2 id="weak-heading" className={`${LABEL} text-text-dim`}>
+          <T en={ui.weakHeading} bn={bn.weakHeading} />
+        </h2>
+        {weak.length === 0 ? (
+          <p className="mt-3 text-[14px] text-text-dim">
+            <T en={ui.weakEmpty} bn={bn.weakEmpty} />
+          </p>
+        ) : (
+          <ul className="m-0 mt-3 list-none space-y-1 p-0" data-weak-list>
+            {weak.map((w) => {
+              const topic = TOPICS.find((t) => t.id === w.id)!;
+              const reasonLabel =
+                w.reason === "low-score" ? ui.weakReasonLowScore : w.reason === "overdue" ? ui.weakReasonOverdue : ui.weakReasonStuck;
+              return (
+                <li key={w.id} className="row-hover border-b border-border py-2">
+                  <a href={`#topic-${w.id}`} className="text-[14px] text-text no-underline hover:text-accent">
+                    {topic.title}
+                  </a>
+                  <span className="ml-2 font-mono text-[12px] text-text-faint">{reasonLabel} — {w.detail}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      {/* The 4 tiers */}
+      {TIERS.map((tier) => (
+        <section key={tier} aria-labelledby={`tier-${tier}-heading`} className="mt-12">
+          <h2 id={`tier-${tier}-heading`} className={`${LABEL} border-b border-border-strong pb-3 text-text-dim`}>
+            {TIER_LABELS[tier]}
+          </h2>
+          <ul className="m-0 mt-2 list-none p-0">
+            {topicsByTier(tier).map((topic, i) => {
+              const m = state[topic.id];
+              const mastered = isMastered(state, topic.id);
+              const hasQuiz = Boolean(getQuiz(topic.id));
+              return (
+                <li key={topic.id} id={`topic-${topic.id}`} className="border-b border-border py-5" {...reveal("up", i)} data-topic={topic.id} data-mastered={mastered}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h3 className="m-0 font-display text-xl font-medium leading-snug text-text">{topic.title}</h3>
+                    <span className="font-mono text-[11px] uppercase tracking-wide text-text-faint">
+                      {topic.essential ? essentialLabel : optionalLabel} · {ui.effortLabel(topic.effortHours)}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-[14px] leading-relaxed text-text-dim">
+                    <strong className="text-text">{ui.whyHeading}: </strong>
+                    {topic.why}
+                  </p>
+
+                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="m-0 font-mono text-[11px] uppercase tracking-wide text-text-faint">{ui.understandHeading}</p>
+                      <ul className="m-0 mt-1 list-disc pl-4 text-[13px] leading-relaxed text-text-dim">
+                        {topic.understand.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="m-0 font-mono text-[11px] uppercase tracking-wide text-text-faint">{ui.doHeading}</p>
+                      <ul className="m-0 mt-1 list-disc pl-4 text-[13px] leading-relaxed text-text-dim">
+                        {topic.doAction.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <p className="mt-2 text-[13px] text-text-faint">
+                    {ui.prereqLabel}: {topic.prerequisites.length === 0 ? ui.prereqNone : topic.prerequisites.map((id) => TOPICS.find((t) => t.id === id)?.title ?? id).join(", ")}
+                  </p>
+
+                  <p className="mt-2 text-[13px] leading-relaxed text-text-dim">
+                    <strong className="text-text">{ui.exerciseHeading}: </strong>
+                    {topic.exercise}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-text-dim">
+                    <strong className="text-text">{ui.masteryHeading}: </strong>
+                    {topic.masteryCriteria}
+                  </p>
+                  {topic.overlaps && (
+                    <p className="mt-1 text-[13px] leading-relaxed text-text-faint">
+                      <strong>{ui.overlapHeading}: </strong>
+                      {topic.overlaps.with.map((id) => TOPICS.find((t) => t.id === id)?.title ?? id).join(", ")} — {topic.overlaps.note}
+                    </p>
+                  )}
+
+                  {hasQuiz && (
+                    <>
+                      <QuizCard topicId={topic.id} mastery={m} onSubmit={(score) => submitQuiz(topic.id, score)} />
+                      {mastered && m?.nextReviewAt && (
+                        <p className="mt-2 font-mono text-[12px] text-text-faint">{ui.quizNextReview(dateLabel(m.nextReviewAt))}</p>
+                      )}
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+
+    </div>
+  );
+}

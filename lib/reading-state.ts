@@ -1,6 +1,7 @@
 import { PROGRESS_MODULES } from "./modules/registry.ts";
 import { PAGES } from "./nav.ts";
 import { MODULES, type ModuleId } from "./stats.ts";
+import { MASTERY_KEY } from "./ultralearning/mastery.ts";
 
 /** The `localStorage` keys of the reading state. Each list holds routes with a trailing slash. */
 export const PAGE_READ_KEY = "page-read";
@@ -16,6 +17,7 @@ export const PROGRESS_KEYS: readonly string[] = [
   "linux-progress",
   "fundamentals-progress",
   ...PROGRESS_MODULES.map((m) => m.progress!.storageKey),
+  MASTERY_KEY,
 ];
 
 export type ContentPage = {
