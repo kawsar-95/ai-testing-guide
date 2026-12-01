@@ -10,7 +10,6 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
   eyebrow: "আল্ট্রালার্নিং",
   heading: "৮০/২০ পরিকল্পনা",
   lede: "২৩টি টপিক, বাস্তব প্রভাব অনুযায়ী ৪টি টায়ারে ভাগ করা। কেন গুরুত্বপূর্ণ তা পড়ুন, অনুশীলন করুন, তারপর কুইজ দিন — শুধু পেজ দেখলেই মাস্টারি হয় না।",
-  docLinkLabel: "পূর্ণ লিখিত রোডম্যাপ পড়ুন (docs/ultralearning-roadmap.md)",
   essentialLabel: "অপরিহার্য",
   optionalLabel: "ঐচ্ছিক — প্রয়োজনে শিখুন",
   effortLabel: (hours: number) => `~${hours} ঘণ্টা মনোযোগী অধ্যয়ন`,
@@ -19,8 +18,9 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
   whyHeading: "কেন গুরুত্বপূর্ণ",
   understandHeading: "বুঝতে হবে",
   doHeading: "করতে পারতে হবে",
-  exerciseHeading: "অনুশীলন",
-  masteryHeading: "মাস্টারির মানদণ্ড",
+  appChecksLabel: "অ্যাপ যা যাচাই করে",
+  selfCheckLabel: "বাস্তব কাজে প্রমাণ করুন",
+  selfCheckCaveat: "সেলফ-চেক, অ্যাপ এটি যাচাই করতে পারে না",
   overlapHeading: "যার সাথে ওভারল্যাপ করে",
   priority: {
     scoreLabel: (score: number) => `অগ্রাধিকার স্কোর: ${score} / ১০০`,
@@ -40,6 +40,19 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
     difficultyLabel: (rating: number) => `কঠিনতা: ${rating} / ৫`,
     effortNote: "পরিশ্রম স্কোরের অংশ নয়। কঠিন টপিক মানেই বেশি গুরুত্বপূর্ণ টপিক নয়।",
     tierNoteHeading: "কেন এই টায়ার",
+  },
+  startHere: {
+    heading: "এখান থেকে শুরু করুন",
+    hint: "আপনার সেরা পরবর্তী টপিকগুলো: প্রতিটির পূর্বশর্ত ইতিমধ্যে মাস্টার হয়েছে, অগ্রাধিকার স্কোর অনুযায়ী সাজানো।",
+    reason: (score: number) => `অগ্রাধিকার ${score} / ১০০, এখনই প্রস্তুত`,
+    empty: "নতুন কিছু এখনো আনলক হয়নি। পূর্বশর্ত ছাড়া কোনো টায়ার ১ টপিক পড়ুন, বা নিচে যা বাকি আছে তা রিভিউ করুন।",
+  },
+  sort: {
+    label: "প্রতিটি টায়ারের মধ্যে টপিক সাজান",
+    tier: "ডিফল্ট ক্রম",
+    priority: "অগ্রাধিকার (বেশি থেকে কম)",
+    effort: "পরিশ্রম (কম থেকে বেশি)",
+    efficiency: "দক্ষতা (বেশি থেকে কম)",
   },
   guide: {
     summary: "গাইড: নয়টি ধাপে এই টপিক শিখুন",
@@ -96,4 +109,7 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
   quizFailed: "এখনো হয়নি — উপাদান আবার দেখে আবার চেষ্টা করুন",
   quizNextReview: (date: string) => `পরবর্তী রিভিউ: ${date}`,
   quizAttempts: (n: number) => `এ পর্যন্ত ${n}টি চেষ্টা`,
+
+  dashboardNextUp: (title: string) => `পরবর্তী: ${title}`,
+  dashboardNextUpEmpty: "যা আনলক হয়েছে তার সব ইতিমধ্যে মাস্টার হয়েছে।",
 };

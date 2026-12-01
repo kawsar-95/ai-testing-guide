@@ -213,11 +213,24 @@ Mean score by tier: Tier 1: 79.5, Tier 2: 62.5, Tier 3: 40.0, Tier 4: 26.7.
   `PROGRESS_KEYS` (`lib/reading-state.ts`) so the existing dashboard **Export** and **Reset** buttons
   already include/clear it — no second export/reset mechanism was built.
 - **Spaced repetition.** `REVIEW_INTERVALS_DAYS = [0, 1, 3, 7, 30]`. The first pass schedules a
-  same-day review (`reviewStage: 0`); each subsequent passing review attempt advances `reviewStage`
-  (capped at the last interval); a failing review resets `reviewStage` to 0 without un-mastering the
-  topic. `dueForReview(state, now)` returns topics whose `nextReviewAt` has arrived, oldest first.
-- **Quiz engine.** `lib/ultralearning/quizzes.ts` has a multiple-choice quiz (2-5 questions) for every
-  Tier 1/2 topic, grounded in that topic's own real description/content (not invented facts).
+  same-day review (`reviewStage: 0`). A later passing attempt advances `reviewStage` by exactly one
+  step (capped at the last interval) **only when taken on or after the scheduled `nextReviewAt`**; an
+  early pass (cramming) keeps the schedule unchanged and only records the attempt, so repeating a
+  quiz minutes apart cannot fast-forward the ladder. A failing review resets `reviewStage` to 0, due
+  immediately, without un-mastering the topic. `dueForReview(state, now)` returns topics whose
+  `nextReviewAt` has arrived, oldest first.
+- **Pass mark.** One constant, `DEFAULT_PASS_SCORE = 80` (`lib/ultralearning/mastery.ts`), is the only
+  threshold the engine checks and the only one the UI ever shows — a topic's `masteryCriteria` is
+  generated from this same constant, never hand-typed, so the product cannot promise a bar it does
+  not enforce. A quiz-less topic says so honestly instead of claiming a score it has no quiz to check.
+  Real-world proof (producing a document, running a script, shipping a config) is always a separate,
+  explicitly labeled self-check: the app cannot verify it, only the quiz score.
+- **Quiz engine.** `lib/ultralearning/quizzes.ts` has a multiple-choice quiz (5-6 questions) for every
+  Tier 1/2 topic. Every question is grounded in one real content file (`source`, checked to exist by
+  `tests/quiz-integrity.test.ts`) and carries a `why` explaining the answer and the main misconception.
+  Correct-answer positions and option lengths are deliberately balanced across the whole bank so that
+  guessing the longest option, or always picking the same letter, cannot reach the pass mark on any
+  topic (`tests/quiz-integrity.test.ts` proves this with six zero-knowledge guessing strategies).
   `scoreQuiz()` is pure (0-100); `components/ultralearning/QuizCard.tsx` is the UI, and
   `components/ultralearning/useMastery.ts` is the hook that submits a score into the mastery store.
 - **Weak-area analytics.** `weakAreas(state, now)` flags a topic as weak for one of three reasons:

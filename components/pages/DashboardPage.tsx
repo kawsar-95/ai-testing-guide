@@ -19,9 +19,11 @@ import { PROGRESS_MODULES } from "@/lib/modules/registry";
 import { CONTENT_PAGES, exportProgress } from "@/lib/reading-state";
 import { reveal } from "@/components/motion/reveal";
 import { useMastery } from "@/components/ultralearning/useMastery";
-import { dueForReview, masteryDistribution, weakAreas } from "@/lib/ultralearning/mastery";
-import { TOPICS } from "@/lib/ultralearning/topics";
+import { dueForReview, isMastered, masteryDistribution, weakAreas } from "@/lib/ultralearning/mastery";
+import { recommendNext } from "@/lib/ultralearning/priority";
+import { TOPICS, type TopicId } from "@/lib/ultralearning/topics";
 import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
+import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
 
 const LABEL = "font-mono text-[12px] font-medium tracking-normal";
 const NO_STORAGE = { getItem: () => null };
@@ -163,6 +165,12 @@ export function DashboardPage() {
   const dist = masteryDistribution(mastery.state, allTopicIds);
   const due = dueForReview(mastery.state, now);
   const weak = weakAreas(mastery.state, now);
+  const masteredIds = new Set<TopicId>(allTopicIds.filter((id) => isMastered(mastery.state, id)));
+  const nextUp = recommendNext(TOPICS, masteredIds, 1)[0];
+  const nextUpLabel = useBn(
+    nextUp ? ULTRALEARNING_UI.dashboardNextUp(nextUp.title) : ULTRALEARNING_UI.dashboardNextUpEmpty,
+    nextUp ? ULTRALEARNING_UI_BN.dashboardNextUp(nextUp.title) : ULTRALEARNING_UI_BN.dashboardNextUpEmpty,
+  );
 
   function reset() {
     if (!window.confirm(resetConfirm)) return;
@@ -299,6 +307,7 @@ export function DashboardPage() {
           <li data-stat="weak">{weak.length} weak area{weak.length === 1 ? "" : "s"}</li>
           <li data-stat="studying">{dist.studying} in progress</li>
         </ul>
+        <p className="mt-2 font-mono text-[13px] text-text-dim" data-stat="next-up">{nextUpLabel}</p>
         <Link href="/ultralearning/" className="mt-3 inline-block text-[14px] text-accent underline underline-offset-2">
           {ULTRALEARNING_UI.navLabel} →
         </Link>

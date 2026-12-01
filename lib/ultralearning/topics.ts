@@ -13,6 +13,8 @@
  */
 import type { ContentPage } from "../reading-state.ts";
 import { PRIORITY_DATA, type TopicPriorityData } from "./priority-data.ts";
+import { DEFAULT_PASS_SCORE } from "./mastery.ts";
+import { QUIZZES } from "./quizzes.ts";
 
 export type { TopicPriority, PriorityRationale } from "./priority-data.ts";
 
@@ -35,18 +37,24 @@ type BaseTopic = {
   doAction: readonly string[];
   /** Topic ids to cover first. */
   prerequisites: readonly TopicId[];
-  /** One concrete, practical exercise (retrieval + directness, per Ultralearning). */
+  /** One concrete, practical exercise (retrieval + directness, per Ultralearning). This also doubles
+   *  as the UI's "prove it on real work" self-check — the app cannot verify it, the learner judges it. */
   exercise: string;
-  /** The observable bar for "mastered" — never a page visit. */
-  masteryCriteria: string;
   /** Rough focused-study hours to go from zero to the mastery bar. */
   effortHours: number;
   /** Other topic ids this one significantly overlaps with, and how to resolve the overlap. */
   overlaps?: { with: readonly TopicId[]; note: string };
 };
 
-/** A topic with its priority ratings and optional tier note. */
-export type UltralearningTopic = BaseTopic & TopicPriorityData;
+/** A topic with its priority ratings, optional tier note, and the mastery bar the app actually
+ *  enforces (computed, never hand-written, so it can never promise more than `recordQuizResult`
+ *  checks — see topics.ts's `TOPICS` derivation below). */
+export type UltralearningTopic = BaseTopic &
+  TopicPriorityData & {
+    /** What the app checks, in one sentence: a quiz score where a quiz exists, or an honest note
+     *  that there isn't one yet. Never claims to verify real-world work — see `exercise` for that. */
+    masteryCriteria: string;
+  };
 
 const BASE_TOPICS: readonly BaseTopic[] = [
   // ---------- Tier 1: Critical 20% — learn deeply, daily-driver skills ----------
@@ -68,7 +76,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     ],
     prerequisites: ["foundations", "extend"],
     exercise: "Pick one open story in the dMoney practice app (content/case-study). Write acceptance criteria, a blast-radius list, and execute at least 5 of those tests with Claude Code, filing one real bug report with evidence.",
-    masteryCriteria: "Score 80%+ on the Agentic QA quiz AND produce one acceptance-criteria + blast-radius document reviewed against the mastery checklist, not just a page visit.",
     effortHours: 20,
     overlaps: { with: ["case-study"], note: "case-study is the fully worked example of agentic-qa's own workflow; read agentic-qa for the concepts, case-study to see them run end to end." },
   },
@@ -90,7 +97,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     ],
     prerequisites: ["foundations", "configure"],
     exercise: "Build a working `find-bug` skill and a `qa-agent` subagent in a scratch repo; show the hook blocking a protected-file edit with a real Claude Code transcript.",
-    masteryCriteria: "Score 80%+ on the Extend quiz AND have a skill + subagent + hook that run successfully in a live session (not just code written).",
     effortHours: 14,
   },
   {
@@ -111,7 +117,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     ],
     prerequisites: ["extend"],
     exercise: "Add a GitHub Actions job that runs a Playwright suite headlessly and have Claude Code triage any failure from the CI log alone.",
-    masteryCriteria: "Score 80%+ on the Automate quiz AND a CI run (screenshot/log) showing a headless Claude Code or Playwright job passing on a real repo.",
     effortHours: 16,
   },
   {
@@ -132,7 +137,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     ],
     prerequisites: ["ai-concepts", "ai-agents"],
     exercise: "Build a Promptfoo eval suite (5+ assertions) against a prompt of your choosing, intentionally break retrieval in a toy RAG setup, and document the failure mode found.",
-    masteryCriteria: "Score 80%+ on the AI/ML Testing quiz AND a working eval suite (Promptfoo or DeepEval config file) that catches at least one injected regression.",
     effortHours: 40,
     overlaps: { with: ["ai-engineering", "ai-concepts", "ai-agents"], note: "ai-concepts/ai-agents are the primer (how it works); ai-engineering is how to build it; ai-ml-testing is how to test it — read in that order, don't re-learn the same primer three times." },
   },
@@ -154,7 +158,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     ],
     prerequisites: ["ai-agents"],
     exercise: "Take a real Claude Code session transcript and annotate each step with the harness term it matches (loop, tool call, context management, checkpoint, permission, guardrail).",
-    masteryCriteria: "Score 80%+ on the Harness quiz AND a correctly annotated transcript reviewed against the six terms.",
     effortHours: 8,
   },
 
@@ -169,7 +172,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Write a specific, checkable prompt for a QA task", "Turn one requirement into boundary and equivalence-class test cases"],
     prerequisites: ["getting-started"],
     exercise: "Take one real user story and derive test cases with two ISTQB techniques (equivalence partitioning + boundary value analysis), then verify Claude Code's own suggestions against them.",
-    masteryCriteria: "Score 80%+ on the Foundations quiz.",
     effortHours: 8,
   },
   {
@@ -182,7 +184,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Install and authenticate Claude Code", "Pick a permission mode appropriate to a task's risk"],
     prerequisites: [],
     exercise: "Install Claude Code, run one task in each of the three permission modes, and note the practical difference observed.",
-    masteryCriteria: "Score 80%+ on the Getting Started quiz.",
     effortHours: 3,
   },
   {
@@ -195,7 +196,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Write a CLAUDE.md capturing one real project's stack and conventions", "Configure settings.json permissions for a QA workspace"],
     prerequisites: ["getting-started"],
     exercise: "Write a CLAUDE.md for a real or practice repo and verify Claude Code actually follows one convention from it in a fresh session.",
-    masteryCriteria: "Score 80%+ on the Configure quiz.",
     effortHours: 4,
   },
   {
@@ -208,7 +208,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Run the bug-hunt skill against the dMoney app", "Produce a PR-review blast-radius report", "Run the k6 concurrency test and the role-based Playwright suite"],
     prerequisites: ["agentic-qa"],
     exercise: "Clone the dMoney practice app, run the bug-hunt skill, and produce one bug report with evidence end to end.",
-    masteryCriteria: "Score 80%+ on the Case Study quiz AND one real bug report produced from the practice app.",
     effortHours: 12,
     overlaps: { with: ["agentic-qa"], note: "see agentic-qa's overlap note." },
   },
@@ -222,7 +221,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Diagram one agent's loop from a real trace", "Identify the stop condition in a given transcript"],
     prerequisites: [],
     exercise: "Diagram the full loop of one real Claude Code or LangChain agent run you've observed, labeling each of the 8 loop/wrapper stages.",
-    masteryCriteria: "Score 80%+ on the AI Agents quiz.",
     effortHours: 6,
     overlaps: { with: ["ai-concepts", "ai-engineering"], note: "see ai-ml-testing's overlap note." },
   },
@@ -236,7 +234,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Call an LLM API and get a structured (JSON) output", "Build a minimal RAG pipeline over a small document set", "Set up one observability trace for an agent call"],
     prerequisites: ["ai-agents", "ai-concepts"],
     exercise: "Build the smallest possible RAG pipeline (one document, one query) and show the retrieved chunk plus the model's answer, side by side.",
-    masteryCriteria: "Score 80%+ on the AI Engineering quiz AND one working RAG-pipeline demo.",
     effortHours: 18,
     overlaps: { with: ["ai-ml-testing", "ai-concepts", "ai-agents"], note: "see ai-ml-testing's overlap note." },
   },
@@ -250,7 +247,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Send and assert on requests in Postman, including a CLI run of a collection", "Write one SQL query joining two tables to verify a business rule", "Build a tiny REST endpoint and a tiny React/Next.js page to understand what you test"],
     prerequisites: ["foundations"],
     exercise: "Build a 2-endpoint Express API with a MySQL-backed check, then verify its behavior with a Postman collection run from the CLI.",
-    masteryCriteria: "Score 80%+ on the SDET quiz.",
     effortHours: 30,
   },
 
@@ -265,7 +261,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Write a test case in standard ISTQB format"],
     prerequisites: [],
     exercise: "Write 5 test cases for one feature using the ISTQB test-case template.",
-    masteryCriteria: "Score 80%+ on the Fundamentals quiz.",
     effortHours: 10,
   },
   {
@@ -278,7 +273,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Navigate, inspect processes, and tail logs on a remote Linux host", "Diagnose one failing service from its status and logs"],
     prerequisites: [],
     exercise: "SSH into a Linux VM, find a deliberately misconfigured service, and fix it using only the shell.",
-    masteryCriteria: "Score 80%+ on the Linux quiz.",
     effortHours: 12,
   },
   {
@@ -291,7 +285,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Use one Tier 1 AI skill (e.g. context engineering) in a real task"],
     prerequisites: [],
     exercise: "Pick 3 skills you don't use yet and apply each once to a real work task.",
-    masteryCriteria: "Score 80%+ on the AI Skills quiz.",
     effortHours: 10,
   },
   {
@@ -304,7 +297,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Explain all 9 terms from memory in under 5 minutes"],
     prerequisites: [],
     exercise: "Write a one-paragraph plain-English definition of each of the 9 terms with no notes, then check against the module.",
-    masteryCriteria: "Score 80%+ on the AI Concepts quiz.",
     effortHours: 5,
     overlaps: { with: ["ai-agents", "harness", "ai-ml-testing"], note: "ai-concepts is a glossary; use it for quick review, not first-pass learning — read ai-agents/harness/ai-ml-testing for depth." },
   },
@@ -318,7 +310,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Identify which memory type explains a given agent behavior (e.g. forgetting a fact vs. forgetting a preference)"],
     prerequisites: ["ai-agents"],
     exercise: "Given 3 short agent-failure scenarios, label each with the memory type responsible.",
-    masteryCriteria: "Score 80%+ on the Agent Memory quiz.",
     effortHours: 5,
   },
   {
@@ -331,7 +322,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Containerize a small app with Docker Compose", "Add one CI/CD stage that runs a test suite"],
     prerequisites: ["linux"],
     exercise: "Containerize a practice app with Docker Compose and add one GitHub Actions job that runs its test suite inside the container.",
-    masteryCriteria: "Score 80%+ on the DevOps quiz AND a working Dockerized CI job.",
     effortHours: 20,
   },
   {
@@ -344,7 +334,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Run Burp Suite or ZAP against a deliberately vulnerable app", "Add one security scan step to a CI pipeline"],
     prerequisites: ["devops"],
     exercise: "Run ZAP against an intentionally vulnerable practice app (e.g. OWASP Juice Shop) and document 3 real findings.",
-    masteryCriteria: "Score 80%+ on the Security quiz AND a 3-finding scan report.",
     effortHours: 16,
   },
   {
@@ -357,7 +346,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Write a k6 script with checks and thresholds", "Read a results report and identify a threshold breach"],
     prerequisites: [],
     exercise: "Write a k6 script against a practice API with 2 thresholds, and report whether both pass under 50 VUs.",
-    masteryCriteria: "Score 80%+ on the k6 quiz AND a passing k6 script with thresholds.",
     effortHours: 10,
   },
 
@@ -372,7 +360,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Walk through one case study and state the trade-offs made"],
     prerequisites: ["architecture", "course"],
     exercise: "Pick one case study and present it in 10 minutes, naming every trade-off made.",
-    masteryCriteria: "Score 80%+ on the System Design quiz.",
     effortHours: 15,
   },
   {
@@ -385,7 +372,6 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Identify the single point of failure in a simple architecture diagram and propose a fix"],
     prerequisites: [],
     exercise: "Sketch the architecture of a system you test and mark where a cache, a queue, and a load balancer could remove a bottleneck.",
-    masteryCriteria: "Score 80%+ on the Architecture quiz.",
     effortHours: 15,
   },
   {
@@ -398,13 +384,26 @@ const BASE_TOPICS: readonly BaseTopic[] = [
     doAction: ["Explain the CAP theorem trade-off for a named real system"],
     prerequisites: [],
     exercise: "Pick a system you use daily and argue which 2 of the 3 CAP properties it actually favors.",
-    masteryCriteria: "Score 80%+ on the Course quiz.",
     effortHours: 25,
   },
 ];
 
-/** Every topic with its priority ratings (priority-data.ts) merged in. */
-export const TOPICS: readonly UltralearningTopic[] = BASE_TOPICS.map((t) => ({ ...t, ...PRIORITY_DATA[t.id]! }));
+/** Topic ids that actually have a quiz in lib/ultralearning/quizzes.ts right now. */
+const QUIZ_TOPIC_IDS: ReadonlySet<TopicId> = new Set(QUIZZES.map((q) => q.topicId));
+
+/**
+ * Every topic with its priority ratings (priority-data.ts) merged in, and a mastery bar computed
+ * from the single pass-mark constant (`DEFAULT_PASS_SCORE`, lib/ultralearning/mastery.ts) — never
+ * hand-written per topic, so the UI can never promise a bar the engine does not actually enforce.
+ * A topic with no quiz says so honestly instead of claiming a quiz score it cannot check.
+ */
+export const TOPICS: readonly UltralearningTopic[] = BASE_TOPICS.map((t) => ({
+  ...t,
+  ...PRIORITY_DATA[t.id]!,
+  masteryCriteria: QUIZ_TOPIC_IDS.has(t.id)
+    ? `Score ${DEFAULT_PASS_SCORE}% or higher on the ${t.title} quiz.`
+    : `No in-app quiz yet for ${t.title} — use the exercise below as a self-check instead.`,
+}));
 
 export const TIER_LABELS: Record<Tier, string> = {
   1: "Tier 1 · Critical",

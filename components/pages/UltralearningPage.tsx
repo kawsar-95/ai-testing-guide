@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import { reveal } from "@/components/motion/reveal";
@@ -16,14 +17,22 @@ import {
   weakAreas,
 } from "@/lib/ultralearning/mastery";
 import { getQuiz } from "@/lib/ultralearning/quizzes";
-import { topicPriority } from "@/lib/ultralearning/priority";
-import { TIER_LABELS, TOPICS, type Tier, topicsByTier } from "@/lib/ultralearning/topics";
+import { recommendNext, topicPriority } from "@/lib/ultralearning/priority";
+import { TIER_LABELS, TOPICS, type Tier, type TopicId, type UltralearningTopic, topicsByTier } from "@/lib/ultralearning/topics";
 import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
 
 const LABEL = "font-mono text-[12px] font-medium tracking-normal";
 const H1 = "mt-3 font-display text-[clamp(2.25rem,5vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.025em] text-balance text-text";
 const LEDE = "mt-4 max-w-2xl text-[17px] leading-relaxed text-pretty text-text-dim sm:text-lg sm:leading-relaxed";
 const TIERS: readonly Tier[] = [1, 2, 3, 4];
+
+type SortKey = "tier" | "priority" | "effort" | "efficiency";
+const SORTERS: Record<SortKey, (a: UltralearningTopic, b: UltralearningTopic) => number> = {
+  tier: () => 0,
+  priority: (a, b) => topicPriority(b, TOPICS).score - topicPriority(a, TOPICS).score,
+  effort: (a, b) => a.effortHours - b.effortHours,
+  efficiency: (a, b) => topicPriority(b, TOPICS).learningEfficiency - topicPriority(a, TOPICS).learningEfficiency,
+};
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
@@ -32,11 +41,14 @@ export function UltralearningPage() {
   const ui = ULTRALEARNING_UI;
   const bn = ULTRALEARNING_UI_BN;
   const { state, submitQuiz } = useMastery();
+  const [sortBy, setSortBy] = useState<SortKey>("tier");
   const now = new Date();
   const due = dueForReview(state, now);
   const weak = weakAreas(state, now);
   const allIds = TOPICS.map((t) => t.id);
   const dist = masteryDistribution(state, allIds);
+  const masteredIds = new Set<TopicId>(allIds.filter((id) => isMastered(state, id)));
+  const startHere = recommendNext(TOPICS, masteredIds, 3);
   const essentialLabel = useBn(ui.essentialLabel, bn.essentialLabel);
   const optionalLabel = useBn(ui.optionalLabel, bn.optionalLabel);
 
@@ -52,13 +64,41 @@ export function UltralearningPage() {
         <p className={LEDE}>
           <T en={ui.lede} bn={bn.lede} />
         </p>
-        <p className="mt-3 text-[13px] text-text-faint">
-          <T en={ui.docLinkLabel} bn={bn.docLinkLabel} />
-        </p>
       </header>
 
+      {/* Start here: priority-ranked, prerequisites already met */}
+      <section aria-labelledby="start-here-heading" className="mt-8" {...reveal("up", 1)}>
+        <h2 id="start-here-heading" className={`${LABEL} text-text-dim`}>
+          <T en={ui.startHere.heading} bn={bn.startHere.heading} />
+        </h2>
+        <p className="mt-1 text-[13px] text-text-faint">
+          <T en={ui.startHere.hint} bn={bn.startHere.hint} />
+        </p>
+        {startHere.length === 0 ? (
+          <p className="mt-3 text-[14px] text-text-dim">
+            <T en={ui.startHere.empty} bn={bn.startHere.empty} />
+          </p>
+        ) : (
+          <ol className="m-0 mt-3 list-none space-y-1 p-0" data-start-here>
+            {startHere.map((topic) => {
+              const score = Math.round(topicPriority(topic, TOPICS).score);
+              return (
+                <li key={topic.id} className="row-hover flex items-center justify-between border-b border-border py-2">
+                  <a href={`#topic-${topic.id}`} className="text-[14px] text-text no-underline hover:text-accent">
+                    {topic.title}
+                  </a>
+                  <span className="font-mono text-[12px] text-text-faint">
+                    <T en={ui.startHere.reason(score)} bn={bn.startHere.reason(score)} />
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
       {/* Learning analytics */}
-      <section aria-labelledby="summary-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 1)}>
+      <section aria-labelledby="summary-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 2)}>
         <h2 id="summary-heading" className={`${LABEL} text-text-dim`}>
           <T en={ui.summaryHeading} bn={bn.summaryHeading} />
         </h2>
@@ -83,7 +123,7 @@ export function UltralearningPage() {
       </section>
 
       {/* Due for review (spaced repetition) */}
-      <section aria-labelledby="due-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 2)}>
+      <section aria-labelledby="due-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 3)}>
         <h2 id="due-heading" className={`${LABEL} flex items-baseline justify-between text-text-dim`}>
           <T en={ui.dueHeading} bn={bn.dueHeading} />
           {due.length > 0 && <span className="font-mono text-[12px] text-text-faint">{ui.dueCount(due.length)}</span>}
@@ -112,7 +152,7 @@ export function UltralearningPage() {
       </section>
 
       {/* Weak areas */}
-      <section aria-labelledby="weak-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 3)}>
+      <section aria-labelledby="weak-heading" className="mt-10 border-t border-border-strong pt-5" {...reveal("up", 4)}>
         <h2 id="weak-heading" className={`${LABEL} text-text-dim`}>
           <T en={ui.weakHeading} bn={bn.weakHeading} />
         </h2>
@@ -139,6 +179,25 @@ export function UltralearningPage() {
         )}
       </section>
 
+      {/* Sort control: reorders topics within each tier; tier grouping itself never changes */}
+      <div className="mt-10 flex items-center gap-2 border-t border-border-strong pt-5">
+        <label htmlFor="ultralearning-sort" className="font-mono text-[12px] text-text-faint">
+          <T en={ui.sort.label} bn={bn.sort.label} />
+        </label>
+        <select
+          id="ultralearning-sort"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as SortKey)}
+          className="rounded border border-border-strong bg-surface px-2 py-1 font-mono text-[12px] text-text"
+          data-sort-control
+        >
+          <option value="tier">{useBn(ui.sort.tier, bn.sort.tier)}</option>
+          <option value="priority">{useBn(ui.sort.priority, bn.sort.priority)}</option>
+          <option value="effort">{useBn(ui.sort.effort, bn.sort.effort)}</option>
+          <option value="efficiency">{useBn(ui.sort.efficiency, bn.sort.efficiency)}</option>
+        </select>
+      </div>
+
       {/* The 4 tiers */}
       {TIERS.map((tier) => (
         <section key={tier} aria-labelledby={`tier-${tier}-heading`} className="mt-12">
@@ -146,7 +205,7 @@ export function UltralearningPage() {
             {TIER_LABELS[tier]}
           </h2>
           <ul className="m-0 mt-2 list-none p-0">
-            {topicsByTier(tier).map((topic, i) => {
+            {[...topicsByTier(tier)].sort(SORTERS[sortBy]).map((topic, i) => {
               const m = state[topic.id];
               const mastered = isMastered(state, topic.id);
               const hasQuiz = Boolean(getQuiz(topic.id));
@@ -232,13 +291,16 @@ export function UltralearningPage() {
                   </p>
 
                   <p className="mt-2 text-[13px] leading-relaxed text-text-dim">
-                    <strong className="text-text">{ui.exerciseHeading}: </strong>
+                    <strong className="text-text"><T en={ui.selfCheckLabel} bn={bn.selfCheckLabel} /> </strong>
+                    <span className="text-text-faint">(<T en={ui.selfCheckCaveat} bn={bn.selfCheckCaveat} />): </span>
                     {topic.exercise}
                   </p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-text-dim">
-                    <strong className="text-text">{ui.masteryHeading}: </strong>
-                    {topic.masteryCriteria}
-                  </p>
+                  {hasQuiz && (
+                    <p className="mt-1 text-[13px] leading-relaxed text-text-dim">
+                      <strong className="text-text"><T en={ui.appChecksLabel} bn={bn.appChecksLabel} />: </strong>
+                      {topic.masteryCriteria}
+                    </p>
+                  )}
                   <GuideSection topicId={topic.id} />
                   {topic.overlaps && (
                     <p className="mt-1 text-[13px] leading-relaxed text-text-faint">

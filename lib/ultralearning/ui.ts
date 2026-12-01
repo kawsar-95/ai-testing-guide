@@ -14,7 +14,6 @@ export const ULTRALEARNING_UI = {
   eyebrow: "Ultralearning",
   heading: "The 80/20 plan",
   lede: "23 topics, classified by real practical impact into 4 tiers. Read the why, do the exercise, then pass the quiz — a page visit alone never counts as mastery.",
-  docLinkLabel: "Read the full written roadmap (docs/ultralearning-roadmap.md)",
   essentialLabel: "Essential",
   optionalLabel: "Optional — learn when needed",
   effortLabel: (hours: number) => `~${hours}h focused study`,
@@ -23,8 +22,9 @@ export const ULTRALEARNING_UI = {
   whyHeading: "Why it matters",
   understandHeading: "Understand",
   doHeading: "Be able to do",
-  exerciseHeading: "Exercise",
-  masteryHeading: "Mastery bar",
+  appChecksLabel: "The app checks",
+  selfCheckLabel: "Prove it on real work",
+  selfCheckCaveat: "self-check, the app cannot verify this",
   overlapHeading: "Overlaps with",
   priority: {
     scoreLabel: (score: number) => `Priority score: ${score} / 100`,
@@ -44,6 +44,19 @@ export const ULTRALEARNING_UI = {
     difficultyLabel: (rating: number) => `Difficulty: ${rating} / 5`,
     effortNote: "Effort is not in the score. A hard topic is not a more important topic.",
     tierNoteHeading: "Why this tier",
+  },
+  startHere: {
+    heading: "Start here",
+    hint: "Your best next topics: every prerequisite is already mastered, ranked by priority score.",
+    reason: (score: number) => `Priority ${score} / 100, and ready now`,
+    empty: "Nothing new is unlocked yet. Study a Tier 1 topic with no prerequisites, or review what is due below.",
+  },
+  sort: {
+    label: "Sort topics within each tier by",
+    tier: "Default order",
+    priority: "Priority (high to low)",
+    effort: "Effort (low to high)",
+    efficiency: "Efficiency (high to low)",
   },
   guide: {
     summary: "Guide: learn this topic in nine steps",
@@ -100,4 +113,7 @@ export const ULTRALEARNING_UI = {
   quizFailed: "Not yet — review the material and try again",
   quizNextReview: (date: string) => `Next review: ${date}`,
   quizAttempts: (n: number) => `${n} attempt${n === 1 ? "" : "s"} so far`,
+
+  dashboardNextUp: (title: string) => `Next up: ${title}`,
+  dashboardNextUpEmpty: "Everything unlocked is already mastered.",
 } as const;
