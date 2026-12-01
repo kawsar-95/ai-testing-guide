@@ -63,9 +63,6 @@ export function CorePages({ topicId, core }: { topicId: string; core: ResolvedCo
             <T en={ui.otherSummary(core.other.length, core.otherMinutes)} bn={bn.otherSummary(core.other.length, core.otherMinutes)} />
           </summary>
           {core.skipNote && <p className="mt-1 text-[13px] leading-relaxed text-text-dim">{core.skipNote}</p>}
-          <p className="mt-1 text-[12px] text-text-faint">
-            <T en={ui.otherHint} bn={bn.otherHint} />
-          </p>
           <ul className="m-0 mt-1 list-disc pl-5 text-[13px] leading-relaxed text-text-dim">
             {core.other.map((page) => (
               <PageRow key={page.slug} page={page} />

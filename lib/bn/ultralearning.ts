@@ -85,7 +85,6 @@ export const ULTRALEARNING_UI_BN: Bn<typeof ULTRALEARNING_UI> = {
     someCore: (core: number, total: number, minutes: number) => `${total}টির মধ্যে ${core}টি পেজ মূল। পড়তে প্রায় ${minutes} মিনিট লাগবে।`,
     coreHeading: "আগে পড়ুন",
     otherSummary: (pages: number, minutes: number) => `এখন বাদ রাখা: ${pages}টি পেজ, প্রায় ${minutes} মিনিট`,
-    otherHint: "কোনো প্রজেক্টে দরকার হলে তখন খুলুন।",
     minutes: (n: number) => `${n} মিনিট`,
   },
 

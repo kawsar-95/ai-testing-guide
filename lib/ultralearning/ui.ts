@@ -89,7 +89,6 @@ export const ULTRALEARNING_UI = {
     someCore: (core: number, total: number, minutes: number) => `${core} of ${total} pages are core. About ${minutes} min of reading.`,
     coreHeading: "Read first",
     otherSummary: (pages: number, minutes: number) => `Put off for now: ${pages} pages, about ${minutes} min`,
-    otherHint: "Open them when a project needs them.",
     minutes: (n: number) => `${n} min`,
   },
 
