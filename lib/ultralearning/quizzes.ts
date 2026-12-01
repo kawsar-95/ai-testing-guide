@@ -60,7 +60,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "agentic-qa-3",
         prompt: "In the four-role QA agent design, why does the `qa-reviewer` agent get no Write tool at all?",
         choices: [
-          "Because write access always costs more tokens than read access",
+          "Because write access always costs more tokens than read access, so the reviewer is kept cheap",
           "Because only the test-executor agent is allowed to touch files",
           "So it stays independent and cannot quietly fix the very work it is judging",
           "Because Write tools are deprecated in the newest Claude Code release",
@@ -117,7 +117,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "extend-1",
         prompt: "A `.claude/rules/tests.md` file has `paths: [\"tests/**/*.spec.ts\"]` in its frontmatter. When does Claude Code load it?",
         choices: [
-          "At every session start, regardless of which files are touched",
+          "At every session start, regardless of which files Claude touches, because `paths` is only a hint for the editor",
           "Only when Claude reads, writes, or edits a file matching that path",
           "Only on the first session after the file is created",
           "Never, because rules do not support a paths field",
@@ -130,7 +130,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "extend-2",
         prompt: "A skill's `tools` field lists only `Read, Grep, Glob, Bash`, but its body tells the agent to also query Jira through an MCP server. What happens?",
         choices: [
-          "The subagent automatically also inherits every MCP tool of the parent",
+          "The subagent automatically also inherits every MCP tool of the parent session, since tool lists are only a default",
           "The MCP call succeeds once, then fails on every later call",
           "The subagent cannot use any MCP tool, because the list is built-in tools only",
           "Claude Code rewrites the tools field to add the needed MCP tool",
@@ -201,7 +201,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         prompt: "A CI job runs `claude -p \"...\" --allowedTools \"Read,Edit,Bash\"`. What does this module recommend doing differently for a real pipeline?",
         choices: [
           "Avoid `-p` entirely and always use the interactive terminal in CI",
-          "Remove `--allowedTools` so every tool is pre-approved automatically",
+          "Remove `--allowedTools` so every tool is pre-approved automatically and the job never stalls",
           "Scope the Bash rule narrowly, e.g. `Bash(npm test)`, instead of the bare tool",
           "Switch to `--bg` so the run continues after the workflow exits",
         ],
@@ -309,8 +309,8 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "ai-ml-testing-3",
         prompt: "In a Promptfoo config, a prompt template, a provider, and a test's `assert` list are changed independently. Why does this separation matter to a tester?",
         choices: [
-          "Because Promptfoo requires providers and prompts to live in physically separate YAML config files on disk",
-          "Because tightening a check does not require changing what the model is sent, and prompts can be compared against the same checks",
+          "Because Promptfoo requires providers and prompts to live in physically separate YAML config files on disk, never together",
+          "Because tightening a check does not change what the model is sent, and prompts can be compared on the same checks",
           "Because `assert` blocks can only reference one provider at a time",
           "Because YAML syntax forbids combining prompts and tests in one file",
         ],
@@ -407,7 +407,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         choices: [
           "Git stash; it undoes database writes but not local file edits",
           "Hooks; a PreToolUse hook can retroactively undo any past action",
-          "Compaction; running `/compact` restores the exact previous file states",
+          "Compaction; running `/compact` restores the exact previous file states and the conversation together",
           "Checkpoints via `/rewind`; they do not undo changes to a remote database or API",
         ],
         answer: 3,
@@ -476,7 +476,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         prompt: "Per the ISTQB classification this module uses, which test design technique group stays useful even after the implementation changes, as long as required behavior does not?",
         choices: [
           "White-box techniques, since they are tied to the code structure",
-          "Experience-based techniques only, since they rely purely on tester intuition",
+          "Experience-based techniques only, since they rely purely on tester intuition and past defects",
           "Black-box (specification-based) techniques, since they use specified behavior only",
           "None of the groups are implementation-independent per this syllabus",
         ],
@@ -533,7 +533,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         prompt: "A tester estimates API cost using the old rule of about 0.75 words per token. What does this module say about that estimate on current models?",
         choices: [
           "It is still accurate, since the tokenizer has not changed since 4.6",
-          "It overestimates cost, because newer tokenizers use fewer tokens per word",
+          "It overestimates cost, because newer tokenizers use fewer tokens per word than the older ones did",
           "It underestimates cost, because current models are closer to 0.55 words per token",
           "It only matters for output tokens, never for input tokens",
         ],
@@ -685,7 +685,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "case-study-3",
         prompt: "The workspace's own review of its setup found a subagent using MCP tool names for the wrong server. What impact level did the tutorial assign this mistake?",
         choices: [
-          "Low, since it only affects cosmetic output formatting",
+          "Low, since it only affects cosmetic output formatting and never changes what a test does",
           "High, alongside a hook that auto-allowed destructive git commands",
           "Medium, the same as a pinned full model ID",
           "This mistake was not found; only hook issues were listed",
@@ -769,7 +769,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         prompt: "A support agent needs to recall a customer's preference across sessions that happen days apart. Which mechanism does this module say that requires?",
         choices: [
           "A larger context window alone, since 1M tokens is enough to hold everything",
-          "Nothing extra; short-term memory already persists across sessions by default",
+          "Nothing extra; short-term memory already persists across sessions by default, so no store is needed",
           "Long-term memory: a store outside the window that is written to and read back later",
           "A higher `max_turns` setting so the session itself never ends",
         ],
@@ -799,10 +799,10 @@ export const QUIZZES: readonly TopicQuiz[] = [
         id: "ai-engineering-1",
         prompt: "A RAG chunk reads 'Sales went up 3% from the quarter before' with no company or quarter named. What problem does this illustrate, and what does Anthropic's fix add?",
         choices: [
-          "An embedding model bug; the fix is to switch to BM25 exclusively",
+          "An embedding model bug; the fix is to switch to BM25 exclusively and drop the vector index",
           "Chunks losing their surrounding context; Contextual Retrieval adds a short chunk-specific context before indexing",
-          "A prompt injection risk introduced by the chunk text; the fix is to deny all read access to the vector database",
-          "A tokenizer limit; the fix is to shorten the chunk to one sentence",
+          "A prompt injection risk introduced by the chunk text; the fix is to deny all read access to the vector database and its index",
+          "A tokenizer limit; the fix is to shorten the chunk to one sentence so it fits one token window",
         ],
         answer: 1,
         why: "RAG Basics names this exact example and Anthropic's Contextual Retrieval fix, which adds 50-100 tokens of chunk-specific context before indexing and measurably cut retrieval failure rates in Anthropic's own tests.",
@@ -922,7 +922,7 @@ export const QUIZZES: readonly TopicQuiz[] = [
         prompt: "Two Playwright tests run against the same demo app in the same test file. Why does one test's login session not leak into the other, per this module?",
         choices: [
           "Playwright deletes the entire browser profile between every single action",
-          "Tests in the same file always share one context by design, with no isolation",
+          "Tests in the same file always share one context by design, with no isolation unless you add fixtures",
           "Isolation only applies across different files, never within one file",
           "Each test runs in its own isolated browser context with separate storage and cookies",
         ],
