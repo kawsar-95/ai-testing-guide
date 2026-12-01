@@ -273,6 +273,7 @@ each page.
 - **Every page that a quiz question cites is core.** The quiz never asks about a page that the path leaves
   out. `tests/core-pages.test.ts` checks this.
 - **Tier 3 and Tier 4 topics have no entry.** They are put off as a whole until a task needs them.
+- **`docs/ultralearning-inventory.md` lists all 325 pages** with the tier of the topic, the reading time and the role of each page. It comes from `node scripts/ultralearning-inventory.mjs`. Use `--check` to see if the file is current. The reading times follow the text of the pages, so run the script again after a content edit.
 - **Overlap is shown, not hidden.** A TF-IDF comparison of the text of every page flags pairs that cover the
   same ground. Two cases matter here: `sdet/playwright-ui` and `agentic-qa/playwright-with-claude` (overlap
   0.68), and five pages of `ai-agents` that repeat pages of `harness` (overlap 0.37 to 0.48). The overlap is a
