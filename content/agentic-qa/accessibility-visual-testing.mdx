@@ -1,0 +1,374 @@
+export const metadata = {
+  title: 'Accessibility & Visual Testing',
+  description: 'Add axe-core accessibility checks and screenshot comparisons to a Playwright suite, and review what they cannot catch.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'Accessibility testing', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/accessibility-testing', accessed: '2026-12-02' },
+    { title: 'Visual comparisons', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-snapshots', accessed: '2026-12-02' },
+    { title: 'Locators', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/locators', accessed: '2026-12-02' },
+    { title: 'WCAG 2 Overview', publisher: 'W3C Web Accessibility Initiative', url: 'https://www.w3.org/WAI/standards-guidelines/wcag/', accessed: '2026-12-02' },
+    { title: 'PageAssertions (toHaveScreenshot)', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/api/class-pageassertions', accessed: '2026-12-02' },
+  ],
+}
+
+# Accessibility & Visual Testing
+
+A page can pass every functional test and still be unusable for a person who uses a screen reader, or look broken after a CSS change. This page adds two checks to a Playwright suite: an axe-core accessibility scan and a screenshot comparison. It also shows what these checks cannot find, so you know what a person must still test by hand.
+
+<PageMeta />
+
+## What automation can and cannot find
+
+<Voices>
+<Technical>
+
+The Playwright docs say that Playwright can test an application for many types of accessibility issues. <Cite n={1} /> Their examples are poor color contrast, form elements without labels that a screen reader could identify, and interactive elements with duplicate IDs. <Cite n={1} />
+
+The same page gives a disclaimer. Automated tests "can detect some common accessibility problems such as missing or invalid properties". <Cite n={1} /> But "many accessibility problems can only be discovered through manual testing". <Cite n={1} /> The docs recommend a combination of automated testing, manual accessibility assessments, and inclusive user testing. <Cite n={1} /> They give no figure for the share of issues that automation finds, and this page gives none either.
+
+The standard behind these checks is WCAG, the Web Content Accessibility Guidelines. WCAG 2.2 has 13 guidelines under four principles: perceivable, operable, understandable, and robust. <Cite n={4} /> Each guideline has testable success criteria at three levels: A, AA, and AAA. <Cite n={4} /> The success criteria decide conformance. <Cite n={4} /> WCAG is a technical standard, not an introduction to accessibility. <Cite n={4} />
+
+<Callout type="note" title="What this means for your plan">
+
+A green axe scan means "axe found no violations in the rules it ran, on this page state". It does not mean "this page is accessible". Keep a manual check in every release plan.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+Accessibility means people with disabilities can use your site. For example, a blind person uses a screen reader, and a person who cannot use a mouse uses only the keyboard.
+
+Playwright can find some of these problems for you. Examples are text that is hard to read because the color contrast is low, and form fields without a label. <Cite n={1} /> But Playwright says that many problems can only be found by testing by hand. <Cite n={1} /> It recommends automated tests, manual checks, and testing with real users together. <Cite n={1} />
+
+The rulebook is called WCAG. It has success criteria at levels A, AA, and AAA. <Cite n={4} /> A clean automated scan does not prove that your page follows WCAG.
+
+</Layman>
+<Bangla>
+
+Playwright-এর docs বলে, Playwright অনেক ধরনের accessibility সমস্যা খুঁজতে পারে, যেমন background-এর সাথে খারাপ color contrast, screen reader যে form element চিনতে পারে না এমন label ছাড়া element, আর duplicate ID। <Cite n={1} />
+
+একই page-এ একটি disclaimer আছে: automated test কিছু সাধারণ সমস্যা ধরতে পারে, কিন্তু অনেক accessibility সমস্যা শুধু হাতে (manual) test করে পাওয়া যায়। <Cite n={1} /> Docs automated test, manual assessment আর inclusive user testing একসাথে ব্যবহার করতে বলে। <Cite n={1} /> Automation কত শতাংশ সমস্যা ধরে, সে-বিষয়ে docs কোনো সংখ্যা দেয় না, এই page-ও দেয় না।
+
+এই checks-এর পেছনের standard হলো WCAG। WCAG 2.2-এ ১৩টি guideline আছে, চারটি principle-এর অধীনে: perceivable, operable, understandable আর robust। <Cite n={4} /> প্রতিটি guideline-এ A, AA আর AAA স্তরের testable success criteria আছে, আর success criteria-ই conformance ঠিক করে। <Cite n={4} />
+
+Axe scan সবুজ হওয়া মানে এই নয় যে page accessible। প্রতিটি release plan-এ manual check রাখুন।
+
+</Bangla>
+</Voices>
+
+## axe-core in Playwright
+
+<Voices>
+<Technical>
+
+The `@axe-core/playwright` package adds the axe accessibility engine to Playwright tests. <Cite n={1} /> The basic test has five parts. <Cite n={1} />
+
+```ts
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('login page has no detectable accessibility issues', async ({ page }) => {
+  await page.goto('https://your-site.com/login');
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
+```
+
+- `AxeBuilder.analyze()` scans the page in its current state. <Cite n={1} /> To scan content that appears after a click, interact first, then call `waitFor()` on the new element, then call `analyze()`. <Cite n={1} />
+- `results.violations` is the list to assert on. <Cite n={1} /> The results also hold passed rules and inconclusive results, which help when you debug a scan that misses a violation. <Cite n={1} />
+- `withTags()` limits the scan to rules with the given WCAG tags. Playwright shows `['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']` for WCAG A and AA. <Cite n={1} /> Without tags, axe also runs "best practice" rules that no WCAG criterion requires. <Cite n={1} />
+- `include()` limits a scan to one part of the page. <Cite n={1} />
+
+**Known issues.** `exclude()` skips an element and all its descendants, and it stops all rules on them. <Cite n={1} /> `disableRules()` turns off a rule by its `id`. <Cite n={1} /> Playwright says not to snapshot the whole `violations` array, because it holds HTML snippets and breaks for unrelated changes. Use a fingerprint of rule id and `target` selectors instead. <Cite n={1} /> To share one setup, put `AxeBuilder` in a fixture. <Cite n={1} />
+
+### A worked example
+
+The tutorial ran this against two tiny local HTML files (axe through `@axe-core/playwright`, Playwright 1.65.2, Chromium). `bad.html` has a sign-in form where the email `<input>` has no `<label>`. `good.html` adds a `<label>` with `for="email"` and the text "Email". The test used `withTags` with the four WCAG A and AA tags above.
+
+```text
+bad.html violations: 1 label(critical, 1 node)
+good.html violations: 0
+```
+
+The scan found the one missing label in `bad.html` and nothing in `good.html`. <Cite n={1} /> A first draft of `bad.html` also gave a `color-contrast` violation: white text on `#00aa55` has a ratio of 3.05, and axe expected 4.5:1. The tutorial changed the button color to `#046c34`, and that violation went away.
+
+</Technical>
+<Layman>
+
+axe is a free tool that checks a page against a list of accessibility rules. `@axe-core/playwright` lets you run it inside a Playwright test. <Cite n={1} />
+
+You open the page, run `new AxeBuilder({ page }).analyze()`, and check that the `violations` list is empty. <Cite n={1} /> `analyze()` scans the page as it is at that moment, so open any menu first. <Cite n={1} /> `withTags()` picks only the WCAG rules. `include()` scans one part of the page. `exclude()` and `disableRules()` hide known problems. <Cite n={1} /> Use them with care: they also hide new problems.
+
+The tutorial tried two small pages. In the first, an email box had no label. axe reported 1 violation, `label`, rated critical. In the second, the label was added. axe reported 0 violations. <Cite n={1} />
+
+</Layman>
+<Bangla>
+
+`@axe-core/playwright` package Playwright test-এ axe accessibility engine যোগ করে। <Cite n={1} /> Test-এ page খুলুন, `new AxeBuilder({ page }).analyze()` চালান, তারপর `results.violations` খালি কি না assert করুন। <Cite n={1} /> `analyze()` page-কে ঠিক সেই মুহূর্তের অবস্থায় scan করে; তাই click-এর পরে যে অংশ আসে, তা scan করতে আগে interact করুন, নতুন element-এ `waitFor()` দিন, তারপর `analyze()` চালান। <Cite n={1} />
+
+`withTags()` শুধু নির্দিষ্ট WCAG tag-এর rule চালায়; WCAG A আর AA-র জন্য Playwright `['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']` দেখায়। <Cite n={1} /> `include()` page-এর একটি অংশ scan করে। <Cite n={1} /> `exclude()` একটি element আর তার সব descendant-কে সব rule থেকে বাদ দেয়, আর `disableRules()` `id` দিয়ে একটি rule বন্ধ করে। <Cite n={1} /> পুরো `violations` array snapshot করবেন না, কারণ তাতে HTML snippet থাকে; তার বদলে rule id আর `target` selector-এর fingerprint রাখুন। <Cite n={1} />
+
+Tutorial দুটি ছোট local HTML file-এ চালিয়েছে। `bad.html`-এ email `<input>`-এর কোনো `<label>` নেই; `good.html`-এ `for="email"` সহ একটি `<label>` আছে, যার text "Email"। আসল output:
+
+```text
+bad.html violations: 1 label(critical, 1 node)
+good.html violations: 0
+```
+
+প্রথম draft-এ একটি `color-contrast` violation-ও এসেছিল: `#00aa55` background-এ সাদা লেখার ratio 3.05, অথচ axe 4.5:1 চেয়েছিল। Button-এর রং `#046c34` করলে সেটি চলে যায়।
+
+</Bangla>
+</Voices>
+
+## Role and label locators as a free signal
+
+<Voices>
+<Technical>
+
+Playwright recommends locators that follow user-facing attributes, such as `page.getByRole()`. <Cite n={3} /> Role locators reflect how users and assistive technology perceive the page. <Cite n={3} /> `page.getByLabel()` finds a form control by its label text. <Cite n={3} /> They follow the W3C specifications for ARIA roles, ARIA attributes, and accessible names. <Cite n={3} />
+
+So a locator that fails to find a control can mean the control has no accessible name. On `bad.html` the tutorial ran these three locators:
+
+```text
+label Password count: 1
+label Email count: 0
+button count: 1
+```
+
+`getByLabel('Password')` found the labeled field. `getByLabel('Email')` found nothing, the same field that axe flagged. Writing the test the user-facing way gave the signal before any axe scan.
+
+<Callout type="warning" title="A signal, not an audit">
+
+The Playwright docs state that role locators "do not replace" accessibility audits and conformance tests. They give early feedback about the ARIA guidelines. <Cite n={3} /> Do not fix a missing label by switching the test to a CSS selector. Fix the page.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+Playwright suggests finding elements the way a user does: "the button named Log in", or "the field labeled Email". <Cite n={3} /> Screen readers find elements the same way.
+
+So if your test cannot find a field by its label, a screen reader user probably cannot find it either. In the tutorial's test, the labeled Password field was found, and the unlabeled Email field was not. This is a free warning. <Cite n={3} />
+
+But Playwright says this does not replace real accessibility audits. <Cite n={3} />
+
+</Layman>
+<Bangla>
+
+Playwright user যা দেখে সেই attribute দিয়ে locator লিখতে বলে, যেমন `page.getByRole()`। <Cite n={3} /> Role locator দেখায় user আর assistive technology page-কে কীভাবে বোঝে, আর `page.getByLabel()` label-এর লেখা দিয়ে form control খোঁজে। <Cite n={3} /> এগুলো ARIA role, ARIA attribute আর accessible name-এর W3C specification মেনে চলে। <Cite n={3} />
+
+তাই locator কোনো control না পেলে হতে পারে control-টির accessible name নেই। `bad.html`-এ tutorial-এর আসল output:
+
+```text
+label Password count: 1
+label Email count: 0
+button count: 1
+```
+
+`getByLabel('Email')` কিছু পায়নি; axe-ও ঠিক এই field-টিকেই ধরেছিল। তবে docs বলে, role locator accessibility audit আর conformance test-এর বিকল্প নয়; এটি ARIA guideline নিয়ে প্রাথমিক feedback দেয়। <Cite n={3} /> Label ঠিক করতে test-কে CSS selector-এ বদলাবেন না; page ঠিক করুন।
+
+</Bangla>
+</Voices>
+
+## Visual comparison with toHaveScreenshot
+
+<Voices>
+<Technical>
+
+`await expect(page).toHaveScreenshot()` makes a baseline on the first run and compares later runs against it. <Cite n={2} /> On the first run, the test fails with a message that the snapshot does not exist, and Playwright writes the file. <Cite n={2} /> Run the test again to compare. Review the new baseline and commit it. <Cite n={2} />
+
+```ts
+await expect(page).toHaveScreenshot('login.png', {
+  mask: [page.locator('#built')],
+  maxDiffPixels: 100,
+});
+```
+
+- **Name and files.** The snapshot is saved in a folder named after the test file, for example `visual.spec.ts-snapshots`. The file name has the browser name and the platform, such as `login-linux.png`. <Cite n={2} /> Commit and review this directory. <Cite n={2} />
+- **Same environment.** Browser rendering can vary with the host OS, version, settings, hardware, and headless mode. Run tests where the baselines were generated. <Cite n={2} />
+- **`threshold`** is the accepted perceived color difference per pixel, from 0 (strict) to 1 (lax). It defaults to 0.2. **`maxDiffPixels`** is the accepted number of different pixels. It is unset by default. <Cite n={2} /> You can set both in `expect.toHaveScreenshot` in the config. <Cite n={2} />
+- **Dynamic areas.** The `mask` option takes an array of locators. Masked elements are covered with a colored box in the screenshot. <Cite n={5} /> `stylePath` applies a stylesheet that can hide volatile elements. <Cite n={2} /> Screenshots also capture hover effects, so move the mouse away first. <Cite n={2} />
+- **Update.** After an intended change, run `npx playwright test --update-snapshots`. <Cite n={2} />
+
+### A worked example
+
+The tutorial ran one test against `good.html`, with `#built` (a build-time stamp) masked and `maxDiffPixels: 0`:
+
+```text
+run 1 (no baseline):  Error: A snapshot doesn't exist at .../login-linux.png, writing actual.   1 failed
+run 2:                1 passed
+after CSS change (button padding 8px 16px -> 16px 32px):
+    Error: expect(page).toHaveScreenshot(expected) failed
+      7110 pixels (ratio 0.01 of all image pixels) are different.
+    Expected: tests/visual.spec.ts-snapshots/login-linux.png
+    Received: test-results/.../login-actual.png
+    Diff:     test-results/.../login-diff.png
+                      1 failed
+--update-snapshots:   login-linux.png is re-generated, writing actual.   1 passed
+```
+
+The run order was: fail and write the baseline, pass, fail after the CSS change, then pass after the update. <Cite n={2} /> The failure gave the expected, received, and diff images. The change was intended in this example, so the update was the right step. In a real project, a human decides that first.
+
+</Technical>
+<Layman>
+
+A visual test takes a picture of the page and compares it with a saved picture, called the baseline. <Cite n={2} /> The first run has no baseline, so it fails and saves the picture. <Cite n={2} /> The next runs compare against it.
+
+The tutorial ran this on a small login page. Run 1 failed and saved the picture. Run 2 passed. Then the tutorial made the button bigger with CSS, and the test failed: 7110 pixels were different. Playwright saved the expected, received, and diff images. When you want the change, run `npx playwright test --update-snapshots` to save a new baseline. <Cite n={2} />
+
+Three rules keep it stable. Run on the same OS and browser that made the baseline. <Cite n={2} /> Cover things that change, like dates, with `mask`. <Cite n={5} /> Allow a small difference with `maxDiffPixels` or `threshold` only if you need to. <Cite n={2} />
+
+</Layman>
+<Bangla>
+
+`await expect(page).toHaveScreenshot()` প্রথম run-এ baseline তৈরি করে, পরের run-গুলো তার সাথে তুলনা করে। <Cite n={2} /> প্রথমবার snapshot না থাকায় test fail করে আর Playwright file লেখে; আবার চালালে তুলনা হয়। Baseline দেখে commit করুন। <Cite n={2} /> Snapshot-এর নামে browser আর platform থাকে, যেমন `login-linux.png`। <Cite n={2} />
+
+Host OS, version, hardware, headless mode ইত্যাদির কারণে rendering বদলাতে পারে, তাই যে environment-এ baseline তৈরি হয়েছে সেখানেই চালান। <Cite n={2} /> `threshold` প্রতিটি pixel-এর গ্রহণযোগ্য color পার্থক্য (0 কড়া, 1 শিথিল, default 0.2), আর `maxDiffPixels` গ্রহণযোগ্য ভিন্ন pixel-এর সংখ্যা (default-এ unset)। <Cite n={2} /> বদলাতে থাকা অংশ ঢাকতে `mask`-এ locator-এর array দিন; masked element রঙিন box দিয়ে ঢাকা পড়ে। <Cite n={5} /> ইচ্ছাকৃত পরিবর্তনের পরে `npx playwright test --update-snapshots` চালান। <Cite n={2} />
+
+Tutorial-এর আসল run: ১ম run (baseline নেই) fail আর file লেখা; ২য় run pass; button-এর padding `8px 16px` থেকে `16px 32px` করার পরে fail, `7110 pixels (ratio 0.01 of all image pixels) are different`, সাথে expected, received আর diff ছবি; `--update-snapshots`-এর পরে আবার pass। <Cite n={2} />
+
+</Bangla>
+</Voices>
+
+## Where Claude helps, and what a person must check
+
+<Voices>
+<Technical>
+
+<Callout type="note" title="The tutorial's design">
+
+The split below is the tutorial's own advice for the agentic QA workflow. It is not from the sources.
+
+</Callout>
+
+**Claude can help with:**
+
+- **Triage a violation list.** Give Claude the `violations` JSON (rule `id`, `impact`, `help`, `target`). Ask it to group by rule, rank by impact, and name the likely source component.
+- **Draft fixes.** For a missing label, Claude can propose the `<label for>` change. You review the diff.
+- **Write the tests.** Claude can write the `AxeBuilder` test, a fixture with shared tags, and the `toHaveScreenshot` test with masks. This follows [Playwright Automation with Claude](/agentic-qa/playwright-with-claude/) and the fixture pattern in [Playwright Framework](/agentic-qa/playwright-framework/).
+- **Explain a diff.** Give Claude the expected, received, and diff images and ask what changed.
+
+**The tester must still check by hand:**
+
+- **Keyboard only.** Tab through the page. Check the order, the visible focus, and that you can reach and use every control.
+- **A screen reader.** Listen to the page. A label can exist and still be wrong or confusing.
+- **Zoom and small screens**, and any criterion that needs a human to judge meaning, such as whether alt text describes the image.
+- **Every baseline.** A baseline can store a broken page. Look at it before you commit it. Never run `--update-snapshots` to make a red test green without looking at the diff.
+
+Playwright's own docs point to Accessibility Insights for Web for manual assessments against WCAG 2.1 AA. <Cite n={1} /> WCAG is the standard you assess against. <Cite n={4} />
+
+</Technical>
+<Layman>
+
+Claude can read a long list of axe violations and sort them: which are the worst, which repeat, which component causes them. It can draft a fix, such as adding a missing label. It can write the Playwright tests too. You review each change.
+
+Claude cannot use your page like a person. You still need to do these by hand: use the page with only the keyboard, listen to it with a screen reader, zoom in, and judge if image descriptions make sense. Also look at every new baseline picture. A baseline of a broken page makes the broken page "correct".
+
+Playwright suggests a free tool, Accessibility Insights for Web, to help with manual checks. <Cite n={1} />
+
+</Layman>
+<Bangla>
+
+Claude axe violation-এর লম্বা তালিকা পড়ে সাজাতে পারে: কোনটি সবচেয়ে গুরুতর, কোনটি বারবার আসছে, কোন component-এর কারণে। সে fix-এর draft লিখতে পারে, যেমন missing label যোগ করা, আর Playwright test-ও লিখতে পারে। প্রতিটি পরিবর্তন আপনি review করবেন।
+
+Claude মানুষের মতো page ব্যবহার করতে পারে না। এগুলো আপনাকে হাতে করতে হবে: শুধু keyboard দিয়ে page চালানো (Tab-এর ক্রম, দৃশ্যমান focus), screen reader দিয়ে শোনা, zoom করা, আর image-এর বর্ণনা অর্থপূর্ণ কি না বিচার করা। প্রতিটি নতুন baseline ছবিও নিজে দেখুন; ভাঙা page-এর baseline ভাঙা page-কেই "ঠিক" বানিয়ে দেয়।
+
+Manual assessment-এর জন্য Playwright-এর docs Accessibility Insights for Web নামের free tool-এর কথা বলে। <Cite n={1} /> আর WCAG হলো সেই standard, যার বিপরীতে আপনি যাচাই করেন। <Cite n={4} />
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+<Callout type="tip" title="The tutorial's exercise">
+
+Use a scratch folder, not production. Install: `npm i -D @playwright/test @axe-core/playwright`, then `npx playwright install chromium`.
+
+</Callout>
+
+1. **Basic: catch a missing label.** Write `bad.html` with one `<input>` that has no `<label>`. Write an `AxeBuilder` test with `withTags` for WCAG A and AA. <Cite n={1} /> **You are done when** the test fails with a `label` violation, and passes after you add `<label for>`.
+2. **Intermediate: a screenshot test with a mask.** Add a timestamp `<span>` to the page. Write a `toHaveScreenshot('page.png', { mask: [...] })` test. <Cite n={5} /> Run it three times: first run fails and writes the baseline; the next two pass even after you change the timestamp text. Then change a CSS padding. **You are done when** the test fails with a pixel count, and passes again after `--update-snapshots`. <Cite n={2} />
+3. **Advanced: triage with Claude, then verify by hand.** Save `results.violations` of a real page as JSON. Ask Claude to group by rule, rank by impact, and draft a fix for each. Apply one fix. Then use only the keyboard on the page and write down three things axe cannot check. <Cite n={1} /> **You are done when** the violation count drops, and your notes list the keyboard order, focus visibility, and one meaning check (such as alt text) with the result of each.
+
+</Technical>
+<Layman>
+
+Work in a scratch folder, not a real site.
+
+1. **Basic.** Make a page with an input and no label. Write the axe test. **Done when** it fails with a `label` violation, then passes after you add the label.
+2. **Intermediate.** Add a screenshot test that covers a changing timestamp with `mask`. **Done when** it passes twice, fails after you change the CSS padding, and passes again after `--update-snapshots`.
+3. **Advanced.** Ask Claude to sort the axe violations of a real page and draft fixes. Apply one. Then use the page with only the keyboard. **Done when** the violation count drops and you have written down what axe could not check.
+
+</Layman>
+<Bangla>
+
+Scratch folder-এ কাজ করুন, production-এ নয়।
+
+1. **প্রাথমিক:** label ছাড়া একটি `<input>` সহ page বানান আর WCAG A ও AA tag দিয়ে axe test লিখুন। <Cite n={1} /> **শেষ হলো যখন** test `label` violation-এ fail করে, আর `<label for>` যোগ করার পরে pass করে।
+2. **মাঝারি:** page-এ timestamp `<span>` যোগ করুন, আর `mask` দিয়ে `toHaveScreenshot` test লিখুন। <Cite n={5} /> **শেষ হলো যখন** প্রথম run baseline লেখে, পরের দুই run pass করে (timestamp বদলালেও), CSS padding বদলালে pixel সংখ্যা দেখিয়ে fail করে, আর `--update-snapshots`-এর পরে আবার pass করে। <Cite n={2} />
+3. **উন্নত:** একটি আসল page-এর `results.violations` JSON করে Claude-কে rule অনুযায়ী ভাগ করতে, impact অনুযায়ী সাজাতে আর প্রতিটির fix-এর draft লিখতে বলুন। একটি fix প্রয়োগ করুন। তারপর শুধু keyboard দিয়ে page চালিয়ে axe যা যাচাই করতে পারে না এমন তিনটি বিষয় লিখুন। <Cite n={1} /> **শেষ হলো যখন** violation-এর সংখ্যা কমে, আর আপনার note-এ keyboard-এর ক্রম, focus দেখা যাওয়া আর একটি অর্থের যাচাই (যেমন alt text) ফলাফলসহ থাকে।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Treating a green axe scan as "accessible".** Playwright says many problems need manual testing. <Cite n={1} /> Fix: add keyboard and screen reader checks.
+2. **Scanning before the page is ready.** `analyze()` scans the current state. <Cite n={1} /> Fix: `waitFor()` the element first.
+3. **Hiding violations with `exclude()` or `disableRules()`.** They also hide new problems on those elements or rules. <Cite n={1} /> Fix: keep the list small, and remove entries when you fix the issue.
+4. **Snapshotting the whole `violations` array.** It holds HTML snippets and breaks for unrelated changes. <Cite n={1} /> Fix: snapshot a fingerprint.
+5. **Baselines from another machine.** Rendering varies with OS, settings, hardware, and headless mode. <Cite n={2} /> Fix: generate and run baselines in the same environment, for example the CI one.
+6. **Unmasked dynamic content.** Dates and ads cause failures on every run. Fix: use `mask` <Cite n={5} /> or `stylePath`. <Cite n={2} />
+7. **Raising `maxDiffPixels` until the test passes.** It hides real changes. <Cite n={2} /> Fix: find the cause first.
+8. **Running `--update-snapshots` without looking.** It saves a broken page as the new truth. Fix (the tutorial's advice): read the diff image and review the PNG change in the pull request. <Cite n={2} />
+
+</Technical>
+<Layman>
+
+1. A clean axe scan does not mean the page is accessible. <Cite n={1} /> Test by hand too.
+2. Scan after the page is ready, not before. <Cite n={1} />
+3. Do not hide violations just to get green. <Cite n={1} />
+4. Make baselines on the same machine type that runs the tests. <Cite n={2} />
+5. Cover changing things, like dates, with `mask`. <Cite n={5} />
+6. Do not raise the allowed pixel difference until the test passes. <Cite n={2} />
+7. Never update baselines without looking at the new picture.
+
+</Layman>
+<Bangla>
+
+1. **Axe scan সবুজ হলেই "accessible" ভাবা।** Playwright বলে অনেক সমস্যা manual test ছাড়া ধরা যায় না। <Cite n={1} /> Keyboard আর screen reader check যোগ করুন।
+2. **Page তৈরি হওয়ার আগে scan করা।** `analyze()` বর্তমান অবস্থা scan করে; আগে `waitFor()` দিন। <Cite n={1} />
+3. **`exclude()` বা `disableRules()` দিয়ে violation লুকানো।** এতে ওই element বা rule-এর নতুন সমস্যাও লুকায়। <Cite n={1} />
+4. **পুরো `violations` array snapshot করা।** Fingerprint snapshot করুন। <Cite n={1} />
+5. **অন্য machine-এর baseline।** OS, setting, hardware আর headless mode-এর কারণে rendering বদলায়। <Cite n={2} /> একই environment-এ baseline বানান ও চালান।
+6. **বদলাতে থাকা অংশ না ঢাকা।** `mask` <Cite n={5} /> বা `stylePath` ব্যবহার করুন। <Cite n={2} />
+7. **Test pass করাতে `maxDiffPixels` বাড়ানো।** এতে আসল পরিবর্তন লুকায়। <Cite n={2} /> আগে কারণ খুঁজুন।
+8. **না দেখে `--update-snapshots` চালানো।** Tutorial-এর পরামর্শ: diff ছবি পড়ুন আর pull request-এ PNG-র পরিবর্তন review করুন।
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| WCAG | Web Content Accessibility Guidelines: the W3C standard. Success criteria are at levels A, AA, and AAA |
+| axe-core | The accessibility testing engine that `@axe-core/playwright` runs inside a Playwright test |
+| AxeBuilder | The class that sets up a scan. Methods include `analyze()`, `withTags()`, `include()`, `exclude()`, and `disableRules()` |
+| Violation | An item in `results.violations`: a rule that failed, with its `id`, `impact`, and affected `nodes` |
+| Accessible name | The name that assistive technology gives to a control. `getByRole` and `getByLabel` use it |
+| Baseline (golden file) | The saved reference screenshot that later runs compare against |
+| `toHaveScreenshot()` | The assertion that creates or compares a screenshot |
+| `--update-snapshots` | The flag that replaces baselines with the current screenshots |
+| `maxDiffPixels` / `threshold` | The accepted number of different pixels / the accepted color difference per pixel (0 to 1, default 0.2) |
+| `mask` | An option that covers the given locators with a colored box, so changing content does not fail the test |

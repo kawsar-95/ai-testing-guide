@@ -1,0 +1,508 @@
+export const metadata = {
+  title: 'API & Contract Testing',
+  description: 'Check an API against its OpenAPI schema, test consumer contracts, and use Claude to find gaps in the checks.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'OpenAPI Specification v3.2.1', publisher: 'OpenAPI Initiative', url: 'https://spec.openapis.org/oas/latest.html', accessed: '2026-12-02' },
+    { title: 'Type-specific Keywords', publisher: 'JSON Schema', url: 'https://json-schema.org/understanding-json-schema/reference/type', accessed: '2026-12-02' },
+    { title: 'Getting started', publisher: 'Ajv', url: 'https://ajv.js.org/guide/getting-started.html', accessed: '2026-12-02' },
+    { title: 'API Reference', publisher: 'Ajv', url: 'https://ajv.js.org/api.html', accessed: '2026-12-02' },
+    { title: 'Ajv options', publisher: 'Ajv', url: 'https://ajv.js.org/options.html', accessed: '2026-12-02' },
+    { title: 'JSON Schema (Ajv)', publisher: 'Ajv', url: 'https://ajv.js.org/json-schema.html', accessed: '2026-12-02' },
+    { title: 'API testing', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/api-testing', accessed: '2026-12-02' },
+    { title: 'How Pact works', publisher: 'Pact Foundation', url: 'https://docs.pact.io/getting_started/how_pact_works', accessed: '2026-12-02' },
+    { title: 'Consumer Tests (Pact JS)', publisher: 'Pact Foundation', url: 'https://docs.pact.io/implementation_guides/javascript/docs/consumer', accessed: '2026-12-02' },
+    { title: 'Provider Verification (Pact JS)', publisher: 'Pact Foundation', url: 'https://docs.pact.io/implementation_guides/javascript/docs/provider', accessed: '2026-12-02' },
+    { title: 'RFC 9110: HTTP Semantics', publisher: 'IETF', url: 'https://www.rfc-editor.org/rfc/rfc9110.html', accessed: '2026-12-02' },
+  ],
+}
+
+# API & Contract Testing
+
+An API makes promises: which paths exist, which fields come back, and which status code each failure gets. A contract test checks those promises, so a changed field type fails a test before it breaks a client. This page builds a small, runnable check with Ajv and Playwright, adds a consumer contract with Pact, and shows how to use Claude to find the checks you forgot.
+
+<PageMeta />
+
+## What an API contract is
+
+<Voices>
+<Technical>
+
+The OpenAPI Specification defines a standard, language-agnostic interface to HTTP APIs. Humans and computers can read it without the source code. <Cite n={1} /> An OpenAPI Description can also feed testing tools. <Cite n={1} /> This is the **contract** in this page: the agreed shape of each request and response.
+
+Three parts of an OpenAPI document matter to a tester:
+
+- Each operation lists its `responses`, the possible responses of that operation. <Cite n={1} />
+- Each response body has a schema. A Schema Object is JSON Schema. <Cite n={1} />
+- `securitySchemes` hold the reusable security schemes. <Cite n={1} />
+
+JSON Schema describes data. The `type` keyword says that data must be one JSON type. A schema `{ "type": "number" }` accepts `42` and `42.0`. It rejects the string `"42"`. <Cite n={2} /> That is the most common contract break: the value is right, but the type changed.
+
+**Running example.** A wallet API has `GET /accounts/{id}`. It returns `{ "id": 1, "owner": "Rahim", "balance": 100.5 }`. It needs the header `Authorization: Bearer <token>`. An unknown account gets 404. A missing or wrong token gets 401.
+
+<Callout type="note" title="Two kinds of contract test">
+
+A **schema check** compares one response with the schema. One team can run it alone. A **consumer-driven contract** records what a client needs, and the provider replays it. The next sections show both.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+An API contract is a written promise. It says which URLs exist, what data comes back, and what each field looks like. The OpenAPI document is that promise in a file that people and tools can read. <Cite n={1} />
+
+A field can keep its value and still break the promise. The number `42` and the text `"42"` look alike, but a program treats them differently. JSON Schema can tell them apart: a rule `number` accepts `42` and rejects `"42"`. <Cite n={2} />
+
+In this page the example is a wallet API. `GET /accounts/1` returns an id, an owner, and a balance. Without a valid token it returns 401. For an unknown account it returns 404.
+
+</Layman>
+<Bangla>
+
+OpenAPI Specification HTTP API-র জন্য একটি standard, language-agnostic interface বর্ণনা দেয়, যা source code ছাড়াই মানুষ আর computer পড়তে পারে। <Cite n={1} /> এই বর্ণনা testing tool-এও কাজে লাগে। <Cite n={1} /> এই page-এ এটিই **contract**: প্রতিটি request আর response-এর সম্মত আকার।
+
+OpenAPI document-এ প্রতিটি operation-এর `responses` থাকে, আর response body-র schema হলো JSON Schema। <Cite n={1} /> JSON Schema-র `type` keyword বলে data কোন JSON type-এর হবে। `{ "type": "number" }` schema `42` আর `42.0` নেয়, কিন্তু string `"42"` নেয় না। <Cite n={2} /> Contract ভাঙার সবচেয়ে সাধারণ ঘটনা এটাই: value ঠিক আছে, কিন্তু type বদলে গেছে।
+
+Running example: একটি wallet API-র `GET /accounts/{id}` `{ "id": 1, "owner": "Rahim", "balance": 100.5 }` ফেরত দেয়। এর জন্য `Authorization: Bearer <token>` header লাগে। অচেনা account-এ 404 আর ভুল বা অনুপস্থিত token-এ 401 আসে।
+
+</Bangla>
+</Voices>
+
+## Validate a response with Ajv and Playwright
+
+<Voices>
+<Technical>
+
+Ajv turns a JSON Schema into a function that validates data. <Cite n={3} /> Call `ajv.compile(schema)` once. The returned function gives `true` or `false`, and sets `validate.errors` to the errors of the last call. <Cite n={4} /> Each error has `keyword`, `instancePath`, and `message`. <Cite n={4} />
+
+Two options matter here. `allErrors: true` reports all errors, not only the first. <Cite n={5} /> Ajv runs in strict mode by default, so it throws on unknown keywords in a schema. <Cite n={5} /> That catches a typo in your schema. Ajv's default export is for draft-07. JSON Schema draft 2020-12 needs a different Ajv class and cannot mix with older drafts in one instance. <Cite n={6} /> Check which draft your OpenAPI version uses before you reuse its schemas. OAS 3.2.1 refers to JSON Schema draft 2020-12. <Cite n={1} />
+
+Here is the schema and a tiny local server. The server reads the `BALANCE_AS_STRING` variable. When it is set, the server returns the balance as a string. This simulates a breaking change.
+
+```js
+// schema.mjs
+export const accountSchema = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    owner: { type: 'string' },
+    balance: { type: 'number' },
+  },
+  required: ['id', 'owner', 'balance'],
+  additionalProperties: false,
+};
+```
+
+```js
+// server.mjs (excerpt)
+if (req.headers.authorization !== 'Bearer test-token') return send(401, { error: 'unauthorized' });
+// ...
+const balance = process.env.BALANCE_AS_STRING ? '100.50' : 100.5;
+return send(200, { id: 1, owner: 'Rahim', balance });
+```
+
+A Node script calls the server and checks each response:
+
+```js
+// check.mjs (excerpt)
+import Ajv from 'ajv';
+const ajv = new Ajv({ allErrors: true });
+const validateAccount = ajv.compile(accountSchema);
+
+const res = await fetch(base + '/accounts/1', { headers: { Authorization: 'Bearer test-token' } });
+const ok = res.status === 200 && validateAccount(await res.json());
+console.log(ok ? 'PASS' : 'FAIL', validateAccount.errors);
+```
+
+Real output of the full script, run with Ajv 8.20.0 on Node 26:
+
+```text
+$ node check.mjs
+PASS 200 account matches schema - status 200
+PASS 401 without token - status 401
+PASS 401 wrong token - status 401
+PASS 404 unknown account - status 404
+
+$ BALANCE_AS_STRING=1 node check.mjs
+FAIL 200 account matches schema - status 200
+   [{"path":"/balance","message":"must be number"}]
+PASS 401 without token - status 401
+PASS 401 wrong token - status 401
+PASS 404 unknown account - status 404
+```
+
+The check fails and names the field: `/balance must be number`.
+
+**The same check in Playwright Test.** The `request` fixture sends HTTP requests without a browser page. <Cite n={7} /> It respects `baseURL` and `extraHTTPHeaders` from the config or from `test.use()`. <Cite n={7} /> The docs show an `Authorization` header in `extraHTTPHeaders`. <Cite n={7} />
+
+```js
+test.use({ baseURL: 'http://127.0.0.1:3100', extraHTTPHeaders: { Authorization: 'Bearer test-token' } });
+
+test('GET /accounts/1 matches the schema', async ({ request }) => {
+  const res = await request.get('/accounts/1');
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect(validate(body), JSON.stringify(validate.errors)).toBe(true);
+});
+```
+
+With `BALANCE_AS_STRING=1`, Playwright 1.65.2 reported a failed test. The message held `"instancePath":"/balance"` and `"message":"must be number"`. Passing `JSON.stringify(validate.errors)` as the second argument of `expect` puts the field name in the failure.
+
+<Callout type="warning" title="A schema is only as strict as you write it">
+
+`additionalProperties: false` fails when the server adds a field. Use it when extra fields are a defect. Leave it out when the API may grow. The `required` keyword lists the properties that must be present. <Cite n={2} /> Without it, the check does not fail when a field is missing.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+Ajv is a library that checks data against a JSON Schema. <Cite n={3} /> You compile the schema once. You get a function that answers true or false. If the answer is false, `validate.errors` says what is wrong and where. <Cite n={4} />
+
+Set `allErrors: true` to see every problem, not only the first. <Cite n={5} /> Ajv also stops you if your schema has an unknown keyword, which catches typos. <Cite n={5} />
+
+The example runs a tiny server on your own machine. Normally the balance is the number `100.5`, and the check passes. We then start the server so that it returns `"100.50"` as text. The check fails and says `/balance must be number`. That is a contract test doing its job.
+
+Playwright can do the same without opening a browser. Its `request` fixture sends the call, and the config can add a base URL and an `Authorization` header to every call. <Cite n={7} />
+
+</Layman>
+<Bangla>
+
+Ajv একটি JSON Schema-কে এমন function-এ বদলায়, যা data যাচাই করে। <Cite n={3} /> `ajv.compile(schema)` একবার চালান। ফেরত আসা function `true` বা `false` দেয়, আর শেষ call-এর error `validate.errors`-এ থাকে। <Cite n={4} /> `allErrors: true` দিলে শুধু প্রথম নয়, সব error আসে। <Cite n={5} /> Ajv default-এ strict mode-এ চলে, তাই schema-তে অজানা keyword থাকলে error দেয়। <Cite n={5} /> Draft 2020-12 schema-র জন্য আলাদা Ajv class লাগে, আর এক instance-এ পুরোনো draft-এর সাথে মেশানো যায় না। <Cite n={6} />
+
+আমরা নিজের machine-এ একটি ছোট local server চালিয়েছি। `BALANCE_AS_STRING` দিলে server balance-কে string হিসেবে ফেরত দেয়। আসল output:
+
+- স্বাভাবিক অবস্থায় চারটি check-ই `PASS`।
+- `BALANCE_AS_STRING=1` দিলে `FAIL 200 account matches schema` আর error `/balance must be number`। 401 আর 404 check তখনও pass করে।
+
+Playwright Test-এ browser ছাড়াই একই check চলে। `request` fixture HTTP request পাঠায়, আর config-এর `baseURL` ও `extraHTTPHeaders` মানে। <Cite n={7} /> `BALANCE_AS_STRING=1` দিয়ে চালালে test fail করে, আর message-এ `"instancePath":"/balance"` থাকে। `expect`-এর দ্বিতীয় argument-এ `JSON.stringify(validate.errors)` দিলে failure-এ field-এর নাম দেখা যায়।
+
+সতর্কতা: `additionalProperties: false` দিলে server নতুন field যোগ করলেই test fail করে। `required` keyword বলে কোন property থাকতেই হবে। <Cite n={2} /> তা না দিলে field অনুপস্থিত থাকলেও check fail করে না।
+
+</Bangla>
+</Voices>
+
+## Consumer-driven contracts with Pact
+
+<Voices>
+<Technical>
+
+A schema check tests the provider alone. It does not know what a client really reads. Pact adds that. A **consumer** is the application that sends the HTTP request, for example a web front end. A **provider** is the application that returns the response. <Cite n={8} /> A contract between them is a **pact**: a set of interactions. Each interaction has an expected request and a minimal expected response. <Cite n={8} />
+
+The flow has two halves:
+
+1. **Consumer test.** The test registers the interaction with Pact. It then sends a real request to a mock provider that Pact creates. The mock compares the request and sends the expected response. The test checks that the consumer code understands the response. <Cite n={8} /> When all interactions pass, Pact writes a pact file. <Cite n={8} /> In Pact JS, `executeTest` runs your function with the mock server, and the pact file is updated if it succeeds. <Cite n={9} />
+2. **Provider verification.** The Pact framework sends each request to the real provider. It compares the actual response with the minimal expected response. <Cite n={8} /> Verification passes if each response has at least the described data. <Cite n={8} /> In Pact JS you call `new Verifier(opts).verifyProvider()`. `providerBaseUrl` is required. <Cite n={10} />
+
+Because the response check is "at least", the provider may add fields. The `id` field in our example is not in the pact, and verification still passes.
+
+Consumer test (Pact JS 17.1.4, `Pact` class, spec V4):
+
+```js
+const pact = new Pact({
+  consumer: 'WalletApp', provider: 'AccountsApi',
+  dir: path.resolve('pacts'),
+  spec: SpecificationVersion.SPECIFICATION_VERSION_V4,
+});
+
+await pact.addInteraction()
+  .given('account 1 exists')
+  .uponReceiving('a request for account 1')
+  .withRequest('GET', '/accounts/1', (b) => { b.headers({ Authorization: 'Bearer test-token' }); })
+  .willRespondWith(200, (b) => {
+    b.headers({ 'Content-Type': 'application/json' });
+    b.jsonBody({ owner: like('Rahim'), balance: decimal(100.5) });
+  })
+  .executeTest(async (mock) => { /* call your client against mock.url */ });
+```
+
+The consumer only lists `owner` and `balance`. It does not list `id`, because it does not read it. The matchers `like` and `decimal` come from `Matchers`. In our run, `decimal` rejected the string `"100.50"`. The Pact docs advise that pact tests do not depend on the specific data that the provider returns. <Cite n={8} />
+
+Provider verification:
+
+```js
+await new Verifier({
+  provider: 'AccountsApi',
+  providerBaseUrl: 'http://127.0.0.1:3200',
+  pactUrls: ['./pacts/WalletApp-AccountsApi.json'],
+}).verifyProvider();
+```
+
+Real output with the normal server: `has status code 200 (OK)`, `"Content-Type" with value "application/json" (OK)`, `has a matching body (OK)`. With `BALANCE_AS_STRING=1` the same pact failed:
+
+```text
+has a matching body (FAILED)
+1.1) has a matching body
+       $.balance -> Expected '100.50' (String) to be a decimal number
+```
+
+<Callout type="tip" title="Keep pacts about messages, not behaviour">
+
+The Pact docs advise that contract tests focus on requests and responses, not on general functional behaviour, and that pact tests do not depend on specific provider data. <Cite n={8} /> Use `given(...)` provider states for data that must exist. <Cite n={8} />
+
+</Callout>
+
+</Technical>
+<Layman>
+
+A schema check only looks at the server's side. It cannot know what a client really uses. Pact fixes that with two steps. <Cite n={8} />
+
+1. **The client writes down what it needs.** The consumer is the app that calls the API. Its test says: "I send this request and I need these fields back." Pact runs the test against a fake server. When the test passes, Pact saves the promise in a pact file. <Cite n={8} />
+2. **The server proves it can keep the promise.** The provider is the app that answers. Pact replays each saved request against the real server. The answer must hold at least the data the client asked for. <Cite n={8} />
+
+Extra fields are fine, because the check is "at least". In our run, the server returned an `id` that the pact did not mention, and it passed. When the server changed `balance` to text, verification failed with `$.balance -> Expected '100.50' (String) to be a decimal number`.
+
+</Layman>
+<Bangla>
+
+Schema check শুধু provider-এর দিকটা দেখে; client আসলে কী পড়ে তা জানে না। Pact সেই ফাঁক ভরে। **Consumer** হলো যে application HTTP request পাঠায়; **provider** হলো যে response ফেরত দেয়। <Cite n={8} /> তাদের মধ্যকার contract-কে বলে **pact**। প্রতিটি interaction-এ একটি expected request আর একটি minimal expected response থাকে। <Cite n={8} />
+
+প্রবাহ দুই ভাগে:
+
+1. **Consumer test:** test Pact-এ interaction register করে, Pact-এর বানানো mock provider-এ আসল request পাঠায়, আর consumer code response ঠিকভাবে বুঝল কিনা দেখে। সব interaction pass করলে Pact একটি pact file লেখে। <Cite n={8} /> Pact JS-এ `executeTest` mock server দিয়ে আপনার function চালায়। <Cite n={9} />
+2. **Provider verification:** Pact প্রতিটি request আসল provider-এ পাঠায় এবং actual response-কে minimal expected response-এর সাথে মেলায়। Response-এ অন্তত বর্ণিত data থাকলেই pass। <Cite n={8} /> Pact JS-এ `new Verifier(opts).verifyProvider()` চালাতে হয়, আর `providerBaseUrl` বাধ্যতামূলক। <Cite n={10} />
+
+যেহেতু check "অন্তত" ধরনের, provider নতুন field যোগ করতে পারে। আমাদের উদাহরণে `id` pact-এ ছিল না, তবু verification pass করেছে। `BALANCE_AS_STRING=1` দিলে একই pact fail করেছে: `$.balance -> Expected '100.50' (String) to be a decimal number`।
+
+Pact docs-এর পরামর্শ: contract test request আর response-এর ওপর মনোযোগ দিক, আর provider-এর নির্দিষ্ট data-র ওপর নির্ভর না করুক। <Cite n={8} />
+
+</Bangla>
+</Voices>
+
+## Status codes, error bodies, and auth negative cases
+
+<Voices>
+<Technical>
+
+A happy-path 200 is one case. Most contract gaps hide in the failure cases. For each endpoint, test these:
+
+| Case | Expect | Source for the rule |
+|---|---|---|
+| No `Authorization` header | 401, and an error body that matches an error schema | A 401 means the request lacks valid authentication credentials. <Cite n={11} /> |
+| Wrong or expired token | 401, with the same body shape | Same rule. <Cite n={11} /> |
+| Unknown id | 404, with an error body | A 404 means the server found no current representation for the target resource, or does not disclose that one exists. <Cite n={11} /> |
+| Invalid input (bad type, missing field) | A 4xx code that your OpenAPI file lists | The operation's `responses` list the possible responses. <Cite n={1} /> |
+
+Check three things for each case: the status code, the error body against a schema, and that the body leaks nothing it should not (stack traces, internal ids). The last check has no schema. A person must read it.
+
+RFC 9110 says a server that sends a 401 must send a `WWW-Authenticate` header with at least one challenge. <Cite n={11} /> Our tiny server does not do this. The tests in this page pass, and this still breaks the HTTP rule. A schema check on the body cannot see a missing header. Add a header assertion: `expect(res.headers()['www-authenticate']).toBeTruthy()`. This is a real example of a gap that a passing suite hides.
+
+<Callout type="note" title="What the example does not cover">
+
+The example server returns 401 for a wrong token. It has no roles, so it has no 403 case. Add the 403 case when your API has roles. Check which code your API contract uses for it.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+A test for the happy path (status 200) is only the start. Most gaps hide in failures. For every endpoint, try these:
+
+- **No token.** Expect 401. <Cite n={11} />
+- **Wrong token.** Expect 401. <Cite n={11} />
+- **An id that does not exist.** Expect 404. <Cite n={11} />
+- **Bad input.** Expect a 4xx code that the OpenAPI file lists. <Cite n={1} />
+
+For each one, check the status code, check that the error body has the agreed shape, and read it with your eyes for secrets such as stack traces.
+
+Here is a gap we found in our own example. The HTTP standard says a 401 response must carry a `WWW-Authenticate` header. <Cite n={11} /> Our tiny server does not send it. All four checks still pass. A body schema cannot see a missing header, so a person or an extra assertion must catch it.
+
+</Layman>
+<Bangla>
+
+শুধু 200-এর happy path যথেষ্ট নয়; contract-এর বেশিরভাগ ফাঁক failure case-এ লুকিয়ে থাকে। প্রতিটি endpoint-এর জন্য এই case-গুলো চালান:
+
+- **Token নেই:** 401 আশা করুন। 401 মানে request-এ বৈধ authentication credential নেই। <Cite n={11} />
+- **ভুল বা মেয়াদোত্তীর্ণ token:** একই 401, আর error body-র আকারও একই। <Cite n={11} />
+- **অচেনা id:** 404। এর মানে server target resource-এর কোনো বর্তমান representation পায়নি, অথবা তা আছে বলে জানাতে চায় না। <Cite n={11} />
+- **ভুল input:** OpenAPI file-এ তালিকাভুক্ত কোনো 4xx code। <Cite n={1} />
+
+প্রতিটির জন্য status code দেখুন, error body-কে error schema-র সাথে মেলান, আর body-তে stack trace বা internal id-র মতো কিছু ফাঁস হচ্ছে কিনা নিজে পড়ে দেখুন।
+
+আমাদের উদাহরণেই একটি ফাঁক আছে। RFC 9110 বলে, 401 পাঠানো server-কে অন্তত একটি challenge সহ `WWW-Authenticate` header পাঠাতে হবে। <Cite n={11} /> আমাদের ছোট server তা পাঠায় না, তবু চারটি check-ই pass করে। Body schema দিয়ে অনুপস্থিত header ধরা যায় না; তাই extra assertion লাগে, অথবা মানুষকে দেখতে হয়।
+
+</Bangla>
+</Voices>
+
+## Ask Claude to find missing checks
+
+<Voices>
+<Technical>
+
+An OpenAPI file lists every operation, parameter, response, and security scheme. <Cite n={1} /> This makes it a good input for a gap review. Give Claude the file and your existing tests. Ask for a table of what is missing. Do not ask it to write all the tests at once.
+
+Example prompt:
+
+```text
+Read openapi.yaml and tests/api/. For each operation, list in a table:
+operation | documented responses | status codes I already test | missing cases.
+Include auth negative cases (no token, wrong token, wrong role), invalid input,
+and every documented 4xx response. Do not write code yet. Do not change files.
+```
+
+Then ask for tests for the rows you accept, one operation at a time.
+
+**Where Claude helps:** it reads a long file fast and does not skip an operation. It lists the combinations (operation times response times auth state). It drafts the schema and the test code.
+
+**What you check by hand:**
+
+- **The contract itself.** Claude copies the schema from the file. If the file is wrong or out of date, the test passes for the wrong reason. Compare the file with the real server and the product requirement.
+- **Every status code Claude lists.** It may invent a response that the file does not document. Look each one up in the file.
+- **Weak schemas.** Claude may write `type: object` and stop. Check for `required`, correct `type` values, and a deliberate choice about `additionalProperties`.
+- **Pass for the right reason.** Break the API on purpose, as in this page, and see the test fail. A test that has never failed has not proved anything.
+- **Test data and tokens.** Use test accounts. Do not paste production tokens into a prompt. [Coding Agent Security](/agentic-qa/coding-agent-security/) covers this.
+
+Keep the final approval human. [Playwright Framework](/agentic-qa/playwright-framework/) shows where these API specs sit in the suite, with tags and CI.
+
+</Technical>
+<Layman>
+
+An OpenAPI file lists every operation and response. <Cite n={1} /> That makes it a good input for Claude. Ask Claude for a table of missing checks first. Do not ask for all the tests at once.
+
+```text
+Read openapi.yaml and tests/api/. For each operation, list in a table:
+operation | documented responses | status codes I already test | missing cases.
+Do not write code yet.
+```
+
+**Claude helps with:** reading the whole file, listing every combination, and drafting test code.
+
+**You must still check by hand:**
+
+- Is the OpenAPI file itself correct and current? A test built on a wrong file passes for the wrong reason.
+- Did Claude invent a status code that the file does not list?
+- Is the schema strict enough? Look for `required` and exact types.
+- Does the test fail when you break the API on purpose? If it never fails, it proves nothing.
+- Use test tokens only. Never paste a production token.
+
+</Layman>
+<Bangla>
+
+OpenAPI file প্রতিটি operation, parameter, response আর security scheme তালিকাভুক্ত করে। <Cite n={1} /> তাই ফাঁক খোঁজার জন্য এটি Claude-কে দেওয়ার ভালো input। File আর আপনার বর্তমান test দিয়ে প্রথমে একটি "কী কী বাদ পড়েছে" table চান; একবারে সব test লিখতে বলবেন না।
+
+Example prompt:
+
+```text
+Read openapi.yaml and tests/api/. For each operation, list in a table:
+operation | documented responses | status codes I already test | missing cases.
+Include auth negative cases (no token, wrong token, wrong role), invalid input,
+and every documented 4xx response. Do not write code yet. Do not change files.
+```
+
+**Claude যেখানে সাহায্য করে:** লম্বা file দ্রুত পড়ে, কোনো operation বাদ দেয় না, operation আর response আর auth state-এর সব সমন্বয় তালিকা করে, এবং schema ও test code-এর draft লেখে।
+
+**আপনাকে নিজে যাচাই করতে হবে:**
+
+- **Contract নিজে:** Claude file থেকে schema কপি করে। File ভুল বা পুরোনো হলে test ভুল কারণে pass করে। File-কে আসল server আর requirement-এর সাথে মেলান।
+- **Claude-র তালিকার প্রতিটি status code:** file-এ নেই এমন response সে বানিয়ে ফেলতে পারে।
+- **দুর্বল schema:** শুধু `type: object` আছে কিনা দেখুন। `required`, সঠিক `type` আর `additionalProperties`-এর সচেতন সিদ্ধান্ত চাই।
+- **ঠিক কারণে pass:** ইচ্ছা করে API ভেঙে test fail হতে দেখুন। যে test কখনো fail করেনি, সে কিছু প্রমাণ করেনি।
+- **Test data আর token:** শুধু test account ব্যবহার করুন; production token prompt-এ দেবেন না।
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+<Callout type="tip" title="The tutorial's exercise">
+
+Do the tasks against a local server or a test environment. Never send these checks to production, and never put a real token in a prompt.
+
+</Callout>
+
+1. **Basic: validate one response.** Install Ajv (`npm install ajv`). Write a schema for one endpoint of your API, or copy `accountSchema` from this page. Compile it and check one real response. Then change one field type in the response on purpose. <Cite n={4} />
+   **You are done when:** the check passes on the real response and fails with an error that names the field (for example `/balance must be number`).
+2. **Intermediate: a Playwright API suite.** Write a Playwright test file that uses the `request` fixture with `baseURL` and an `Authorization` header. <Cite n={7} /> Add four tests: 200 with the schema check, 401 without a token, 401 with a wrong token, and 404 for an unknown id. Check the error body against an error schema in each.
+   **You are done when:** all four tests pass, and one deliberate type change in the server makes exactly the 200 test fail.
+3. **Advanced: a consumer pact.** Install `@pact-foundation/pact`. Write a consumer test for one endpoint, with `given`, `uponReceiving`, `withRequest`, `willRespondWith`, and `executeTest`. <Cite n={9} /> List only the fields that the consumer reads. Then run `Verifier` against your server with the generated pact file. <Cite n={10} /> Finally, ask Claude: `Read openapi.yaml and my tests. Which documented responses have no test? Table only, no code.` Check each row against the file.
+   **You are done when:** verification passes, then fails when you change a field type in the provider, and you can name one case in Claude's table that you rejected or confirmed by reading the file.
+
+</Technical>
+<Layman>
+
+Use a local server or a test environment. Never use production.
+
+1. **Basic.** Write a schema for one endpoint. Check one real response with Ajv. <Cite n={4} /> Then change one field type on purpose.
+   **Done when:** the check passes first, then fails and names the field.
+2. **Intermediate.** Write a Playwright test file that uses the `request` fixture. <Cite n={7} /> Add four tests: 200, 401 without a token, 401 with a wrong token, and 404.
+   **Done when:** all four pass, and one type change in the server makes only the 200 test fail.
+3. **Advanced.** Write a Pact consumer test for one endpoint, then verify your server against the pact file. <Cite n={9} /> <Cite n={10} /> Ask Claude for a table of untested documented responses, and check each row in the OpenAPI file.
+   **Done when:** verification passes, then fails after a type change, and you can name one Claude row that you checked in the file.
+
+</Layman>
+<Bangla>
+
+Local server বা test environment ব্যবহার করুন। কখনো production-এ নয়।
+
+1. **Basic:** আপনার API-র একটি endpoint-এর schema লিখুন (অথবা এই page-এর `accountSchema` নিন)। Ajv দিয়ে একটি আসল response যাচাই করুন। <Cite n={4} /> তারপর ইচ্ছা করে একটি field-এর type বদলান। **শেষ হয়েছে যখন:** check প্রথমে pass করে, তারপর field-এর নাম সহ fail করে (যেমন `/balance must be number`)।
+2. **Intermediate:** `request` fixture, `baseURL` আর `Authorization` header দিয়ে একটি Playwright test file লিখুন। <Cite n={7} /> চারটি test দিন: schema check সহ 200, token ছাড়া 401, ভুল token-এ 401, আর অচেনা id-তে 404। **শেষ হয়েছে যখন:** চারটিই pass করে, আর server-এ একটি type বদলালে ঠিক 200 test-টিই fail করে।
+3. **Advanced:** একটি endpoint-এর জন্য Pact consumer test লিখুন, যাতে consumer যে field পড়ে শুধু সেগুলো থাকে। <Cite n={9} /> তৈরি হওয়া pact file দিয়ে আপনার server-এ `Verifier` চালান। <Cite n={10} /> তারপর Claude-কে বলুন: `Read openapi.yaml and my tests. Which documented responses have no test? Table only, no code.` প্রতিটি সারি OpenAPI file-এর সাথে মেলান। **শেষ হয়েছে যখন:** verification pass করে, provider-এ type বদলালে fail করে, আর Claude-র table-এর একটি সারি আপনি file পড়ে নিশ্চিত বা বাতিল করেছেন।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Testing only the 200.** Most contract breaks are in error cases. Fix: add 401, 404, and invalid-input tests for each endpoint. <Cite n={11} />
+2. **A schema with no `required`.** A missing field does not fail the check. Fix: list the fields in `required`. <Cite n={2} />
+3. **Never seeing the test fail.** A check that always passes proves nothing. Fix: change a field type on purpose and watch it fail, as in this page.
+4. **Compiling the schema in every test.** Compilation is slow. Fix: compile once and reuse the function. <Cite n={3} />
+5. **Reading `validate.errors` late.** Every call overwrites it. Fix: copy the errors right after a failed call. <Cite n={3} />
+6. **Mixing JSON Schema drafts.** Draft 2020-12 cannot share an Ajv instance with older drafts. Fix: pick the Ajv class that matches your schema. <Cite n={6} />
+7. **Putting exact data in a pact.** It breaks when the provider data changes. Fix: use matchers by type, and `given` provider states for needed data. <Cite n={8} />
+8. **Trusting the OpenAPI file without checking.** A wrong file makes a wrong test. Fix: compare it with the real server and the requirement. <Cite n={1} />
+9. **Accepting Claude's test list without review.** It can invent a response. Fix: check every row against the file.
+
+</Technical>
+<Layman>
+
+1. **Testing only status 200.** Add 401, 404, and bad-input tests. <Cite n={11} />
+2. **A schema with no `required`.** A missing field does not fail the check. <Cite n={2} />
+3. **Never seeing the test fail.** Break the API on purpose once.
+4. **Compiling the schema again in every test.** Compile once. <Cite n={3} />
+5. **Reading `validate.errors` late.** The next call overwrites it. <Cite n={3} />
+6. **Mixing JSON Schema drafts.** Use the Ajv class that fits your schema. <Cite n={6} />
+7. **Exact data in a pact.** Match by type instead. <Cite n={8} />
+8. **Trusting the OpenAPI file blindly.** Compare it with the real server. <Cite n={1} />
+9. **Accepting Claude's list without reading it.** Check each row against the file.
+
+</Layman>
+<Bangla>
+
+1. **শুধু 200 test করা।** 401, 404 আর ভুল input-এর test যোগ করুন। <Cite n={11} />
+2. **`required` ছাড়া schema।** তাহলে field অনুপস্থিত থাকলেও check fail করে না। <Cite n={2} />
+3. **Test কখনো fail হতে না দেখা।** একবার ইচ্ছা করে API ভাঙুন।
+4. **প্রতিটি test-এ schema আবার compile করা।** একবার compile করে function আবার ব্যবহার করুন। <Cite n={3} />
+5. **`validate.errors` দেরিতে পড়া।** পরের call এটি overwrite করে; fail হওয়ার সাথে সাথে কপি করুন। <Cite n={3} />
+6. **JSON Schema draft মেশানো।** Draft 2020-12 পুরোনো draft-এর সাথে এক Ajv instance-এ চলে না। <Cite n={6} />
+7. **Pact-এ হুবহু data রাখা।** Type দিয়ে match করুন, আর দরকারি data-র জন্য `given` provider state ব্যবহার করুন। <Cite n={8} />
+8. **OpenAPI file যাচাই ছাড়া বিশ্বাস করা।** আসল server আর requirement-এর সাথে মেলান। <Cite n={1} />
+9. **Claude-র তালিকা না পড়ে মেনে নেওয়া।** প্রতিটি সারি file-এর সাথে মেলান।
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| API contract | The agreed shape of requests and responses, often written as an OpenAPI document |
+| OpenAPI Description | A language-agnostic description of an HTTP API that people and tools can read |
+| JSON Schema | A format that describes JSON data with keywords such as `type`, `required`, and `properties` |
+| Ajv | A JavaScript library that compiles a JSON Schema into a validating function |
+| Schema check | A test that compares one real response with a schema |
+| Consumer | The application that sends the HTTP request |
+| Provider | The application that returns the HTTP response |
+| Pact | A contract between a consumer and a provider, saved as a pact file |
+| Provider verification | A step that replays the pact requests against the real provider |
+| Provider state | A precondition on the provider, set up before an interaction is replayed |
+| Negative case | A test with a bad input or bad credentials that expects an error |
+| `WWW-Authenticate` | The header that a 401 response must carry, with at least one challenge |

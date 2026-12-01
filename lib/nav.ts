@@ -279,6 +279,36 @@ const SOURCE: { slug: GroupSlug; title: string; pages: PageEntry[] }[] = [
         description: "A page-object suite, regression runs, failure triage, and bugs filed through an approval step.",
         tagline: "from approved cases to filed bugs",
       },
+      {
+        slug: "api-contract-testing",
+        title: "API & Contract Testing",
+        description: "Check an API against its OpenAPI schema, test consumer contracts, and use Claude to find gaps in the checks.",
+        tagline: "prove the API keeps its promises",
+      },
+      {
+        slug: "accessibility-visual-testing",
+        title: "Accessibility & Visual Testing",
+        description: "Add axe-core accessibility checks and screenshot comparisons to a Playwright suite, and review what they cannot catch.",
+        tagline: "check how the page looks and works",
+      },
+      {
+        slug: "flaky-test-management",
+        title: "Flaky Tests & Suite Health",
+        description: "Find, classify, and fix flaky tests with retries, traces, sharding, and a flake-rate record in CI.",
+        tagline: "keep the suite trustworthy",
+      },
+      {
+        slug: "testing-your-claude-setup",
+        title: "Testing Your Own Claude Setup",
+        description: "Measure whether a prompt, skill, subagent, or model change made Claude Code better or worse, with a fixed set of cases.",
+        tagline: "prove a change did not make it worse",
+      },
+      {
+        slug: "coding-agent-security",
+        title: "Securing a Coding Agent",
+        description: "Prompt injection through repository files, tool permission limits, and tests that check the agent stays inside them.",
+        tagline: "keep the agent inside its limits",
+      },
     ],
   },
 ];

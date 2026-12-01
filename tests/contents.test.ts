@@ -15,7 +15,7 @@ test("the sitemap and the precache have /contents/", () => {
 });
 
 test("siteStats counts from the data", () => {
-  assert.deepEqual(siteStats(), { parts: 34, modules: 16, pages: 320, voices: 3 });
+  assert.deepEqual(siteStats(), { parts: 39, modules: 16, pages: 325, voices: 3 });
   // The home page and the dashboard must show the same number of pages.
   assert.equal(siteStats().pages, CONTENT_PAGES.length);
 });
