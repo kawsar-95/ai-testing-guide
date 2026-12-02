@@ -280,11 +280,11 @@ each page.
   signal for a person to read the two pages. It is not proof of a copy, and the pages are not merged.
 
 <!-- core-pages:start -->
-The site has 325 content pages, about 50.6 h of reading (12 Linux pages have no MDX file, so their time is not counted). The 12 essential modules have 139 of those pages, about 19.6 h. The core pages are 92 of them, about 14.2 h. That is 28% of the pages and 28% of the reading time of the whole site. Reading time is words / 200 plus code lines / 20, the same estimate as the reading-time pill on each page. It does not include the drills or the quiz.
+The site has 329 content pages, about 51.3 h of reading (12 Linux pages have no MDX file, so their time is not counted). The 12 essential modules have 143 of those pages, about 20.3 h. The core pages are 96 of them, about 14.9 h. That is 29% of the pages and 29% of the reading time of the whole site. Reading time is words / 200 plus code lines / 20, the same estimate as the reading-time pill on each page. It does not include the drills or the quiz.
 
 | Tier | Topic id | Core pages | Core reading time | Put off |
 |---|---|---|---|---|
-| 1 | `agentic-qa` | all 15 core | 221 min | none |
+| 1 | `agentic-qa` | all 19 core | 263 min | none |
 | 1 | `ai-ml-testing` | 22 of 47 core | 174 min | 25 pages, 186 min |
 | 1 | `automate` | all 3 core | 29 min | none |
 | 1 | `extend` | all 5 core | 59 min | none |
