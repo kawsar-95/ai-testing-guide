@@ -309,6 +309,30 @@ const SOURCE: { slug: GroupSlug; title: string; pages: PageEntry[] }[] = [
         description: "Prompt injection through repository files, tool permission limits, and tests that check the agent stays inside them.",
         tagline: "keep the agent inside its limits",
       },
+      {
+        slug: "agent-trace-debugging",
+        title: "Debugging an Agent with Traces",
+        description: "Open a trace of a failed agent run in Langfuse or LangSmith, read the spans, and find the step that went wrong.",
+        tagline: "find the step that failed",
+      },
+      {
+        slug: "mobile-app-testing",
+        title: "Mobile App Testing",
+        description: "Test a mobile app with Maestro flows and Appium, and learn what an emulator run can and cannot show.",
+        tagline: "test the app on a phone",
+      },
+      {
+        slug: "testing-agent-memory",
+        title: "Testing Agent Memory",
+        description: "Test that an agent stores, retrieves, updates, and forgets memory correctly, with checks for each memory type.",
+        tagline: "prove the agent remembers right",
+      },
+      {
+        slug: "ai-testing-tool-map",
+        title: "Choosing an AI Testing Tool",
+        description: "One map from a testing job to the tool to reach for: Promptfoo, DeepEval, Playwright, k6, LangSmith, and more.",
+        tagline: "pick the right tool for the job",
+      },
     ],
   },
 ];

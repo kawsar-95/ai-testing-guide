@@ -93,6 +93,10 @@ test("the order of the pages is pinned", () => {
       "/agentic-qa/flaky-test-management/",
       "/agentic-qa/testing-your-claude-setup/",
       "/agentic-qa/coding-agent-security/",
+      "/agentic-qa/agent-trace-debugging/",
+      "/agentic-qa/mobile-app-testing/",
+      "/agentic-qa/testing-agent-memory/",
+      "/agentic-qa/ai-testing-tool-map/",
     ],
   );
 });
@@ -140,6 +144,10 @@ test("the page titles are pinned", () => {
       "Flaky Tests & Suite Health",
       "Testing Your Own Claude Setup",
       "Securing a Coding Agent",
+      "Debugging an Agent with Traces",
+      "Mobile App Testing",
+      "Testing Agent Memory",
+      "Choosing an AI Testing Tool",
     ],
   );
 });
@@ -151,7 +159,7 @@ test("groups are in sidebar order", () => {
   );
   assert.deepEqual(
     GROUPS.map((g) => g.pages.length),
-    [3, 4, 2, 5, 3, 7, 15],
+    [3, 4, 2, 5, 3, 7, 19],
   );
 });
 
@@ -195,8 +203,8 @@ test("getNeighbors: the chain starts at setup and ends at the last Agentic QA pa
   assert.equal(getNeighbors("case-study", "lessons").prev?.slug, "automation");
   assert.equal(getNeighbors("agentic-qa", "playwright-framework").next?.slug, "api-contract-testing");
   assert.equal(getNeighbors("agentic-qa", "playwright-framework").prev?.slug, "playwright-with-claude");
-  assert.equal(getNeighbors("agentic-qa", "coding-agent-security").next, undefined);
-  assert.equal(getNeighbors("agentic-qa", "coding-agent-security").prev?.slug, "testing-your-claude-setup");
+  assert.equal(getNeighbors("agentic-qa", "ai-testing-tool-map").next, undefined);
+  assert.equal(getNeighbors("agentic-qa", "ai-testing-tool-map").prev?.slug, "testing-agent-memory");
 });
 
 test("getNeighbors crosses group borders", () => {
@@ -206,7 +214,7 @@ test("getNeighbors crosses group borders", () => {
 });
 
 test("every page has a tagline of 1 to 8 words", () => {
-  assert.equal(PAGES.length, 39);
+  assert.equal(PAGES.length, 43);
   for (const page of PAGES) {
     const words = page.tagline.trim().split(/\s+/).filter(Boolean);
     assert.ok(words.length >= 1 && words.length <= 8, `${page.href}: "${page.tagline}" has ${words.length} words`);

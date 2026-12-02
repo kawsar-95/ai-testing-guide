@@ -12,7 +12,7 @@ test("groupLabel is the title and the count of parts", () => {
 test("every group gets a label with its own count", () => {
   assert.deepEqual(
     GROUPS.map((g) => groupLabel(g.title, g.pages.length)),
-    ["Getting Started · 3 parts", "Foundations · 4 parts", "Configure · 2 parts", "Extend · 5 parts", "Automate · 3 parts", "Case Study · 7 parts", "Agentic QA · 15 parts"],
+    ["Getting Started · 3 parts", "Foundations · 4 parts", "Configure · 2 parts", "Extend · 5 parts", "Automate · 3 parts", "Case Study · 7 parts", "Agentic QA · 19 parts"],
   );
 });
 
@@ -39,7 +39,7 @@ test("the course cards are the 7 groups, then the 16 modules", () => {
   );
   assert.deepEqual(
     COURSE_CARDS.slice(0, 7).map((c) => c.count),
-    [3, 4, 2, 5, 3, 7, 15],
+    [3, 4, 2, 5, 3, 7, 19],
   );
   assert.deepEqual(
     COURSE_CARDS.slice(7).map((c) => c.count),
