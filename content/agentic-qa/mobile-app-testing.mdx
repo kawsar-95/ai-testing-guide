@@ -1,0 +1,562 @@
+export const metadata = {
+  title: 'Mobile App Testing',
+  description: 'Test a mobile app with Maestro flows and Appium, and learn what an emulator run can and cannot show.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'How Maestro works', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/get-started/how-maestro-works', accessed: '2026-12-02' },
+    { title: 'Flutter', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/get-started/supported-platform/flutter', accessed: '2026-12-02' },
+    { title: 'How to use selectors', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-flows/flow-control-and-logic/how-to-use-selectors', accessed: '2026-12-02' },
+    { title: 'launchApp', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/reference/commands-available/launchapp', accessed: '2026-12-02' },
+    { title: 'Permissions', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-flows/flow-control-and-logic/permissions', accessed: '2026-12-02' },
+    { title: 'Parameters and constants', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-flows/flow-control-and-logic/parameters-and-constants', accessed: '2026-12-02' },
+    { title: 'Wait commands', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-flows/flow-control-and-logic/wait-commands', accessed: '2026-12-02' },
+    { title: 'setAirplaneMode', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/reference/commands-available/setairplanemode', accessed: '2026-12-02' },
+    { title: 'Test reports and artifacts', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-flows/workspace-management/test-reports-and-artifacts', accessed: '2026-12-02' },
+    { title: 'Maestro CLI commands and options', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-cli/maestro-cli-commands-and-options', accessed: '2026-12-02' },
+    { title: 'Android', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/get-started/supported-platform/android', accessed: '2026-12-02' },
+    { title: 'Generic CI platform', publisher: 'Maestro (docs.maestro.dev)', url: 'https://docs.maestro.dev/maestro-cloud/ci-cd-integration/generic-ci-platform', accessed: '2026-12-02' },
+    { title: 'How does Appium work?', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/intro/appium/', accessed: '2026-12-02' },
+    { title: 'Session capabilities', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/guides/caps/', accessed: '2026-12-02' },
+    { title: 'Managing contexts', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/guides/context/', accessed: '2026-12-02' },
+    { title: 'Install Appium', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/quickstart/install/', accessed: '2026-12-02' },
+    { title: 'Install the UiAutomator2 driver', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/quickstart/uiauto2-driver/', accessed: '2026-12-02' },
+    { title: 'Locator strategies (UiAutomator2 driver)', publisher: 'Appium project (appium.github.io)', url: 'https://appium.github.io/appium-uiautomator2-driver/latest/reference/locator-strategies/', accessed: '2026-12-02' },
+    { title: 'Selectors', publisher: 'WebdriverIO (webdriver.io)', url: 'https://webdriver.io/docs/selectors/', accessed: '2026-12-02' },
+    { title: 'Appium drivers', publisher: 'Appium project (appium.io)', url: 'https://appium.io/docs/en/latest/ecosystem/drivers/', accessed: '2026-12-02' },
+  ],
+}
+
+# Mobile App Testing
+
+A mobile app runs on many phones, many OS versions, and a touch screen. A web test does not meet most of that. This page teaches the 20% you need first: Maestro, which is the main path here, and Appium, which you pick when Maestro is not enough. It shows a flow that was validated without a device. It also says what no emulator run can show.
+
+<PageMeta />
+
+## What is different from web testing
+
+<Voices>
+<Technical>
+
+Mobile tests drive a device, not a browser. Six things change.
+
+- **Fragmentation.** Many models and OS versions.
+- **Gestures.** Tap, swipe, long press.
+- **System dialogs.** The OS shows permission prompts.
+- **Native or webview.** One screen can mix both.
+- **Animations.** An element can be visible and still moving.
+- **Emulator or real device.** A real device has a real battery, network, and sensors.
+
+Maestro tests the app from outside. It reads the accessibility tree and sends tap, swipe, and text events. <Cite n={1} /> It controls the whole device, so it reaches permission dialogs and notifications. <Cite n={1} /> On Android it uses ADB, works with emulators and physical devices, and assumes the app is installed. <Cite n={11} />
+
+Appium handles mixed screens with contexts. A webview is a separate context, and you switch to it. <Cite n={15} />
+
+Maestro assertions poll until the element appears or the timeout ends. `waitForAnimationToEnd` waits until movement stops. <Cite n={7} /> Permission prompts appear once, so the second run differs unless you reset them. <Cite n={5} />
+
+<Callout type="note" title="The running example">
+
+A Flutter app called dMoney. The test logs in, sends 50, and checks the success message. The app id `com.example.dmoney` and all element ids are made up.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+On the web, the test tool controls a browser. On a phone, it must control a real or virtual device. Six things change.
+
+- **Many devices.** Phones and OS versions differ. A pass on one phone does not cover all.
+- **Gestures.** You tap, swipe, and long-press instead of clicking.
+- **System dialogs.** The phone, not your app, asks for camera or location permission.
+- **Native or web content.** One screen can mix both.
+- **Animations.** A button can be visible but still moving. A tap that comes too early misses.
+- **Real or virtual.** An emulator is software. A real phone has a real battery, network, and sensors.
+
+Maestro works from outside the app. It reads the accessibility tree, the data that screen readers use, and it sends taps and typing like a user. <Cite n={1} /> It can also reach system settings and permission dialogs. <Cite n={1} /> On Android it connects to emulators and real phones, and the app must already be installed. <Cite n={11} />
+
+Appium uses "contexts" for mixed screens. A webview is a separate context that you switch into. <Cite n={15} />
+
+Waiting is the biggest cause of flaky mobile tests. Maestro assertions keep checking until the element shows up. <Cite n={7} /> `waitForAnimationToEnd` waits for movement to stop. <Cite n={7} /> Permission prompts show once, so reset them between runs. <Cite n={5} />
+
+The example on this page: a Flutter app called dMoney. The test logs in, sends 50, and checks the success message. The app id and element ids are made up.
+
+</Layman>
+<Bangla>
+
+Web test একটি browser নিয়ন্ত্রণ করে। Mobile test-কে একটি আসল বা virtual device নিয়ন্ত্রণ করতে হয়। ছয়টি জিনিস বদলে যায়।
+
+- **অনেক device।** Phone আর OS version আলাদা। এক phone-এ pass করলে সব phone-এ pass হয় না।
+- **Gesture।** Click-এর বদলে tap, swipe আর long press।
+- **System dialog।** Camera বা location permission চায় phone, আপনার app নয়।
+- **Native না webview।** একটি screen-এ দুটোই থাকতে পারে।
+- **Animation।** Button দেখা যাচ্ছে, কিন্তু তখনও নড়ছে। তাড়াতাড়ি tap করলে লক্ষ্য মিস হয়।
+- **আসল না virtual।** Emulator একটি software। আসল phone-এ আসল battery, network আর sensor থাকে।
+
+Maestro app-এর বাইরে থেকে কাজ করে। সে accessibility tree পড়ে, যে data screen reader ব্যবহার করে। ব্যবহারকারীর মতো tap আর typing পাঠায়। <Cite n={1} /> সে system settings আর permission dialog-ও ধরতে পারে। <Cite n={1} /> Android-এ সে emulator আর আসল phone, দুটোতেই যুক্ত হয়। App আগে থেকে install করা থাকতে হবে। <Cite n={11} />
+
+মিশ্র screen-এর জন্য Appium "context" ব্যবহার করে। Webview আলাদা একটি context, যাতে আপনি switch করেন। <Cite n={15} />
+
+Mobile test flaky হওয়ার প্রধান কারণ অপেক্ষা। Maestro assertion element না আসা পর্যন্ত বারবার দেখে। <Cite n={7} /> `waitForAnimationToEnd` নড়াচড়া থামা পর্যন্ত অপেক্ষা করে। <Cite n={7} /> Permission prompt একবারই আসে, তাই run-এর মাঝে reset করুন। <Cite n={5} />
+
+এই page-এর উদাহরণ: dMoney নামের একটি Flutter app। Test login করে, 50 পাঠায় আর success message দেখে। App id আর element id কাল্পনিক।
+
+</Bangla>
+</Voices>
+
+## Write and run a Maestro flow
+
+<Voices>
+<Technical>
+
+A Maestro flow is a YAML file: a header with `appId`, a `---` line, and a list of commands. Maestro needs no test dependency in your build files. <Cite n={11} /> For Flutter it reads the Semantics tree. <Cite n={2} /> The file `subflows/login.yaml` logs in with `${QA_USER}` and `${QA_PASS}`.
+
+```yaml
+appId: com.example.dmoney
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- runFlow:
+    file: subflows/login.yaml
+- assertVisible: "Balance"
+- tapOn: "Send money"
+- tapOn:
+    id: "amount_field"
+- inputText: "50"
+- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible: "Payment sent"
+    timeout: 20000
+- assertVisible: "Balance.*"
+```
+
+- `launchApp` starts the app. `clearState` clears app data. `permissions` sets permissions. <Cite n={4} />
+- `runFlow` runs another flow file. <Cite n={6} />
+- `assertVisible` waits for the element. `extendedWaitUntil` waits longer. <Cite n={7} />
+- `tapOn` and `inputText` use a selector. <Cite n={3} />
+
+Pass secrets with `-e`: `maestro test -e QA_USER=... -e QA_PASS=... send_money.yaml`. Shell variables with the prefix `MAESTRO_` are read too. <Cite n={6} />
+
+From the CLI reference: `maestro test` runs flows, `--include-tags=smoke` filters by tag, and `--format junit` with `--output` writes a JUnit report. The default format is `NOOP`. <Cite n={10} /> Maestro Studio suggests a command for the element you click. <Cite n={1} /> The installed CLI 2.12.1 also lists `studio` and `check-syntax`, which that docs page omits.
+
+### Worked example: check a flow without a device
+
+No emulator, simulator, or phone was started, and no Android SDK is installed here. These checks read files only.
+
+```text
+$ maestro --version
+2.12.1
+$ maestro check-syntax send_money.yaml
+OK
+```
+
+With `assertVisible` misspelled in a copy, `check-syntax` exited with code 1: `Invalid Command: assertVisble at /syntax-checker:10:15`. It knows no team rules, so this Node script adds two: known commands only, and no coordinate taps.
+
+```js
+import { readFileSync } from 'node:fs';
+import { parseAllDocuments } from 'yaml';
+
+const KNOWN = ['launchApp', 'tapOn', 'inputText', 'assertVisible', 'runFlow',
+  'extendedWaitUntil', 'waitForAnimationToEnd', 'back'];
+let bad = 0;
+for (const f of process.argv.slice(2)) {
+  const [head, steps] = parseAllDocuments(readFileSync(f, 'utf8')).map((d) => d.toJS());
+  if (!head?.appId) { bad++; console.log(`${f}: no appId`); }
+  steps.forEach((s, i) => {
+    const name = typeof s === 'string' ? s : Object.keys(s)[0];
+    if (!KNOWN.includes(name) || s.tapOn?.point) { bad++; console.log(`${f}: step ${i + 1}: ${name}`); }
+  });
+}
+console.log(bad ? `${bad} problem(s)` : 'OK');
+process.exit(bad ? 1 : 0);
+```
+
+Real results: the good flow and the subflow printed `OK`. The misspelled copy printed `bad.yaml: step 3: assertVisble`. A copy that taps `point: "50%,80%"` printed `coord.yaml: step 2: tapOn`. Both exited with code 1.
+
+`maestro check-syntax` accepted the coordinate-tap file, so the two checks catch different faults. A pass on both does not prove the flow works. Only a device run does.
+
+</Technical>
+<Layman>
+
+A Maestro flow is a YAML text file. It has a header with the app id, a line with `---`, and a list of steps. For Flutter apps, Maestro reads the Semantics tree, so you do not change your project files. <Cite n={2} /> The dMoney flow clears the app data, denies all permissions, logs in with a shared login flow, opens **Send money**, types 50, taps **Confirm**, and waits for "Payment sent".
+
+- `launchApp` starts the app. `clearState` and `permissions` give a clean start. <Cite n={4} />
+- `runFlow` runs another file, so login is written once. <Cite n={6} />
+- `assertVisible` waits until the text appears. `extendedWaitUntil` waits longer for slow work. <Cite n={7} />
+- `inputText` types. `tapOn` taps. <Cite n={3} />
+
+Pass passwords from outside the file with `-e`. Inside the flow you write `${QA_USER}`. <Cite n={6} />
+
+CLI commands: `maestro test` runs flows, `--include-tags=smoke` picks tagged flows, and `--format junit` writes a report. You must ask for a report, because the default is none. <Cite n={10} /> Maestro Studio is a visual tool where you click on the screen and it suggests commands. <Cite n={1} />
+
+**What I ran.** I did not start any emulator or phone. I only checked the flow files. `maestro --version` printed 2.12.1. `maestro check-syntax send_money.yaml` printed OK. When I misspelled `assertVisible`, it printed `Invalid Command: assertVisble` and failed. My small Node script also rejected the typo, and it rejected a tap by screen coordinates. `check-syntax` accepted the coordinate tap. A passing syntax check does not mean the flow works. Only a run on a device shows that.
+
+</Layman>
+<Bangla>
+
+Maestro flow একটি YAML text file। তাতে app id-সহ header, একটি `---` লাইন আর ধাপের তালিকা থাকে। Flutter app-এ Maestro Semantics tree পড়ে, তাই project file বদলাতে হয় না। <Cite n={2} /> dMoney flow app-এর data মুছে ফেলে, সব permission deny করে, ভাগ করা login flow দিয়ে login করে, **Send money** খোলে, 50 লেখে, **Confirm** চাপে আর "Payment sent" দেখার জন্য অপেক্ষা করে।
+
+- `launchApp` app চালু করে। `clearState` আর `permissions` পরিষ্কার শুরু দেয়। <Cite n={4} />
+- `runFlow` অন্য file চালায়, ফলে login একবারই লিখতে হয়। <Cite n={6} />
+- `assertVisible` লেখা না আসা পর্যন্ত অপেক্ষা করে। `extendedWaitUntil` ধীর কাজের জন্য বেশি অপেক্ষা করে। <Cite n={7} />
+- `inputText` লেখে। `tapOn` চাপে। <Cite n={3} />
+
+Password file-এর বাইরে থেকে `-e` দিয়ে দিন। Flow-এর ভেতরে লিখুন `${QA_USER}`। <Cite n={6} />
+
+CLI command: `maestro test` flow চালায়, `--include-tags=smoke` tag দেওয়া flow বাছে, আর `--format junit` report লেখে। Report চাইতে হয়, কারণ default-এ কোনো report হয় না। <Cite n={10} /> Maestro Studio একটি visual tool, যেখানে screen-এ click করলে সে command প্রস্তাব করে। <Cite n={1} />
+
+**আমি যা চালিয়েছি।** আমি কোনো emulator বা phone চালু করিনি। শুধু flow file যাচাই করেছি। `maestro --version` ছাপল 2.12.1। `maestro check-syntax send_money.yaml` ছাপল OK। `assertVisible` ভুল বানান করলে সে `Invalid Command: assertVisble` ছাপিয়ে fail করল। আমার ছোট Node script-ও ভুলটি ধরেছে, আর screen coordinate দিয়ে tap করাও ধরেছে। `check-syntax` coordinate tap মেনে নিয়েছে। Syntax pass মানে flow কাজ করে, তা নয়। শুধু device-এ চালালেই তা বোঝা যায়।
+
+</Bangla>
+</Voices>
+
+## Stable selectors, permissions, offline mode, interruptions
+
+<Voices>
+<Technical>
+
+**Selectors.** A coordinate tap breaks when the screen size changes. Prefer, in this order: <Cite n={3} />
+
+1. Visible text: `tapOn: "Send money"`.
+2. `id`: hidden from the user, and the same in every language.
+3. A relational selector, such as `below: "Password"`.
+4. A coordinate (`point`), only as the last choice.
+
+Text and id are regular expressions, so `"Balance.*"` matches "Balance 1,200".
+
+In Flutter, the developer must expose the element: a `semanticLabel` for an icon, or `Semantics(identifier: 'login_button')` for a stable id (Flutter 3.19 and newer). Flutter Keys are invisible to Maestro. <Cite n={2} />
+
+**Permissions.** Maestro grants all permissions by default. <Cite n={5} /> Test denial on purpose, with `all: deny` at launch (as in the flow above) or `setPermissions` in a flow. The values are `allow`, `deny`, and `unset`, which makes the system ask again. Some names are OS-specific: `photos` is iOS only. <Cite n={5} />
+
+**Offline.** `setAirplaneMode: enabled` works on Android only. On iOS it passes and does nothing. <Cite n={8} /> Check iOS offline behaviour by hand.
+
+**Interruptions.** A flow can read a notification or open settings. <Cite n={11} /> It cannot create a real call or a weak signal on an emulator. Use a real device.
+
+**Animations.** Assert first. Use `extendedWaitUntil`, and `waitForAnimationToEnd` for sliding menus. <Cite n={7} /> The [Flaky Tests & Suite Health](/agentic-qa/flaky-test-management/) page covers retries and flake rates.
+
+</Technical>
+<Layman>
+
+A **selector** finds the element to tap. Coordinates break on a different screen size. Use this order: <Cite n={3} />
+
+1. Visible text, such as `tapOn: "Send money"`.
+2. An `id`, which stays the same in every language.
+3. A position relative to stable text, such as `below: "Password"`.
+4. Coordinates only as a last choice.
+
+In a Flutter app, developers must expose elements. Text is visible by default. Icons need a `semanticLabel`. For a stable id, developers wrap the widget in `Semantics(identifier: ...)`. Flutter Keys do not work for Maestro. <Cite n={2} />
+
+**Permissions.** Maestro allows everything by default. <Cite n={5} /> Test the "denied" path too. Use `all: deny` at launch, or `setPermissions` in the middle. `unset` makes the system ask again. <Cite n={5} />
+
+**Offline.** `setAirplaneMode: enabled` works on Android only. On iOS it does nothing and still passes. <Cite n={8} /> So check iOS offline behaviour by hand.
+
+**Interruptions.** Maestro controls the whole device, so it can read a notification or open settings. <Cite n={11} /> It cannot give you a real phone call or weak signal on an emulator. Test those on a real phone.
+
+**Animations.** Use an assertion first. Use `extendedWaitUntil` for slow work, and `waitForAnimationToEnd` for moving screens. <Cite n={7} /> The Flaky Tests page has the retry and flake-rate habits. They apply here too.
+
+</Layman>
+<Bangla>
+
+**Selector** বলে দেয় কোন element-এ tap করবেন। Screen-এর মাপ বদলালে coordinate ভেঙে যায়। এই ক্রমে বাছুন: <Cite n={3} />
+
+1. দৃশ্যমান লেখা, যেমন `tapOn: "Send money"`।
+2. `id`, যা সব ভাষায় একই থাকে।
+3. স্থির লেখার সাপেক্ষে অবস্থান, যেমন `below: "Password"`।
+4. Coordinate শুধু শেষ উপায়।
+
+Flutter app-এ developer-কে element expose করতে হয়। লেখা default-এ দেখা যায়। Icon-এর জন্য `semanticLabel` লাগে। স্থির id-র জন্য developer widget-কে `Semantics(identifier: ...)` দিয়ে মোড়ান। Flutter Key Maestro-র কাজে লাগে না। <Cite n={2} />
+
+**Permission।** Maestro default-এ সব অনুমতি দেয়। <Cite n={5} /> "Denied" পথও test করুন। Launch-এ `all: deny` দিন, অথবা মাঝপথে `setPermissions` দিন। `unset` system-কে আবার জিজ্ঞেস করায়। <Cite n={5} />
+
+**Offline।** `setAirplaneMode: enabled` শুধু Android-এ কাজ করে। iOS-এ এটি কিছু করে না, তবু pass দেখায়। <Cite n={8} /> তাই iOS-এর offline আচরণ হাতে যাচাই করুন।
+
+**Interruption।** Maestro পুরো device নিয়ন্ত্রণ করে, তাই notification পড়তে বা settings খুলতে পারে। <Cite n={11} /> Emulator-এ আসল phone call বা দুর্বল signal পাওয়া যায় না। সেগুলো আসল phone-এ test করুন।
+
+**Animation।** আগে assertion ব্যবহার করুন। ধীর কাজে `extendedWaitUntil`, নড়ন্ত screen-এ `waitForAnimationToEnd`। <Cite n={7} /> Flaky Tests page-এ retry আর flake rate-এর অভ্যাস আছে। এখানেও তা খাটে।
+
+</Bangla>
+</Voices>
+
+## Appium and a decision table
+
+<Voices>
+<Technical>
+
+Appium is a server. Your test code is a client that sends W3C WebDriver commands. <Cite n={13} /> A **driver** automates each platform. <Cite n={13} /> UiAutomator2 targets Android. XCUITest targets iOS and iPadOS. A Flutter driver is also listed. <Cite n={20} /> The quickstart notes that the iOS driver needs macOS. <Cite n={17} />
+
+Setup: `npm install -g appium`, then `appium driver install uiautomator2`, then `appium`. The server waits for client sessions. <Cite n={16} /> For Android you also need the Android SDK, a JDK, and a device that `adb devices` lists. <Cite n={17} />
+
+A client opens a session with **capabilities**: key-value pairs that cannot change during the session. Appium names use the `appium:` prefix, for example `appium:automationName`. <Cite n={14} />
+
+This WebdriverIO login was **not run**, because no device or driver was available. `node --check` accepted its syntax.
+
+```js
+import { remote } from 'webdriverio';
+
+const driver = await remote({
+  hostname: 'localhost', port: 4723,
+  capabilities: {
+    platformName: 'Android',
+    'appium:automationName': 'UiAutomator2',
+    'appium:app': '/path/to/dmoney.apk',
+  },
+});
+await driver.$('~login_user').setValue(process.env.QA_USER);
+await driver.$('~login_button').click();
+await driver.$('~Balance').waitForDisplayed({ timeout: 20000 });
+await driver.deleteSession();
+```
+
+In WebdriverIO, `~name` selects by accessibility id: the identifier on iOS, the content description on Android. <Cite n={19} /> UiAutomator2 also has an `id` strategy for the resource id. <Cite n={18} /> Check in Appium Inspector which attribute your Flutter `identifier` becomes.
+
+I installed the `appium` npm package in a scratch folder, in 17 seconds. Real output:
+
+```text
+$ npx appium --version
+4.0.2
+$ npx appium driver list --installed
+✔ Listing installed drivers
+```
+
+No driver was installed, because UiAutomator2 needs the Android SDK. The package is version 4, not 2. The concepts are the same.
+
+| Question | Maestro | Appium |
+|---|---|---|
+| Language | YAML | Any WebDriver client |
+| Setup | One CLI plus a device | Server, driver, SDK, client |
+| Logic | Declarative steps | Full programming language |
+| Best for | Smoke and journey flows | Deep logic, or a suite on WebDriver |
+
+Start with Maestro. Add Appium when a flow needs real code.
+
+</Technical>
+<Layman>
+
+Appium is a server. Your test code is a client that sends commands in the W3C WebDriver standard. <Cite n={13} /> A **driver** does the real work for each platform. <Cite n={13} /> UiAutomator2 drives Android. XCUITest drives iOS. <Cite n={20} /> A Flutter driver also exists. <Cite n={20} /> The iOS driver needs a Mac. <Cite n={17} />
+
+Setup is longer than Maestro: `npm install -g appium`, `appium driver install uiautomator2`, and start `appium`. <Cite n={16} /> For Android you also need the Android SDK, Java, and a connected device. <Cite n={17} />
+
+Your client starts a session with **capabilities**, which are settings such as platform and app file. They cannot change during the session, and Appium-specific names start with `appium:`. <Cite n={14} />
+
+In WebdriverIO, `~name` finds an element by accessibility id. <Cite n={19} /> On Android this is the content description. <Cite n={19} /> The UiAutomator2 driver also has an `id` strategy for the resource id. <Cite n={18} /> The sample login code on this page was not run. I only checked its syntax.
+
+I installed the `appium` npm package in a scratch folder. `npx appium --version` printed 4.0.2, so today's Appium is version 4. `npx appium driver list --installed` showed no drivers. <Cite n={16} />
+
+**Which to choose?** Maestro uses short YAML and needs one CLI. Appium needs a server, a driver, and the SDK, but it lets you write full code in any language. Start with Maestro. Add Appium when a flow needs real code or your team already uses WebDriver.
+
+</Layman>
+<Bangla>
+
+Appium একটি server। আপনার test code একটি client, যে W3C WebDriver standard-এ command পাঠায়। <Cite n={13} /> প্রতিটি platform-এর আসল কাজ করে একটি **driver**। <Cite n={13} /> UiAutomator2 Android চালায়। XCUITest iOS চালায়। <Cite n={20} /> একটি Flutter driver-ও আছে। <Cite n={20} /> iOS driver-এর জন্য Mac লাগে। <Cite n={17} />
+
+Setup Maestro-র চেয়ে লম্বা: `npm install -g appium`, `appium driver install uiautomator2`, তারপর `appium` চালু করুন। <Cite n={16} /> Android-এর জন্য Android SDK, Java আর একটি যুক্ত device-ও লাগে। <Cite n={17} />
+
+Client **capabilities** দিয়ে session শুরু করে। এগুলো platform আর app file-এর মতো সেটিং। Session চলাকালে এগুলো বদলানো যায় না, আর Appium-এর নিজস্ব নাম `appium:` দিয়ে শুরু হয়। <Cite n={14} />
+
+WebdriverIO-তে `~name` accessibility id দিয়ে element খোঁজে। <Cite n={19} /> Android-এ এটি content description। <Cite n={19} /> UiAutomator2 driver-এ resource id-র জন্য `id` strategy-ও আছে। <Cite n={18} /> এই page-এর login code চালানো হয়নি। শুধু syntax দেখেছি।
+
+আমি scratch folder-এ `appium` npm package install করেছি। `npx appium --version` ছাপল 4.0.2, অর্থাৎ এখনকার Appium version 4। `npx appium driver list --installed` কোনো driver দেখায়নি। <Cite n={16} />
+
+**কোনটি বাছবেন?** Maestro ছোট YAML আর একটি CLI দিয়ে চলে। Appium-এর server, driver আর SDK লাগে, কিন্তু যেকোনো ভাষায় পূর্ণ code লেখা যায়। Maestro দিয়ে শুরু করুন। Flow-এ আসল code লাগলে বা দল আগে থেকে WebDriver ব্যবহার করলে Appium যোগ করুন।
+
+</Bangla>
+</Voices>
+
+## CI, device farms, and where Claude helps
+
+<Voices>
+<Technical>
+
+**CI.** On Android, the Maestro CLI connects to a running emulator through ADB and does not install your app. <Cite n={11} /> The pipeline must build, start the emulator, and install. I could not verify emulator start-up steps in an official source, so I list none.
+
+```bash
+maestro test --format junit --output build/report.xml --include-tags=smoke e2e
+```
+
+JUnit suits CI systems such as Jenkins and GitHub Actions. Each flow writes `commands.json`, device logs, and a screenshot and hierarchy of the failing step. <Cite n={9} />
+
+**Device farms.** Maestro Cloud runs flows in parallel on hosted devices from any CI. It needs a Cloud plan, an API key, and a project id. Android builds must be ARMv8 compatible. <Cite n={12} /> I verified only this farm.
+
+**Where Claude helps.**
+
+- **Draft a flow** from a test case and real screen texts.
+- **Convert to Appium.** `tapOn` becomes find and `click`.
+- **Explain a failure.** Give it the failing step, screenshot, and hierarchy file. <Cite n={9} />
+
+**Check by hand:**
+
+1. Run `maestro check-syntax` and your lint script.
+2. Reject guessed text. Claude cannot see your app.
+3. Run the flow three times on a device.
+4. Break the feature on purpose. The flow must go red.
+
+An emulator cannot show battery, heat, weak networks, calls, or sensors. It cannot judge how a gesture feels or how polished a screen looks. Use real devices.
+
+</Technical>
+<Layman>
+
+In CI on Android, the Maestro CLI connects to a running emulator through ADB. It does not install your app. <Cite n={11} /> Your pipeline must build the app, start the emulator, and install the app first. I did not verify the emulator steps in an official source, so I left them out.
+
+Use `maestro test --format junit --output build/report.xml e2e` to write a report that CI systems read. <Cite n={9} /> Each flow also saves `commands.json`, logs, and a screenshot of the failing step. <Cite n={9} />
+
+A **device farm** is a service with many real or virtual phones. Maestro Cloud runs your flows on hosted devices from any CI. It needs a plan, an API key, and a project id. <Cite n={12} /> I checked only this one. Check other vendors in their own docs.
+
+**Claude can help** in three ways. It can draft a flow from a test case, if you give it the real screen texts. It can turn a flow into Appium code. It can explain a failure from the failing step, the screenshot, and the hierarchy file. <Cite n={9} />
+
+**You must still check:**
+
+1. Run `maestro check-syntax` on each file.
+2. Reject guessed texts. Claude cannot see your app.
+3. Reject coordinate taps and long fixed waits.
+4. Run the flow three times on a device.
+5. Break the feature on purpose. The flow must fail.
+
+An emulator cannot show real battery, heat, weak signal, calls, or sensors. It also cannot show how a gesture feels or whether the screens look polished. Use real phones for those.
+
+</Layman>
+<Bangla>
+
+Android CI-তে Maestro CLI ADB দিয়ে চলমান emulator-এ যুক্ত হয়। সে আপনার app install করে না। <Cite n={11} /> Pipeline-কে আগে app build করতে, emulator চালু করতে আর app install করতে হবে। Emulator চালুর ধাপ আমি কোনো official source-এ যাচাই করিনি, তাই বাদ দিয়েছি।
+
+CI যে report পড়ে, তা লিখতে `maestro test --format junit --output build/report.xml e2e` ব্যবহার করুন। <Cite n={9} /> প্রতিটি flow `commands.json`, log আর failing ধাপের screenshot-ও সংরক্ষণ করে। <Cite n={9} />
+
+**Device farm** হলো এমন সেবা, যেখানে অনেক আসল বা virtual phone থাকে। Maestro Cloud যেকোনো CI থেকে hosted device-এ আপনার flow চালায়। এর জন্য plan, API key আর project id লাগে। <Cite n={12} /> আমি শুধু এটিই যাচাই করেছি। অন্য vendor বাছার আগে তাদের নিজস্ব docs দেখুন।
+
+**Claude তিনভাবে সাহায্য করে।** আসল screen-এর লেখা দিলে সে test case থেকে flow-এর খসড়া করে। সে flow-কে Appium code-এ বদলায়। আর failing ধাপ, screenshot ও hierarchy file থেকে failure ব্যাখ্যা করে। <Cite n={9} />
+
+**আপনাকে যা যাচাই করতে হবে:**
+
+1. প্রতিটি file-এ `maestro check-syntax` চালান।
+2. অনুমানের লেখা বাতিল করুন। Claude আপনার app দেখে না।
+3. Coordinate tap আর লম্বা fixed অপেক্ষা বাতিল করুন।
+4. Device-এ flow তিনবার চালান।
+5. ইচ্ছা করে feature ভাঙুন। Flow অবশ্যই fail করবে।
+
+Emulator-এ আসল battery, তাপ, দুর্বল signal, call বা sensor দেখা যায় না। Gesture কেমন লাগে বা screen কতটা পরিপাটি, তাও বোঝা যায় না। এগুলোর জন্য আসল phone ব্যবহার করুন।
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+Use a sample app. Task 1 needs no device. Tasks 2 and 3 need an emulator or phone.
+
+**Basic: check a flow without a device.** Write a flow with `launchApp`, `tapOn`, and `assertVisible`. Run `maestro check-syntax`. Misspell a command and run it again.
+
+You are done when the good file prints OK, the typo file fails, and you can say why this does not prove the flow works.
+
+**Intermediate: make it stable and run it.**
+
+1. Use text or `id`, not coordinates. <Cite n={3} />
+2. Move login into a subflow. Pass credentials with `-e`. <Cite n={6} />
+3. Add a flow with `all: deny`. <Cite n={5} />
+4. Run `maestro test --format junit --output report.xml .` on a device. <Cite n={10} />
+
+You are done when both flows pass three times in a row, `report.xml` exists, and no secret is in a flow file.
+
+**Advanced: convert, compare, break.** Ask Claude to convert your flow to WebdriverIO code. <Cite n={19} /> If your machine can run an emulator, install Appium and UiAutomator2. <Cite n={16} /> <Cite n={17} /> Check each selector in Appium Inspector. <Cite n={18} /> Run both, then break the feature.
+
+You are done when both pass on the working app, both fail on the broken app, and a note lists each guessed value you replaced.
+
+</Technical>
+<Layman>
+
+Use a sample app. Never use a real-money production build.
+
+**Basic.** Install the Maestro CLI. Write a flow with `launchApp`, one `tapOn`, and one `assertVisible`. Run `maestro check-syntax`. Then add a typo and run it again. You are done when the good file prints OK, the typo file fails, and you can explain why this does not prove the flow works.
+
+**Intermediate.** Replace coordinate taps with text or `id`. <Cite n={3} /> Move login to a subflow and pass credentials with `-e`. <Cite n={6} /> Add a flow that denies permissions. <Cite n={5} /> On a device, run with `--format junit`. <Cite n={10} /> You are done when both flows pass three times in a row, the report file exists, and no secret is in a flow file.
+
+**Advanced.** Ask Claude to convert your flow to WebdriverIO code. <Cite n={19} /> Only if your machine can run an emulator, install Appium and the UiAutomator2 driver. <Cite n={16} /> <Cite n={17} /> Check every selector in Appium Inspector. <Cite n={18} /> You are done when both versions pass on the working app, both fail on a broken app, and you have a note listing each guessed value you fixed.
+
+</Layman>
+<Bangla>
+
+একটি sample app ব্যবহার করুন। আসল টাকার production build কখনো নয়।
+
+**Basic।** Maestro CLI install করুন। `launchApp`, একটি `tapOn` আর একটি `assertVisible` দিয়ে flow লিখুন। `maestro check-syntax` চালান। তারপর একটি typo যোগ করে আবার চালান। কাজ শেষ হবে যখন ভালো file OK ছাপবে, typo-সহ file fail করবে, আর আপনি বলতে পারবেন কেন এতে flow কাজ করার প্রমাণ হয় না।
+
+**Intermediate।** Coordinate tap সরিয়ে লেখা বা `id` দিন। <Cite n={3} /> Login subflow-তে সরান আর `-e` দিয়ে credential দিন। <Cite n={6} /> Permission deny করে এমন আরেকটি flow যোগ করুন। <Cite n={5} /> Device-এ `--format junit` দিয়ে চালান। <Cite n={10} /> কাজ শেষ হবে যখন দুটি flow পরপর তিনবার pass করবে, report file থাকবে, আর কোনো flow file-এ secret থাকবে না।
+
+**Advanced।** Claude-কে বলুন আপনার flow WebdriverIO code-এ বদলাতে। <Cite n={19} /> শুধু আপনার machine emulator চালাতে পারলে Appium আর UiAutomator2 driver install করুন। <Cite n={16} /> <Cite n={17} /> প্রতিটি selector Appium Inspector-এ যাচাই করুন। <Cite n={18} /> কাজ শেষ হবে যখন দুটি version কার্যকর app-এ pass করবে, ভাঙা app-এ fail করবে, আর আপনার note-এ অনুমানের প্রতিটি মান ও তার সংশোধন লেখা থাকবে।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Coordinate taps.** <Cite n={3} />
+2. **Fixed sleeps.** <Cite n={7} />
+3. **No state reset.** <Cite n={4} /> <Cite n={5} />
+4. **Only the allowed permission path.** <Cite n={5} />
+5. **Airplane mode on iOS.** It does nothing there. <Cite n={8} />
+6. **Secrets in flow files.** Use `-e`. <Cite n={6} />
+7. **Flutter Keys as selectors.** <Cite n={2} />
+8. **Appium for a simple smoke flow.** <Cite n={16} /> <Cite n={17} />
+9. **A syntax check as a test.** It never touches a device.
+10. **An emulator run called a device run.** <Cite n={11} />
+11. **No CI report.** The default is `NOOP`. <Cite n={10} />
+12. **Guessed text in a Claude flow.** <Cite n={9} />
+
+</Technical>
+<Layman>
+
+1. **Coordinate taps.** They break on other screens. Use text or `id`. <Cite n={3} />
+2. **Fixed sleeps.** Use waiting assertions. <Cite n={7} />
+3. **No reset.** Old permissions and data change the next run. <Cite n={4} /> <Cite n={5} />
+4. **Only the allowed path.** Test denial too. <Cite n={5} />
+5. **Airplane mode on iOS.** It does nothing there. <Cite n={8} />
+6. **Secrets in the file.** Pass them with `-e`. <Cite n={6} />
+7. **Flutter Keys.** Maestro cannot see them. <Cite n={2} />
+8. **Appium for a simple smoke test.** It needs more setup. <Cite n={16} /> <Cite n={17} />
+9. **A syntax check is not a test.** It never touches a device.
+10. **Emulator is not a real device.** <Cite n={11} />
+11. **No report in CI.** The default is no report. <Cite n={10} />
+12. **Guessed text from Claude.** Check each string on the screen. <Cite n={9} />
+
+</Layman>
+<Bangla>
+
+1. **Coordinate tap।** অন্য screen-এ ভেঙে যায়। লেখা বা `id` ব্যবহার করুন। <Cite n={3} />
+2. **Fixed sleep।** অপেক্ষাকারী assertion ব্যবহার করুন। <Cite n={7} />
+3. **Reset না করা।** পুরোনো permission ও data পরের run বদলে দেয়। <Cite n={4} /> <Cite n={5} />
+4. **শুধু allowed পথ।** Denial-ও test করুন। <Cite n={5} />
+5. **iOS-এ airplane mode।** সেখানে এটি কিছু করে না। <Cite n={8} />
+6. **File-এ secret।** `-e` দিয়ে দিন। <Cite n={6} />
+7. **Flutter Key।** Maestro এগুলো দেখতে পায় না। <Cite n={2} />
+8. **সহজ smoke test-এ Appium।** এর setup বেশি। <Cite n={16} /> <Cite n={17} />
+9. **Syntax check test নয়।** এটি device ছোঁয় না।
+10. **Emulator আসল device নয়।** <Cite n={11} />
+11. **CI-তে report নেই।** Default-এ কোনো report হয় না। <Cite n={10} />
+12. **Claude-এর অনুমানের লেখা।** প্রতিটি লেখা screen-এর সাথে মেলান। <Cite n={9} />
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| Flow | A Maestro YAML file: a header with `appId`, `---`, then a list of commands |
+| Black-box testing | Testing the app from outside through the UI, with no change to app code |
+| Accessibility tree | The screen data that screen readers use; Maestro reads it to find elements |
+| Selector | A rule that finds an element: text, `id`, relative position, or `point` |
+| Semantics identifier | A Flutter `identifier` that gives Maestro a stable `id`; needs Flutter 3.19 or newer |
+| `clearState` | A `launchApp` option that clears app data before launch |
+| `extendedWaitUntil` | A Maestro wait with a longer timeout for slow work |
+| Appium server | A process that receives WebDriver commands from a test client and passes them to a driver |
+| Driver | An Appium module for one platform, such as UiAutomator2 for Android or XCUITest for iOS |
+| Capabilities | Key-value settings that start an Appium session; Appium names use the `appium:` prefix |
+| Context | An Appium mode, such as `NATIVE_APP` or a webview, that decides how elements are found |
+| Accessibility id | A locator strategy: the content description on Android, the accessibility identifier on iOS |
+| JUnit report | An XML test report that CI systems read; written with `--format junit` |
+| Device farm | A service with many hosted devices, such as Maestro Cloud |

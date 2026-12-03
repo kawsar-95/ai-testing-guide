@@ -14,9 +14,9 @@ function slugsOf(id: string): string[] {
   return FLAT_MODULES.find((m) => m.id === id)!.pages.map((p) => p.slug);
 }
 
-test("there is one roadmap for each of the 8 AI modules, 137 pages in all", () => {
+test("there is one roadmap for each of the 8 AI modules, 146 pages in all", () => {
   assert.deepEqual(ROADMAPS.map((r) => r.id), IDS);
-  assert.equal(ROADMAPS.reduce((n, r) => n + roadmapPageCount(r), 0), 137);
+  assert.equal(ROADMAPS.reduce((n, r) => n + roadmapPageCount(r), 0), 146);
 });
 
 for (const roadmap of ROADMAPS) {

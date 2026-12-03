@@ -1,0 +1,542 @@
+export const metadata = {
+  title: 'Flaky Tests & Suite Health',
+  description: 'Find, classify, and fix flaky tests with retries, traces, sharding, and a flake-rate record in CI.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'Flaky Tests at Google and How We Mitigate Them', publisher: 'Google Testing Blog', url: 'https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html', accessed: '2026-12-02' },
+    { title: 'Retries', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-retries', accessed: '2026-12-02' },
+    { title: 'Command line', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-cli', accessed: '2026-12-02' },
+    { title: 'Annotations', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-annotations', accessed: '2026-12-02' },
+    { title: 'Parallelism', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-parallel', accessed: '2026-12-02' },
+    { title: 'Sharding', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-sharding', accessed: '2026-12-02' },
+    { title: 'Best Practices', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/best-practices', accessed: '2026-12-02' },
+    { title: 'Isolation', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/browser-contexts', accessed: '2026-12-02' },
+    { title: 'Assertions', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-assertions', accessed: '2026-12-02' },
+    { title: 'Auto-waiting', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/actionability', accessed: '2026-12-02' },
+    { title: 'Configuration (use)', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-use-options', accessed: '2026-12-02' },
+    { title: 'Trace viewer', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/trace-viewer', accessed: '2026-12-02' },
+    { title: 'Reporters', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/test-reporters', accessed: '2026-12-02' },
+    { title: 'Clock', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/clock', accessed: '2026-12-02' },
+    { title: 'Mock APIs', publisher: 'Microsoft (playwright.dev)', url: 'https://playwright.dev/docs/mock', accessed: '2026-12-02' },
+  ],
+}
+
+# Flaky Tests & Suite Health
+
+A flaky test passes and fails on the same code. Each false red costs the team a little trust, and a suite that nobody trusts finds no bugs. This page shows how to find flaky tests with Playwright, fix the usual causes, quarantine without hiding, and track the flake rate in CI. It also shows where Claude helps and what you must still prove by hand.
+
+<PageMeta />
+
+## What a flaky test is and why it costs trust
+
+<Voices>
+<Technical>
+
+Google defines a flaky test result as "a test that exhibits both a passing and a failing result with the same code". <Cite n={1} /> The code did not change. The result did.
+
+The cost is not only the wasted re-runs. The same Google article says it is quite common to ignore legitimate failures in flaky tests because of the high number of false positives. <Cite n={1} /> When people learn that red often means nothing, they stop reading red. A real regression then looks like noise.
+
+Playwright uses the same idea. With retries on, it sorts each test into one of three groups: <Cite n={2} />
+
+- **passed**: passed on the first run.
+- **flaky**: failed on the first run, but passed when retried.
+- **failed**: failed on the first run and on every retry.
+
+The "flaky" group is your list of work. A flaky test is a defect in the suite. It is not an acceptable state.
+
+<Callout type="note" title="The running example">
+
+This page follows one example. A checkout page adds a **Pay** button a short time after the page loads. The first test waits a fixed 100 ms and then counts the button. The test is a race. It passes when the page is fast and fails when it is slow.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+A flaky test is a test that sometimes passes and sometimes fails, and the code did not change. Google defines it as a test that shows both a passing and a failing result with the same code. <Cite n={1} />
+
+This is expensive because people stop believing red results. Google says it is quite common to ignore real failures in flaky tests. <Cite n={1} />
+
+Playwright puts each test in one of three groups when retries are on. <Cite n={2} /> **Passed** means it passed the first time. **Flaky** means it failed first and then passed on a retry. **Failed** means it failed every time. Treat each flaky test as a bug in the test suite.
+
+The example on this page: a checkout page shows a **Pay** button a short time after it loads. A test that waits a fixed 100 ms and then looks for the button is a race. It sometimes loses.
+
+</Layman>
+<Bangla>
+
+Google flaky test result-এর সংজ্ঞা দেয় এভাবে: একই code-এ test একবার pass আর একবার fail করে। <Cite n={1} /> Code বদলায়নি, ফলাফল বদলেছে।
+
+খরচ শুধু আবার চালানোর সময় নয়। Google-এর লেখা বলে, flaky test-এ অনেক false positive থাকে, তাই আসল failure উপেক্ষা করা খুবই সাধারণ ব্যাপার। <Cite n={1} /> লাল রঙের বেশিরভাগ ক্ষেত্রে মানে না থাকলে মানুষ লাল দেখা বন্ধ করে দেয়। তখন আসল regression-ও noise-এর মতো দেখায়।
+
+Retry চালু থাকলে Playwright প্রতিটি test তিনটি দলে ভাগ করে। <Cite n={2} /> **passed** মানে প্রথমবারেই pass। **flaky** মানে প্রথমবার fail, retry-তে pass। **failed** মানে প্রথমবার আর সব retry-তে fail। প্রতিটি flaky test suite-এর একটি defect, একে মেনে নেওয়া যায় না।
+
+এই page-এর উদাহরণ: একটি checkout page load হওয়ার একটু পরে **Pay** button দেখায়। যে test ঠিক 100 ms অপেক্ষা করে button গোনে, সেটি একটি race। কখনো সে হারে।
+
+</Bangla>
+</Voices>
+
+## The usual causes and a fix for each
+
+<Voices>
+<Technical>
+
+Google lists concurrency, non-deterministic behavior, flaky third-party code, and infrastructure problems among the root causes. <Cite n={1} /> In a web suite, six causes cover most cases.
+
+| Cause | What goes wrong | Fix |
+|---|---|---|
+| Async waits | The test checks before the page is ready | Use web-first assertions that retry until true or timeout <Cite n={9} /> |
+| Shared state | Two tests change the same record or the same page | Make each test isolated, with its own storage, data, and cookies <Cite n={7} /> |
+| Order dependence | Test B passes only after test A ran | Remove the link. `serial` mode is not recommended. <Cite n={5} /> |
+| Time | A test depends on the real date or a timer | Control time with the Clock API <Cite n={14} /> |
+| Network | A slow or changing API, or a site you do not control | Mock the API. Do not test third-party servers. <Cite n={15} /> <Cite n={7} /> |
+| Test data | Data left behind by an earlier run | Create the data in the test or in a hook, with a unique value |
+
+**Async waits.** Playwright runs actionability checks before an action and waits for them to pass. <Cite n={10} /> Non-retrying assertions, such as `expect(value).toBe()`, do not wait. The Playwright docs say they can lead to a flaky test when the page shows information asynchronously. They advise you to prefer auto-retrying assertions. <Cite n={9} /> A fixed `waitForTimeout` is a guess about speed. The assertion is a check of the state.
+
+**Shared state.** Each test should run independently, with its own local storage, session storage, data, and cookies. <Cite n={7} /> Playwright creates a browser context for each test, so the browser side is isolated by default. <Cite n={8} /> The data on the server side is your job.
+
+**Shared resources you cannot split.** If a few tests must use one external service, give them a named lock. Tests with the same lock name never run at the same time. <Cite n={5} />
+
+```ts
+test('update user settings', { lock: 'user-settings' }, async ({ page }) => {
+  // never runs at the same time as other tests with this lock
+});
+```
+
+</Technical>
+<Layman>
+
+Google names concurrency, unpredictable behavior, flaky third-party code, and infrastructure problems as root causes. <Cite n={1} /> In web tests, you will see these six most often:
+
+- **Waiting wrongly.** The test looks before the page is ready. Use a Playwright assertion that waits and retries. <Cite n={9} />
+- **Shared state.** Two tests use the same record. Give each test its own data, cookies, and storage. <Cite n={7} /> Playwright already gives each test a fresh browser context. <Cite n={8} />
+- **Order dependence.** Test B only works after test A. Remove the link. Playwright does not recommend serial mode. <Cite n={5} />
+- **Time.** A test depends on the real clock. Control the clock with the Clock API. <Cite n={14} />
+- **Network.** An API is slow or changes. Mock it. Do not test sites you do not control. <Cite n={15} /> <Cite n={7} />
+- **Test data.** An earlier run left data behind. Create fresh data with a unique value.
+
+Playwright waits for an element to be ready before it clicks. <Cite n={10} /> A fixed sleep is only a guess about speed. A web-first assertion checks the real state. <Cite n={9} />
+
+If a few tests must share one resource, give them a named `lock`. Tests with the same lock never run together. <Cite n={5} />
+
+</Layman>
+<Bangla>
+
+Google কারণ হিসেবে concurrency, অনির্দিষ্ট আচরণ, flaky third-party code আর infrastructure সমস্যার নাম বলে। <Cite n={1} /> Web suite-এ সাধারণত ছয়টি কারণ দেখা যায়:
+
+- **ভুল অপেক্ষা।** Page তৈরি হওয়ার আগেই test দেখে ফেলে। যে Playwright assertion অপেক্ষা করে আর retry করে, সেটি ব্যবহার করুন। <Cite n={9} />
+- **Shared state।** দুটি test একই record ব্যবহার করে। প্রতিটি test-কে নিজস্ব data, cookie আর storage দিন। <Cite n={7} /> Playwright প্রতিটি test-কে নতুন browser context দেয়। <Cite n={8} />
+- **Order dependence।** Test A-র পরে চললেই test B pass করে। এই যোগ সরিয়ে দিন। Playwright serial mode সুপারিশ করে না। <Cite n={5} />
+- **সময়।** Test আসল ঘড়ির ওপর নির্ভর করে। Clock API দিয়ে সময় নিয়ন্ত্রণ করুন। <Cite n={14} />
+- **Network।** API ধীর বা বদলে যায়। API mock করুন। যে site আপনার নিয়ন্ত্রণে নেই, তা test করবেন না। <Cite n={15} /> <Cite n={7} />
+- **Test data।** আগের run data ফেলে গেছে। unique value দিয়ে নতুন data বানান।
+
+Click করার আগে Playwright element তৈরি হওয়ার জন্য অপেক্ষা করে। <Cite n={10} /> Fixed sleep শুধু গতির অনুমান। Web-first assertion আসল অবস্থা যাচাই করে। <Cite n={9} />
+
+কয়েকটি test একই resource ব্যবহার করলে তাদের একটি নামযুক্ত `lock` দিন। একই lock-এর test একসাথে চলে না। <Cite n={5} />
+
+</Bangla>
+</Voices>
+
+## Find flaky tests with Playwright
+
+<Voices>
+<Technical>
+
+You cannot fix what you cannot reproduce. Use these tools in this order.
+
+**1. Repeat the test.** `--repeat-each <N>` runs each test N times. <Cite n={3} /> A test that fails 3 times in 20 is flaky. A test that fails 20 times in 20 is only broken.
+
+**2. Retry on CI.** `--retries` or `retries` in the config sets the maximum retry count. By default, failing tests are not retried. <Cite n={2} /> The report then shows the "flaky" group. To fail the run when any test is flaky, pass `--fail-on-flaky-tests`. <Cite n={3} />
+
+**3. Record a trace on the first retry.** Set `trace: 'on-first-retry'` in `use`. <Cite n={11} /> Playwright then records a trace only when it retries a test for the first time. Open a trace with `npx playwright show-trace path/to/trace.zip`. <Cite n={12} />
+
+**4. Re-run only the failures.** `--last-failed` runs only the tests that failed last time. <Cite n={3} />
+
+```ts
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+export default defineConfig({
+  retries: process.env.CI ? 2 : 0,
+  reporter: [['list'], ['json', { outputFile: 'results.json' }]],
+  use: { trace: 'on-first-retry' },
+});
+```
+
+### Worked example: a race and its fix
+
+This example was run with `@playwright/test` 1.65.2 on Chromium. The page adds the button after a random delay of 0 to 300 ms. The first test sleeps 100 ms and then counts the button.
+
+```ts
+// tests/pay.spec.ts (flaky)
+import { test, expect, type Page } from '@playwright/test';
+
+async function openPage(page: Page) {
+  await page.setContent('<div id="app">');
+  await page.evaluate(() => {
+    setTimeout(() => {
+      const b = document.createElement('button');
+      b.textContent = 'Pay';
+      document.getElementById('app')!.append(b);
+    }, Math.random() * 300);
+  });
+}
+
+test('Pay button appears (flaky)', async ({ page }) => {
+  await openPage(page);
+  await page.waitForTimeout(100); // fixed sleep: a race
+  expect(await page.getByRole('button', { name: 'Pay' }).count()).toBe(1);
+});
+```
+
+```bash
+npx playwright test --repeat-each=20 --reporter=dot
+```
+
+Real output of that run:
+
+```text
+  7 failed
+  13 passed (5.5s)
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 1
+    Received: 0
+```
+
+The same test with `--retries=2`:
+
+```text
+  1 failed
+  8 flaky
+  11 passed (9.8s)
+```
+
+Retries made the suite look greener, but 8 of 20 runs were still flaky. The retries hide the defect, so they do not fix it. Now the fix: a web-first assertion that waits for the button.
+
+```ts
+test('Pay button appears (fixed)', async ({ page }) => {
+  await openPage(page);
+  await expect(page.getByRole('button', { name: 'Pay' })).toBeVisible();
+});
+```
+
+```text
+  20 passed (7.9s)
+```
+
+The counts change on each run, because the delay is random. The result is the same each time: before the fix, a large share of the runs fail. After the fix, none fail, because the assertion retries until the button is visible or the 5-second default assertion timeout ends. <Cite n={9} />
+
+</Technical>
+<Layman>
+
+You must be able to make a flaky test fail on demand before you can fix it. Use these tools:
+
+- `--repeat-each <N>` runs each test N times. <Cite n={3} /> A test that fails 3 times out of 20 is flaky.
+- `retries` (or `--retries`) lets a failed test run again. By default, Playwright does not retry. <Cite n={2} /> A test that fails first and then passes is reported as flaky. `--fail-on-flaky-tests` fails the run if any test is flaky. <Cite n={3} />
+- `trace: 'on-first-retry'` records a trace the first time a test is retried. <Cite n={11} /> Open it with `npx playwright show-trace path/to/trace.zip`. <Cite n={12} />
+- `--last-failed` runs only the tests that failed last time. <Cite n={3} />
+
+**The example I ran.** A page adds a Pay button after a random delay of 0 to 300 ms. The first test waits 100 ms and then counts the button. I ran it 20 times with `--repeat-each=20`. It failed 7 times and passed 13 times. With `--retries=2` it reported 1 failed, 8 flaky, and 11 passed. Retries made the run look better, but the race was still there.
+
+The fix is to replace the sleep with `await expect(page.getByRole('button', { name: 'Pay' })).toBeVisible()`. This assertion waits and retries. <Cite n={9} /> The same 20 runs gave 20 passed. The numbers change on each run because the delay is random.
+
+</Layman>
+<Bangla>
+
+Flaky test ঠিক করার আগে ইচ্ছামতো সেটিকে fail করাতে পারতে হবে। এই tool-গুলো ব্যবহার করুন:
+
+- `--repeat-each <N>` প্রতিটি test N বার চালায়। <Cite n={3} /> 20 বারে 3 বার fail করলে test flaky।
+- `retries` (বা `--retries`) fail করা test আবার চালায়। Default-এ Playwright retry করে না। <Cite n={2} /> প্রথমে fail করে পরে pass করা test report-এ flaky হয়। কোনো test flaky হলে run fail করতে `--fail-on-flaky-tests` দিন। <Cite n={3} />
+- `trace: 'on-first-retry'` প্রথমবার retry হওয়ার সময় trace record করে। <Cite n={11} /> `npx playwright show-trace path/to/trace.zip` দিয়ে খুলুন। <Cite n={12} />
+- `--last-failed` শুধু আগের বার fail করা test চালায়। <Cite n={3} />
+
+**আমি যে উদাহরণ চালিয়েছি।** একটি page 0 থেকে 300 ms-এর random দেরিতে Pay button যোগ করে। প্রথম test 100 ms অপেক্ষা করে button গোনে। `--repeat-each=20` দিয়ে 20 বার চালিয়ে 7 বার fail আর 13 বার pass পেয়েছি। `--retries=2` দিয়ে পেয়েছি 1 failed, 8 flaky, 11 passed। Retry run-কে সবুজ দেখিয়েছে, কিন্তু race রয়ে গেছে।
+
+সমাধান: sleep সরিয়ে `await expect(page.getByRole('button', { name: 'Pay' })).toBeVisible()` লিখুন। এই assertion অপেক্ষা করে আর retry করে। <Cite n={9} /> একই 20 বারে 20 passed এসেছে। Delay random, তাই প্রতি run-এ সংখ্যা বদলায়।
+
+</Bangla>
+</Voices>
+
+## Quarantine without hiding, isolation, and sharding
+
+<Voices>
+<Technical>
+
+Sometimes you cannot fix a flaky test today. You then **quarantine** it: you take it out of the blocking run, and you keep it visible. A quarantine with no owner is just deleting the test slowly.
+
+There are two Playwright ways. Both were run.
+
+**`test.fixme` with an issue link.** `test.fixme()` marks a test as failing, and Playwright does not run it. <Cite n={4} /> Put the issue id in the description.
+
+```ts
+test('checkout pays', async ({ page }) => {
+  test.fixme(true, 'FLAKE-123: Pay button races the page script');
+  // ...
+});
+```
+
+The run lists the test as skipped. `test.skip()` is for a test that does not apply in some configuration. Use `fixme` for a test that needs a fix. <Cite n={4} />
+
+**A tag with `--grep-invert`.** A tag starts with `@`. You add it with a details object: `test('name', { tag: '@quarantine' }, ...)`. `--grep-invert @quarantine` runs only the tests that do not have the tag. <Cite n={4} /> In the run, a tagged test that failed made the run red. With `--grep-invert @quarantine`, the test was left out and the other test passed. Run the tagged tests in a separate, non-blocking job. That way their results still arrive.
+
+**Rules for a quarantine:** each test has an issue, an owner, and a review date. The suite reports the number of quarantined tests. If the number only grows, you are hiding the problem.
+
+### Isolation and parallelism
+
+Playwright runs test files in parallel in worker processes, and tests in one file run in order in one worker. <Cite n={5} /> Workers cannot share state with each other. <Cite n={5} /> Each test also gets a new browser context, so its storage and cookies start clean. <Cite n={8} /> After a test fails, Playwright discards the worker and starts a new one. <Cite n={2} /> This is why isolated tests are safe to retry. Tests that depend on each other in `serial` mode are retried together. <Cite n={2} />
+
+To check whether a failure comes from parallel load, run `--workers=1`. <Cite n={5} /> If the failure goes away, look for shared state or a shared resource. Do not leave the suite on one worker. Fix the shared state.
+
+### Sharding
+
+`--shard=x/y` splits the suite into y parts, for example `npx playwright test --shard=1/4`. You run each part on its own CI job. <Cite n={6} /> By default, Playwright shards test files. With `fullyParallel: true`, it shards individual tests and balances them better. <Cite n={6} /> Sharding speeds up the run. It does not change which tests are flaky, but it can expose shared state, because tests now run in different places and orders. A failure that appears only in one shard points at a hidden dependency.
+
+</Technical>
+<Layman>
+
+If you cannot fix a flaky test today, **quarantine** it. Take it out of the blocking run, and keep it visible.
+
+- `test.fixme()` marks a test as failing, and Playwright does not run it. <Cite n={4} /> Write the issue id in the description, for example `FLAKE-123`.
+- Or tag the test `@quarantine`. Then `--grep-invert @quarantine` runs every test that does not have the tag. <Cite n={4} /> Run the tagged tests in a separate job that does not block the release.
+
+I ran both. The `fixme` test showed as skipped. With `--grep-invert`, the tagged failing test was left out.
+
+Each quarantined test needs an issue, an owner, and a review date. If the quarantine list only grows, you are hiding the problem.
+
+**Isolation.** Playwright gives each test a new browser context, so its storage and cookies are clean. <Cite n={8} /> Playwright runs files in parallel in separate workers that cannot share state. <Cite n={5} /> After a failure, it starts a fresh worker. <Cite n={2} />
+
+**Sharding.** `--shard=1/4` runs one quarter of the suite. You run the four parts on four CI jobs. <Cite n={6} /> It makes the run faster. If a test fails in only one shard, look for a hidden link between tests.
+
+</Layman>
+<Bangla>
+
+আজ flaky test ঠিক করতে না পারলে সেটিকে **quarantine** করুন: blocking run থেকে সরান, কিন্তু দৃশ্যমান রাখুন।
+
+- `test.fixme()` test-কে failing হিসেবে চিহ্নিত করে, আর Playwright সেটি চালায় না। <Cite n={4} /> Description-এ issue id লিখুন, যেমন `FLAKE-123`।
+- অথবা test-এ `@quarantine` tag দিন। তখন `--grep-invert @quarantine` tag ছাড়া সব test চালায়। <Cite n={4} /> Tag দেওয়া test আলাদা job-এ চালান, যা release আটকায় না।
+
+আমি দুটোই চালিয়েছি। `fixme` test skipped দেখিয়েছে। `--grep-invert` দিলে tag দেওয়া failing test বাদ গেছে।
+
+প্রতিটি quarantine করা test-এর একটি issue, একজন owner আর একটি review তারিখ থাকতে হবে। Quarantine-এর তালিকা শুধু বাড়তে থাকলে আপনি সমস্যা লুকাচ্ছেন।
+
+**Isolation।** Playwright প্রতিটি test-কে নতুন browser context দেয়, তাই storage আর cookie পরিষ্কার থাকে। <Cite n={8} /> Playwright আলাদা worker-এ file parallel চালায়, আর worker-গুলো state ভাগ করতে পারে না। <Cite n={5} /> Fail হলে নতুন worker শুরু হয়। <Cite n={2} />
+
+**Sharding।** `--shard=1/4` suite-এর এক-চতুর্থাংশ চালায়। চারটি অংশ চারটি CI job-এ চালাবেন। <Cite n={6} /> এতে run দ্রুত হয়। শুধু একটি shard-এ test fail করলে test-গুলোর মধ্যে লুকানো যোগ খুঁজুন।
+
+</Bangla>
+</Voices>
+
+## Track the flake rate and use Claude with care
+
+<Voices>
+<Technical>
+
+One red run tells you little. A record over time tells you whether the suite is healthy.
+
+**Write a machine-readable report in CI.** The JSON reporter writes an object with all information about the run. <Cite n={13} /> Set the output file in the config with `['json', { outputFile: 'results.json' }]`, or with the `PLAYWRIGHT_JSON_OUTPUT_NAME` environment variable when you use `--reporter=json`. <Cite n={13} /> The JUnit reporter writes XML in the same way, with `PLAYWRIGHT_JUNIT_OUTPUT_NAME`. <Cite n={13} /> In the JSON file from the example run, `stats` has `expected`, `unexpected`, `flaky`, and `skipped` counts. The `status` of each test is one of the same names.
+
+This small script reads that file. It was run on the output of the flaky example with `--repeat-each=10 --retries=2`.
+
+```js
+// flake-rate.mjs
+import { readFileSync } from 'node:fs';
+const report = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const count = { expected: 0, unexpected: 0, flaky: 0, skipped: 0 };
+const walk = (suite) => {
+  for (const spec of suite.specs ?? [])
+    for (const t of spec.tests) count[t.status]++;
+  for (const child of suite.suites ?? []) walk(child);
+};
+report.suites.forEach(walk);
+const total = count.expected + count.unexpected + count.flaky;
+console.log(count, `flake rate: ${((count.flaky / total) * 100).toFixed(0)}%`);
+```
+
+```text
+{ expected: 4, unexpected: 1, flaky: 5, skipped: 0 } flake rate: 50%
+```
+
+Save the three numbers (flaky, failed, total) for each CI run. Keep the date and the commit id. Then plot or list them. Watch for three things: the flake rate trend, the tests that are flaky most often, and the size of the quarantine list. Set a rule, for example "fix or delete a flaky test within two weeks". The rule is your team's choice, not a Playwright feature.
+
+### Where Claude helps, and what you must still do
+
+<Callout type="tip" title="The tutorial's advice">
+
+Give Claude evidence, not a guess. Pass it the failing test, the error text, the trace from `show-trace`, and the JSON report. Ask for a cause, the evidence for it, and a minimal fix. Claude is good at reading a long log and comparing the passing and failing runs of one test.
+
+</Callout>
+
+A trace holds the actions, the error, the console, and the network requests of a run. <Cite n={12} /> That is the material Claude needs. Typical help:
+
+- Read the failing and passing traces of the same test and name the first difference.
+- Sort a list of flaky tests by likely cause: wait, data, order, time, or network.
+- Draft the fix, such as replacing a sleep with a web-first assertion.
+- Write the quarantine issue text.
+
+Claude can be wrong. A plausible cause is not a proven cause. A fix that makes one run green proves nothing about a race. Before you accept any fix, do this by hand:
+
+1. **Reproduce first.** Run `--repeat-each=20` on the unfixed test and note the failure count.
+2. **Apply the fix, then repeat.** Run the same command. The count must drop to zero over a large enough sample.
+3. **Read the diff.** A fix that raises timeouts, adds retries, or weakens the assertion is a mask. It is not a fix.
+4. **Check the test still fails when the product is broken.** Break the feature on purpose. The test must go red.
+
+[Playwright Framework & the Agentic QA Workflow](/agentic-qa/playwright-framework/) covers the triage table and the healer review.
+
+</Technical>
+<Layman>
+
+One red run says little. A record over time shows if the suite is healthy.
+
+In CI, write a JSON report. The JSON reporter writes an object with all information about the run. <Cite n={13} /> Set it with `['json', { outputFile: 'results.json' }]` in the config. <Cite n={13} /> The file counts tests as `expected`, `unexpected`, `flaky`, and `skipped`. A short script can divide `flaky` by the total. On my example run, it printed `flake rate: 50%`. Save that number for every CI run, with the date and the commit. Watch the trend, the tests that are flaky most often, and the size of the quarantine list.
+
+**Claude can help.** Give it the failing test, the error, the trace, and the report. <Cite n={12} /> Ask for a cause, the evidence, and a small fix. It can compare a passing run and a failing run, and it can group tests by cause.
+
+**You must still check.** Claude can be wrong. Before you accept a fix:
+
+1. Run the unfixed test 20 times with `--repeat-each=20`. Write down the failures.
+2. Apply the fix and run the same command. The failures must go to zero.
+3. Read the change. More timeouts, more retries, or a weaker check only hide the problem.
+4. Break the feature on purpose. The test must fail.
+
+</Layman>
+<Bangla>
+
+একটি লাল run সামান্যই বলে। সময়ের সাথে একটি record দেখায় suite সুস্থ কি না।
+
+CI-তে JSON report লিখুন। JSON reporter run-এর সব তথ্য নিয়ে একটি object লেখে। <Cite n={13} /> Config-এ `['json', { outputFile: 'results.json' }]` দিয়ে সেট করুন। <Cite n={13} /> File-এ test গোনা হয় `expected`, `unexpected`, `flaky` আর `skipped` হিসেবে। একটি ছোট script `flaky`-কে মোট সংখ্যা দিয়ে ভাগ করতে পারে। আমার উদাহরণ run-এ এটি `flake rate: 50%` ছাপিয়েছে। প্রতিটি CI run-এর এই সংখ্যা তারিখ আর commit সহ সংরক্ষণ করুন। Trend, সবচেয়ে বেশি flaky test আর quarantine তালিকার আকার লক্ষ করুন।
+
+**Claude যেভাবে সাহায্য করে।** তাকে fail করা test, error, trace আর report দিন। <Cite n={12} /> কারণ, প্রমাণ আর ছোট একটি fix চান। সে pass আর fail করা run তুলনা করতে পারে, আর কারণ ধরে test-গুলো ভাগ করতে পারে।
+
+**আপনাকে যা নিজে যাচাই করতে হবে।** Claude ভুল হতে পারে। Fix মানার আগে:
+
+1. Fix ছাড়া test `--repeat-each=20` দিয়ে 20 বার চালান। কতবার fail করল লিখে রাখুন।
+2. Fix দিয়ে একই command চালান। Fail শূন্যে নামতে হবে।
+3. Diff পড়ুন। বেশি timeout, বেশি retry বা দুর্বল check শুধু সমস্যা লুকায়।
+4. ইচ্ছা করে feature ভাঙুন। Test অবশ্যই fail করবে।
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+<Callout type="tip" title="The tutorial's exercise">
+
+Use a scratch folder outside your real project, or a test project. Never point a deliberately flaky test at production.
+
+</Callout>
+
+**Basic: make a flake and count it.**
+
+1. Create a Playwright project. Copy the flaky `pay.spec.ts` from this page.
+2. Run `npx playwright test --repeat-each=20 --reporter=dot`.
+3. Run it again with `--retries=2`. Open the report and find the "flaky" group. <Cite n={2} />
+
+You are done when you have two numbers: the failures without retries, and the flaky count with retries. They must be above zero.
+
+**Intermediate: fix it and prove the fix.**
+
+1. Replace the fixed sleep with a web-first assertion. <Cite n={9} />
+2. Add `trace: 'on-first-retry'` to the config. <Cite n={11} /> Run the old test with `--retries=1`, and open one trace with `npx playwright show-trace`. <Cite n={12} /> Find the step where the count is 0.
+3. Run the fixed test with `--repeat-each=20`, and then with `--repeat-each=100`.
+
+You are done when the fixed test has zero failures in 100 runs, and you can name the trace step that showed the race. Then change the assertion back to the sleep to confirm the test fails again.
+
+**Advanced: build suite health in CI.**
+
+1. Add the `json` reporter. <Cite n={13} /> Run the suite with `--retries=2`.
+2. Write a script that reads the JSON file and prints the flaky count and the flake rate. Store the result with the date and the commit id.
+3. Tag one flaky test `@quarantine`. Run the blocking job with `--grep-invert @quarantine`. <Cite n={4} /> Run the tagged test in a second job. Put an issue id in the test title or description.
+4. Give Claude the trace, the error, and the JSON, and ask for a cause. Then apply the four checks from the previous section.
+
+You are done when the blocking job is green, the quarantine job still reports the flaky test, the script prints a rate for two different runs, and you have written down which part of Claude's answer you confirmed by reproduction.
+
+</Technical>
+<Layman>
+
+Use a scratch folder or a test project. Never use production.
+
+**Basic.** Copy the flaky test from this page. Run it with `--repeat-each=20`. Run it again with `--retries=2` and find the flaky group in the report. <Cite n={2} /> You are done when you have the failure count without retries and the flaky count with retries, and both are above zero.
+
+**Intermediate.** Replace the sleep with a web-first assertion. <Cite n={9} /> Turn on `trace: 'on-first-retry'`. <Cite n={11} /> Open one trace with `npx playwright show-trace` and find the step where the button count is 0. <Cite n={12} /> Run the fixed test 100 times. You are done when you see zero failures in 100 runs and you can name the trace step.
+
+**Advanced.** Add the JSON reporter <Cite n={13} /> and write a script that prints the flake rate. Tag one flaky test `@quarantine`. Run the main job with `--grep-invert @quarantine`, and run the tagged test in a second job. <Cite n={4} /> Ask Claude for a cause from the trace, then reproduce it yourself. You are done when the main job is green, the second job still reports the flaky test, the script prints a rate, and you have written down what you confirmed by hand.
+
+</Layman>
+<Bangla>
+
+Scratch folder বা test project ব্যবহার করুন। Production-এ কখনো নয়।
+
+**Basic।** এই page-এর flaky test কপি করুন। `--repeat-each=20` দিয়ে চালান। আবার `--retries=2` দিয়ে চালিয়ে report-এ flaky দলটি খুঁজুন। <Cite n={2} /> কাজ শেষ হবে যখন আপনার কাছে retry ছাড়া fail-এর সংখ্যা আর retry সহ flaky-র সংখ্যা থাকবে, আর দুটোই শূন্যের বেশি।
+
+**Intermediate।** Sleep সরিয়ে web-first assertion দিন। <Cite n={9} /> `trace: 'on-first-retry'` চালু করুন। <Cite n={11} /> `npx playwright show-trace` দিয়ে একটি trace খুলে সেই ধাপ খুঁজুন যেখানে button-এর সংখ্যা 0। <Cite n={12} /> ঠিক করা test 100 বার চালান। কাজ শেষ হবে যখন 100 বারে শূন্য fail আসবে আর আপনি trace-এর ধাপটির নাম বলতে পারবেন।
+
+**Advanced।** JSON reporter যোগ করুন <Cite n={13} /> আর flake rate ছাপে এমন একটি script লিখুন। একটি flaky test-এ `@quarantine` tag দিন। মূল job `--grep-invert @quarantine` দিয়ে চালান, আর tag দেওয়া test দ্বিতীয় job-এ চালান। <Cite n={4} /> Trace থেকে Claude-এর কাছে কারণ চান, তারপর নিজে reproduce করুন। কাজ শেষ হবে যখন মূল job সবুজ, দ্বিতীয় job flaky test-টি report করে, script একটি rate ছাপে, আর আপনি লিখে রেখেছেন হাতে কী যাচাই করেছেন।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Using retries as the fix.** Retries turn red into "flaky" in the report, and the run can still pass. <Cite n={2} /> In the worked example, 8 of 20 runs were still flaky with `--retries=2`. Fix the cause.
+2. **Fixed sleeps.** `waitForTimeout` guesses the speed of the page. Use web-first assertions. <Cite n={9} />
+3. **Raising the timeout.** A longer timeout makes a race rarer. It does not remove the race.
+4. **Tests that depend on each other.** Use isolated tests. Playwright says `serial` is not recommended. <Cite n={5} />
+5. **Quarantine with no owner.** Add an issue link, an owner, and a date. Report the count.
+6. **Testing third-party servers.** You do not control them. Mock them or leave them out. <Cite n={7} /> <Cite n={15} />
+7. **Real time in tests.** Use the Clock API when a test depends on a date or a timer. <Cite n={14} />
+8. **Accepting Claude's fix after one green run.** A race can pass once. Reproduce before and after with `--repeat-each`. <Cite n={3} />
+9. **Using one worker to hide a shared-state bug.** `--workers=1` is a diagnostic. <Cite n={5} />
+
+</Technical>
+<Layman>
+
+1. **Retries as the fix.** The test is still flaky, only the run looks greener. <Cite n={2} /> Find the cause.
+2. **Fixed sleeps.** They guess the speed. Use assertions that wait. <Cite n={9} />
+3. **Longer timeouts.** A race becomes rarer, but it stays.
+4. **Tests that need each other.** Make each test stand alone. <Cite n={5} />
+5. **Quarantine with no owner.** Add an issue, an owner, and a date.
+6. **Testing sites you do not control.** Mock them. <Cite n={7} /> <Cite n={15} />
+7. **Real time in tests.** Use the Clock API. <Cite n={14} />
+8. **Trusting Claude after one green run.** Repeat the test 20 times before and after. <Cite n={3} />
+9. **Running on one worker to hide the bug.** `--workers=1` is for diagnosis only. <Cite n={5} />
+
+</Layman>
+<Bangla>
+
+1. **Retry-কে সমাধান ভাবা।** Test তখনও flaky, শুধু run সবুজ দেখায়। <Cite n={2} /> কারণ খুঁজুন।
+2. **Fixed sleep।** এটি গতির অনুমান। অপেক্ষা করে এমন assertion ব্যবহার করুন। <Cite n={9} />
+3. **Timeout বাড়ানো।** Race কম ঘটে, কিন্তু থেকেই যায়।
+4. **একে অপরের ওপর নির্ভর করা test।** প্রতিটি test আলাদাভাবে চলার মতো করুন। <Cite n={5} />
+5. **Owner ছাড়া quarantine।** Issue, owner আর তারিখ যোগ করুন।
+6. **নিয়ন্ত্রণে নেই এমন site test করা।** Mock করুন। <Cite n={7} /> <Cite n={15} />
+7. **Test-এ আসল সময়।** Clock API ব্যবহার করুন। <Cite n={14} />
+8. **একবার সবুজ দেখেই Claude-কে বিশ্বাস করা।** আগে আর পরে 20 বার test চালান। <Cite n={3} />
+9. **Bug লুকাতে এক worker-এ চালানো।** `--workers=1` শুধু diagnosis-এর জন্য। <Cite n={5} />
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| Flaky test | A test that shows both a passing and a failing result with the same code (Google). In Playwright: failed first, passed on a retry |
+| Retry | A re-run of a failed test, set with `retries` or `--retries`; off by default |
+| `--repeat-each` | A CLI option that runs each test N times, used to reproduce a flake |
+| `--last-failed` | A CLI option that runs only the tests that failed in the last run |
+| Web-first assertion | An `expect` check on a locator that retries until it passes or times out |
+| Trace | A recording of a run that `npx playwright show-trace` opens; `on-first-retry` records on the first retry |
+| Quarantine | Removing a flaky test from the blocking run while it stays tracked with an issue and an owner |
+| `--grep-invert` | A CLI option that runs only tests that do not match a pattern, such as a tag |
+| Worker | An OS process that runs tests; Playwright discards it after a failure |
+| Shard | One part of a suite, selected with `--shard=x/y`, for example one CI job |
+| Flake rate | The share of tests that were flaky in a run; your team computes it from the JSON report |

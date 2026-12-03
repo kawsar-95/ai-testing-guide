@@ -18,6 +18,12 @@ import { ALL_TOPIC_IDS, LINUX_HOME } from "@/lib/linux/stages";
 import { PROGRESS_MODULES } from "@/lib/modules/registry";
 import { CONTENT_PAGES, exportProgress } from "@/lib/reading-state";
 import { reveal } from "@/components/motion/reveal";
+import { useMastery } from "@/components/ultralearning/useMastery";
+import { dueForReview, isMastered, masteryDistribution, weakAreas } from "@/lib/ultralearning/mastery";
+import { recommendNext } from "@/lib/ultralearning/priority";
+import { TOPICS, type TopicId } from "@/lib/ultralearning/topics";
+import { ULTRALEARNING_UI } from "@/lib/ultralearning/ui";
+import { ULTRALEARNING_UI_BN } from "@/lib/bn/ultralearning";
 
 const LABEL = "font-mono text-[12px] font-medium tracking-normal";
 const NO_STORAGE = { getItem: () => null };
@@ -153,6 +159,19 @@ export function DashboardPage() {
 
   const readPercent = percent(readPages.length, CONTENT_PAGES.length);
 
+  const mastery = useMastery();
+  const now = new Date();
+  const allTopicIds = TOPICS.map((t) => t.id);
+  const dist = masteryDistribution(mastery.state, allTopicIds);
+  const due = dueForReview(mastery.state, now);
+  const weak = weakAreas(mastery.state, now);
+  const masteredIds = new Set<TopicId>(allTopicIds.filter((id) => isMastered(mastery.state, id)));
+  const nextUp = recommendNext(TOPICS, masteredIds, 1)[0];
+  const nextUpLabel = useBn(
+    nextUp ? ULTRALEARNING_UI.dashboardNextUp(nextUp.title) : ULTRALEARNING_UI.dashboardNextUpEmpty,
+    nextUp ? ULTRALEARNING_UI_BN.dashboardNextUp(nextUp.title) : ULTRALEARNING_UI_BN.dashboardNextUpEmpty,
+  );
+
   function reset() {
     if (!window.confirm(resetConfirm)) return;
     for (const store of [read, marks, linux, fundamentals, ...flatStores]) store.clear();
@@ -273,6 +292,25 @@ export function DashboardPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="ultralearning-heading" className="mt-12" data-ultralearning-summary>
+        <SectionTitle id="ultralearning-heading" meta={<span data-stat="mastered">{dist.mastered} / {dist.total}</span>}>
+          Ultralearning
+        </SectionTitle>
+        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-text-dim">
+          The 80/20 tier roadmap, your mastery score per topic, spaced-repetition review, and weak-area
+          analytics live on their own page.
+        </p>
+        <ul className="m-0 mt-3 flex flex-wrap gap-x-6 gap-y-1 list-none p-0 font-mono text-[13px] text-text-dim">
+          <li data-stat="due">{due.length} due for review</li>
+          <li data-stat="weak">{weak.length} weak area{weak.length === 1 ? "" : "s"}</li>
+          <li data-stat="studying">{dist.studying} in progress</li>
+        </ul>
+        <p className="mt-2 font-mono text-[13px] text-text-dim" data-stat="next-up">{nextUpLabel}</p>
+        <Link href="/ultralearning/" className="mt-3 inline-block text-[14px] text-accent underline underline-offset-2">
+          {ULTRALEARNING_UI.navLabel} →
+        </Link>
       </section>
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8">

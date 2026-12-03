@@ -16,6 +16,15 @@ const SLUGS = [
   "multi-agent-qa",
   "playwright-with-claude",
   "playwright-framework",
+  "api-contract-testing",
+  "accessibility-visual-testing",
+  "flaky-test-management",
+  "testing-your-claude-setup",
+  "coding-agent-security",
+  "agent-trace-debugging",
+  "mobile-app-testing",
+  "testing-agent-memory",
+  "ai-testing-tool-map",
 ];
 /** The last three `##` sections of every page, in this order. */
 const TAIL = ["Practice", "Common mistakes", "Key words"];
@@ -25,15 +34,15 @@ const read = (slug: string) => readFileSync(new URL(`${slug}.mdx`, dir), "utf8")
 const group = GROUPS.find((g) => g.slug === "agentic-qa");
 const h2 = (source: string) => headingsFromSource(source).filter((h) => h.level === 2).map((h) => h.title);
 
-test("Agentic QA is the last tutorial group: 10 pages in order, parts 25 to 34", () => {
+test("Agentic QA is the last tutorial group: 19 pages in order, parts 25 to 43", () => {
   assert.ok(group, "the group exists");
   assert.equal(GROUPS[GROUPS.length - 1].slug, "agentic-qa");
   assert.deepEqual(group.pages.map((p) => p.slug), SLUGS);
   assert.deepEqual(group.pages.map((p) => p.part), SLUGS.map((_, i) => 25 + i));
-  assert.equal(PAGES[PAGES.length - 1].href, "/agentic-qa/playwright-framework/");
+  assert.equal(PAGES[PAGES.length - 1].href, "/agentic-qa/ai-testing-tool-map/");
 });
 
-test("content/agentic-qa has exactly the 10 files, and route-map.json has each route", () => {
+test("content/agentic-qa has exactly the 19 files, and route-map.json has each route", () => {
   assert.deepEqual(readdirSync(dir).sort(), SLUGS.map((s) => `${s}.mdx`).sort());
   const map: Record<string, string> = JSON.parse(readFileSync(new URL("../scripts/route-map.json", import.meta.url), "utf8"));
   for (const slug of SLUGS) assert.equal(map[`/agentic-qa/${slug}/`], `/agentic-qa/${slug}/`, slug);

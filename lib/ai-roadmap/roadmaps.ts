@@ -305,6 +305,18 @@ export const ROADMAPS: readonly Roadmap[] = [
         needs: "Stage 3.",
         pages: ["multi-agent-qa"],
       },
+      {
+        title: "Harden the suite",
+        outcome: "Check APIs against their contract, test accessibility and appearance, keep the suite free of flaky tests, prove a Claude Code change did not make it worse, and keep the agent inside its limits.",
+        needs: "Stage 3.",
+        pages: ["api-contract-testing", "accessibility-visual-testing", "flaky-test-management", "testing-your-claude-setup", "coding-agent-security"],
+      },
+      {
+        title: "Debug, cover mobile, and choose tools",
+        outcome: "Debug a failed agent run from its trace, test agent memory, test a mobile app, and pick the right tool for each testing job.",
+        needs: "Stage 3.",
+        pages: ["agent-trace-debugging", "testing-agent-memory", "mobile-app-testing", "ai-testing-tool-map"],
+      },
     ],
   },
 ];
@@ -354,8 +366,8 @@ export const MASTER_PATH: readonly MasterStage[] = [
   },
   {
     title: "Claude for QA",
-    outcome: "Use Claude Code on a real QA project, from requirements to a team of agents.",
-    steps: s("agentic-qa", 1, 2, 3, 4),
+    outcome: "Use Claude Code on a real QA project, from requirements to a team of agents and a hardened suite.",
+    steps: s("agentic-qa", 1, 2, 3, 4, 5, 6),
   },
   {
     title: "Specialize",

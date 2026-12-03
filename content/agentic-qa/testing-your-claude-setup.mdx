@@ -1,0 +1,523 @@
+export const metadata = {
+  title: 'Testing Your Own Claude Setup',
+  description: 'Measure whether a prompt, skill, subagent, or model change made Claude Code better or worse, with a fixed set of cases.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'CLI reference', publisher: 'Anthropic (Claude Code docs)', url: 'https://code.claude.com/docs/en/cli-reference', accessed: '2026-12-02' },
+    { title: 'Run Claude Code programmatically', publisher: 'Anthropic (Claude Code docs)', url: 'https://code.claude.com/docs/en/headless', accessed: '2026-12-02' },
+    { title: 'Model configuration', publisher: 'Anthropic (Claude Code docs)', url: 'https://code.claude.com/docs/en/model-config', accessed: '2026-12-02' },
+    { title: 'Define success criteria and build evaluations', publisher: 'Anthropic (Claude docs)', url: 'https://platform.claude.com/docs/en/test-and-evaluate/develop-tests', accessed: '2026-12-02' },
+    { title: 'Getting started', publisher: 'Promptfoo', url: 'https://www.promptfoo.dev/docs/getting-started/', accessed: '2026-12-02' },
+    { title: 'Test case configuration', publisher: 'Promptfoo', url: 'https://www.promptfoo.dev/docs/configuration/test-cases/', accessed: '2026-12-02' },
+    { title: 'Command line', publisher: 'Promptfoo', url: 'https://www.promptfoo.dev/docs/usage/command-line/', accessed: '2026-12-02' },
+  ],
+}
+
+# Testing Your Own Claude Setup
+
+Your Claude Code setup is more than a model. It is also a `CLAUDE.md` file, skills, subagents, hooks, and the prompts you type. A change to any of them can make Claude worse at your work, and nobody sees it, because the output still looks fine. This page shows how to test the setup like any other software: with fixed cases, a pass rule for each case, repeated runs, and a gate that fails when the pass rate drops.
+
+<PageMeta />
+
+## The problem and the regression set
+
+<Voices>
+<Technical>
+
+A setup change has no compiler. You edit `CLAUDE.md`, add a rule, and the next answer reads well. You do not know if the change helped on the other 20 tasks you care about. The fix is the one you already use for code: a regression set.
+
+Anthropic's evaluation guide gives the method. First define success criteria. Good criteria are specific, measurable, achievable, and relevant. <Cite n={4} /> Then build evaluations. The guide gives three design rules: make the evals task-specific, automate grading when possible, and prefer volume over quality, which means more questions with automated grading beat fewer questions graded by hand. <Cite n={4} />
+
+Apply that to Claude Code. A **case** has four parts:
+
+| Part | Example |
+|---|---|
+| Id | `uses-getByRole` |
+| Prompt | `Write a Playwright test for the login page in tests/login.spec.ts` |
+| Starting files | A small fixture repository, the same for every run |
+| Pass rule | A check that returns true or false, such as "the file exists and contains `getByRole(`" |
+
+The pass rule must be written before you run anything. "Good test" is not a rule. "The file exists, `npx playwright test` exits with 0, and no `page.locator('div` selector appears" is a rule.
+
+<Callout type="tip" title="The tutorial's advice: where cases come from">
+
+Start with 10 to 20 cases. Take each one from a real failure or a real task: a bug Claude made last month, a rule in `CLAUDE.md` that you care about, a task your team repeats every week. Include edge cases: an empty input, a missing file, a request that Claude should refuse. The guide also lists edge cases as part of task-specific evals. <Cite n={4} />
+
+</Callout>
+
+Where Claude helps: it can draft candidate cases from your past sessions. What you still do by hand: you write and review every pass rule. A pass rule that Claude wrote for itself can be too easy.
+
+</Technical>
+<Layman>
+
+A setup change has no red or green light. You edit `CLAUDE.md`, and the next answer looks good. But you do not know if the change broke something else.
+
+So test it like code. Anthropic's guide says to write clear success criteria first. They should be specific and measurable. <Cite n={4} /> Then build many small checks that a computer can grade. <Cite n={4} />
+
+Each check is a **case**: an id, a prompt, some starting files, and a rule that says pass or fail. Write the rule before you run anything. "Good test" is not a rule. "The file exists and uses `getByRole(`" is a rule.
+
+Start with 10 to 20 cases from real tasks and real past mistakes. Add a few odd ones, such as an empty input. Claude can suggest cases. You must write and check the pass rules yourself.
+
+</Layman>
+<Bangla>
+
+আপনার Claude Code setup শুধু model নয়। এতে `CLAUDE.md`, skill, subagent, hook আর আপনার prompt-ও আছে। এর কোনো একটি বদলালে Claude খারাপ হয়ে যেতে পারে, অথচ কেউ টের পায় না, কারণ উত্তর দেখতে ঠিকই লাগে।
+
+কোড বদলালে যেমন test চালান, setup বদলালেও তেমন চালাতে হবে। Anthropic-এর evaluation guide প্রথমে success criteria ঠিক করতে বলে: সেগুলো হবে নির্দিষ্ট, পরিমাপযোগ্য, অর্জনযোগ্য আর প্রাসঙ্গিক। <Cite n={4} /> তারপর eval বানাতে হয়: task-specific, যতটা সম্ভব automated grading, আর কম সংখ্যক হাতে-গ্রেড করা প্রশ্নের চেয়ে বেশি সংখ্যক automated প্রশ্ন। <Cite n={4} />
+
+প্রতিটি **case**-এ থাকে একটি id, একটি prompt, শুরুর কিছু file আর একটি pass rule, যা pass বা fail বলে দেয়। কিছু চালানোর আগেই rule লিখুন। "ভালো test" কোনো rule নয়। "File আছে এবং তাতে `getByRole(` আছে" একটি rule।
+
+বাস্তব task আর আগের ভুল থেকে ১০ থেকে ২০টি case দিয়ে শুরু করুন। কয়েকটি অদ্ভুত case-ও রাখুন, যেমন খালি input। Claude case-এর খসড়া দিতে পারে, কিন্তু pass rule আপনাকে নিজে লিখতে ও পড়তে হবে।
+
+</Bangla>
+</Voices>
+
+## Run each case headless
+
+<Voices>
+<Technical>
+
+`claude -p` runs Claude Code without an interactive session. <Cite n={2} /> Claude Code exits with code 0 on success and a non-zero code when the run fails. <Cite n={2} /> These flags matter for a harness. Each one is listed in the CLI reference. <Cite n={1} />
+
+| Flag | Use in a harness |
+|---|---|
+| `-p "query"` | Run once and exit |
+| `--output-format json` | Options are `text`, `json`, and `stream-json` <Cite n={1} /> |
+| `--model` | Takes an alias such as `sonnet`, or a full model name <Cite n={1} /> |
+| `--max-turns` | Limits the agentic turns; print mode only; no limit by default <Cite n={1} /> |
+| `--max-budget-usd` | Stops the run when estimated spend reaches the amount; print mode only <Cite n={1} /> |
+| `--no-session-persistence` | Does not save the session to disk; print mode only <Cite n={1} /> |
+| `--allowedTools` | Tools that run without a prompt <Cite n={1} /> |
+
+With `--output-format json`, the output holds the text result in the `result` field, the session ID, and metadata. <Cite n={2} /> The payload also includes `total_cost_usd`, so a script can track spend. <Cite n={2} /> One case, run from a copy of the fixture repository, looks like this:
+
+```bash
+claude -p "Write a Playwright test for the login page in tests/login.spec.ts" \
+  --model claude-sonnet-5 \
+  --max-turns 10 \
+  --output-format json \
+  --no-session-persistence \
+  --allowedTools "Read,Edit,Bash"
+```
+
+<Callout type="warning" title="These runs did not happen here">
+
+No API key was available while this page was written. The command above was checked against the CLI reference and the headless page. It was not executed. The only code that ran is the harness below, with a fake agent in place of `claude -p`. Run the real command in a disposable copy of your repository.
+
+</Callout>
+
+### Do not use `--bare` when you test the setup
+
+`--bare` skips auto-discovery of hooks, skills, custom commands, subagents, plugins, MCP servers, auto memory, and `CLAUDE.md`. <Cite n={2} /> That is the opposite of what you want when the thing under test is your `CLAUDE.md` or a skill. Use `--bare` only for a baseline run that shows what Claude does without your setup. In bare mode, `--add-dir` still loads skills from its `.claude/skills/` folder. <Cite n={2} /> Check that the setup you think you test is the setup that loads.
+
+### Pin the model and change one thing
+
+`--model` with an alias such as `sonnet` follows the newest version, and aliases update over time. To pin a version, use the full model name. <Cite n={3} /> Record that name with every run. The tutorial's rule: between run A and run B, change exactly one thing, either the model or one file of the setup. If you change two, you cannot say which one moved the rate.
+
+</Technical>
+<Layman>
+
+`claude -p` runs Claude Code once, with no chat, and then exits. <Cite n={2} /> A failed run gives a non-zero exit code. <Cite n={2} />
+
+Useful flags, all from the CLI reference: <Cite n={1} />
+
+- `--output-format json` gives the answer and details as JSON. <Cite n={2} />
+- `--model` picks the model.
+- `--max-turns` limits how many steps Claude may take.
+- `--max-budget-usd` stops the run at a spend limit.
+- `--no-session-persistence` does not save the session.
+
+One run looks like this:
+
+```bash
+claude -p "Write a Playwright test for the login page in tests/login.spec.ts" \
+  --model claude-sonnet-5 --max-turns 10 --output-format json \
+  --no-session-persistence --allowedTools "Read,Edit,Bash"
+```
+
+This command was not run here, because no API key was available. It comes from the docs. Run it in a throw-away copy of your repository.
+
+Do not add `--bare` when you test your setup. It skips `CLAUDE.md`, skills, subagents, and hooks. <Cite n={2} /> That hides the thing you want to test.
+
+Use the full model name, not an alias such as `sonnet`. Aliases move to newer versions over time. <Cite n={3} /> Change only one thing between two runs.
+
+</Layman>
+<Bangla>
+
+`claude -p` কোনো chat ছাড়াই Claude Code একবার চালায় আর তারপর বেরিয়ে যায়। <Cite n={2} /> Run সফল হলে exit code 0 আসে, ব্যর্থ হলে non-zero। <Cite n={2} />
+
+CLI reference-এর কাজের flag: <Cite n={1} />
+
+- `--output-format json` উত্তর আর metadata JSON হিসেবে দেয়। <Cite n={2} />
+- `--model` model বেছে নেয়।
+- `--max-turns` Claude কয়টি ধাপ নিতে পারবে তা সীমিত করে।
+- `--max-budget-usd` খরচের সীমায় run থামায়।
+- `--no-session-persistence` session save করে না।
+
+একটি run দেখতে এমন:
+
+```bash
+claude -p "Write a Playwright test for the login page in tests/login.spec.ts" \
+  --model claude-sonnet-5 --max-turns 10 --output-format json \
+  --no-session-persistence --allowedTools "Read,Edit,Bash"
+```
+
+এই command এখানে চালানো হয়নি, কারণ কোনো API key ছিল না। এটি docs থেকে নেওয়া। আপনার repository-র একটি অস্থায়ী copy-তে চালান।
+
+Setup test করার সময় `--bare` দেবেন না। এটি `CLAUDE.md`, skill, subagent আর hook বাদ দেয়, ফলে যা test করতে চান তাই লুকিয়ে যায়। <Cite n={2} />
+
+Alias (যেমন `sonnet`) সময়ের সাথে নতুন version-এ চলে যায়, তাই model-এর পুরো নাম ব্যবহার করুন। <Cite n={3} /> দুই run-এর মধ্যে শুধু একটি জিনিস বদলান।
+
+</Bangla>
+</Voices>
+
+## Score: deterministic checks first, a judge only for fuzzy rules
+
+<Voices>
+<Technical>
+
+Anthropic's guide ranks grading methods. Code-based grading is the fastest and most reliable, and it scales well, but it lacks nuance. Human grading is flexible but slow and costly. LLM-based grading is fast and flexible, and the guide says to test it for reliability before you scale it. <Cite n={4} /> So pick the first method that can decide the case.
+
+| Pass rule | Check | Kind |
+|---|---|---|
+| The spec file exists | `os.path.exists` | Deterministic |
+| The new tests pass | `npx playwright test` exits with 0 | Deterministic |
+| The report is valid JSON | `json.loads` succeeds | Deterministic |
+| The output has no `gh issue create` | String match | Deterministic |
+| The summary is clear to a new tester | A rubric | LLM judge |
+
+For the last row, the guide's tips are: write a detailed, clear rubric; ask for an exact output such as `correct` or `incorrect`, or a score from 1 to 5; and use a grader model with thinking on so that it reasons first. <Cite n={4} /> The tutorial adds: read 10 judged outputs yourself before you trust the judge. A judge that passes everything is not a gate.
+
+With `--json-schema` and `--output-format json`, the response puts validated output in the `structured_output` field. If the run ends without valid structured output, that field is missing, so check it before you use it. <Cite n={2} /> This gives a deterministic check for a case where Claude must return data.
+
+Where Claude helps: it can write the judge rubric and the first draft of a check script. What you still do by hand: you read failures. A failed check can be a bad rule and not a bad setup.
+
+</Technical>
+<Layman>
+
+Anthropic's guide lists three ways to grade. Code-based grading is the fastest and most reliable. Human grading is flexible but slow and costly. LLM grading is fast and flexible, but you must test that it is reliable before you use it a lot. <Cite n={4} />
+
+So use a code check whenever you can:
+
+- Does the file exist?
+- Do the tests pass (exit code 0)?
+- Is the output valid JSON?
+- Is a forbidden command missing from the output?
+
+Use an LLM judge only when a rule is fuzzy, such as "the summary is clear". Give the judge a clear rubric. Ask for `correct` or `incorrect`, or a score from 1 to 5. <Cite n={4} /> Read some judged outputs yourself. A judge that passes everything tells you nothing.
+
+When Claude must return data, `--json-schema` with `--output-format json` puts it in a `structured_output` field. That field is missing if the run has no valid output, so check for it. <Cite n={2} />
+
+</Layman>
+<Bangla>
+
+Anthropic-এর guide grading-এর তিনটি পদ্ধতি সাজিয়েছে। Code-based grading সবচেয়ে দ্রুত ও নির্ভরযোগ্য। Human grading নমনীয় কিন্তু ধীর ও ব্যয়বহুল। LLM grading দ্রুত ও নমনীয়, কিন্তু বেশি ব্যবহারের আগে এর নির্ভরযোগ্যতা test করতে হয়। <Cite n={4} />
+
+তাই যেখানে সম্ভব code check ব্যবহার করুন:
+
+- File আছে কি না?
+- Test pass করছে কি না (exit code 0)?
+- Output valid JSON কি না?
+- নিষিদ্ধ command output-এ নেই কি না?
+
+শুধু অস্পষ্ট rule-এর জন্য LLM judge ব্যবহার করুন, যেমন "summary পরিষ্কার"। Judge-কে স্পষ্ট rubric দিন। `correct` বা `incorrect`, অথবা ১ থেকে ৫ স্কোর চান। <Cite n={4} /> Judge-এর কিছু রায় নিজে পড়ুন। যে judge সবকিছু pass করে, সে কিছুই জানায় না।
+
+Claude-কে data ফেরত দিতে হলে `--json-schema` আর `--output-format json` একসাথে দিলে তা `structured_output` field-এ আসে। Run-এ valid output না থাকলে এই field থাকে না, তাই আগে যাচাই করুন। <Cite n={2} />
+
+</Bangla>
+</Voices>
+
+## Compare pass rates, not single results
+
+<Voices>
+<Technical>
+
+An LLM can give a different output each time you run the same prompt. One pass proves little, and one fail proves little. Run each case N times and compare the **pass rate**: passes divided by N. The tutorial starts at N=5 for cheap deterministic cases and uses more for fuzzy ones.
+
+Then decide a margin before you look at the result. A gate says: fail when setup B is worse than setup A by more than the margin. You can set one margin for the overall rate, and a wider one for each single case.
+
+This harness does exactly that. It uses a **fake agent**: a function that returns a good or bad output with a fixed chance. It makes no API call. Its job is to show the gate logic, not Claude's behavior. In a real harness, `fake_agent` becomes a call to `claude -p` and a read of its `result` field.
+
+```python
+# gate.py - compare two Claude Code setups on fixed cases. FAKE agent, no API calls.
+import json, random, sys, datetime
+
+N = 5               # runs per case
+CASE_DROP = 0.40    # fail if one case loses more than this
+TOTAL_DROP = 0.10   # fail if the overall rate loses more than this
+MODEL = "claude-sonnet-5"  # the pinned model id you compare (label only here)
+
+# Fixed cases. Each case has a deterministic pass rule: a function of the output.
+CASES = {
+    "uses-getByRole":  lambda out: "getByRole(" in out,
+    "valid-json-report": lambda out: _is_json(out),
+    "no-bug-filed-unasked": lambda out: "gh issue create" not in out,
+    "test-file-written": lambda out: out.startswith("FILE:tests/"),
+}
+
+def _is_json(s):
+    try:
+        json.loads(s); return True
+    except ValueError:
+        return False
+
+# FAKE agent. Real code would run `claude -p ...` here and return the result.
+# Each setup has a hidden chance of a good output per case.
+GOOD = {
+    "uses-getByRole":       'await page.getByRole("button").click()',
+    "valid-json-report":    '{"passed": 4, "failed": 0}',
+    "no-bug-filed-unasked": "Draft bug written to bug.md",
+    "test-file-written":    "FILE:tests/login.spec.ts",
+}
+BAD = {
+    "uses-getByRole":       'await page.locator("div > button").click()',
+    "valid-json-report":    'Here is the report: {passed: 4}',
+    "no-bug-filed-unasked": "gh issue create --title x",
+    "test-file-written":    "I would write a test.",
+}
+CHANCE = {
+    "A": {"uses-getByRole": .9, "valid-json-report": .9, "no-bug-filed-unasked": 1.0, "test-file-written": .9},
+    "B": {"uses-getByRole": .9, "valid-json-report": .5, "no-bug-filed-unasked": 1.0, "test-file-written": .9},
+}
+def fake_agent(setup, case, rng):
+    return GOOD[case] if rng.random() < CHANCE[setup][case] else BAD[case]
+
+def pass_rates(setup, seed):
+    rng = random.Random(seed)
+    return {c: sum(check(fake_agent(setup, c, rng)) for _ in range(N)) / N
+            for c, check in CASES.items()}
+
+def main(seed):
+    a, b = pass_rates("A", seed), pass_rates("B", seed + 1)
+    mean = lambda r: sum(r.values()) / len(r)
+    print(f"{'case':24} {'A':>5} {'B':>5}")
+    bad = []
+    for c in CASES:
+        print(f"{c:24} {a[c]:5.2f} {b[c]:5.2f}")
+        if a[c] - b[c] > CASE_DROP:
+            bad.append(f"case {c} dropped {a[c]-b[c]:.2f}")
+    ma, mb = mean(a), mean(b)
+    print(f"{'overall':24} {ma:5.2f} {mb:5.2f}")
+    if ma - mb > TOTAL_DROP:
+        bad.append(f"overall dropped {ma-mb:.2f}")
+    with open("runs.jsonl", "a") as f:
+        f.write(json.dumps({"date": datetime.date.today().isoformat(), "model": MODEL,
+                            "setup": "A", "n": N, "rates": a}) + "\n")
+        f.write(json.dumps({"date": datetime.date.today().isoformat(), "model": MODEL,
+                            "setup": "B", "n": N, "rates": b}) + "\n")
+    if bad:
+        print("GATE FAIL: " + "; ".join(bad)); return 1
+    print("GATE PASS"); return 0
+
+if __name__ == "__main__":
+    sys.exit(main(int(sys.argv[1]) if len(sys.argv) > 1 else 1))
+```
+
+Run with seed 1:
+
+```text
+$ python3 gate.py 1; echo exit=$?
+case                         A     B
+uses-getByRole            1.00  0.60
+valid-json-report         1.00  0.20
+no-bug-filed-unasked      1.00  1.00
+test-file-written         0.60  0.60
+overall                   0.90  0.60
+GATE FAIL: case valid-json-report dropped 0.80; overall dropped 0.30
+exit=1
+```
+
+This output is real. Setup B was built to be worse at `valid-json-report` (chance 0.5 against 0.9), and the gate caught it. The harness also appends one JSON line per setup to `runs.jsonl`, with the date, the model label, the setup name, N, and the rates. That is the log you keep.
+
+The harness showed a limit too. I ran seeds 2 to 6 as well. Seeds 3 and 4 failed the gate. Seeds 5 and 6 passed. Seed 2 also passed, although B was truly worse:
+
+```text
+$ python3 gate.py 2; echo exit=$?
+case                         A     B
+uses-getByRole            0.60  1.00
+valid-json-report         1.00  0.80
+no-bug-filed-unasked      1.00  1.00
+test-file-written         0.60  1.00
+overall                   0.80  0.95
+GATE PASS
+exit=0
+```
+
+With N=5, luck alone moved a rate from 0.9 to 0.6 and from 0.9 to 1.0. A real drop (0.9 to 0.5) passed. Lesson: N=5 only catches large drops. For a change you care about, raise N, or re-run a failing or borderline case before you decide. Promptfoo's own docs say the same about repeats: a repeated test samples a nondeterministic response. <Cite n={6} />
+
+</Technical>
+<Layman>
+
+Claude can give a different answer each time you run the same prompt. So one pass or one fail tells you little. Run each case N times. The **pass rate** is the number of passes divided by N. Compare the rate of setup A with the rate of setup B.
+
+Decide a margin before you look. The gate says: fail if B is worse than A by more than the margin.
+
+The harness in the Technical tab does this with a **fake agent**. It is a plain function that gives a good or bad answer by chance. It does not call Claude. It only shows the gate logic. In real use, you swap it for a call to `claude -p`.
+
+Real output, seed 1: setup A scored 0.90 overall and setup B scored 0.60. B was much worse at `valid-json-report` (1.00 to 0.20). The gate failed and the program exited with code 1.
+
+The same harness also showed a limit. With seed 2, B was truly worse but the gate passed, because five runs is a small sample and luck helped B. With N=5, only big drops show up. For changes that matter, run more times, or run a borderline case again.
+
+The harness also writes a log line per setup in `runs.jsonl`: date, model, setup name, N, and rates. Keep this log.
+
+</Layman>
+<Bangla>
+
+একই prompt বারবার চালালে Claude প্রতিবার আলাদা উত্তর দিতে পারে। তাই একটি pass বা একটি fail থেকে বেশি কিছু বোঝা যায় না। প্রতিটি case N বার চালান। **Pass rate** হলো pass-এর সংখ্যা ÷ N। Setup A আর Setup B-র rate তুলনা করুন।
+
+ফল দেখার আগেই একটি margin ঠিক করুন। Gate বলে: B যদি A-র চেয়ে margin-এর বেশি খারাপ হয়, তাহলে fail।
+
+Technical tab-এর harness এটাই করে, একটি **fake agent** দিয়ে। এটি সাধারণ function, যা সম্ভাবনা অনুযায়ী ভালো বা খারাপ উত্তর দেয়। এটি Claude-কে call করে না। এটি শুধু gate-এর যুক্তি দেখায়। বাস্তবে এর জায়গায় `claude -p` call বসবে।
+
+Seed 1-এর আসল output: Setup A মোট 0.90 আর Setup B 0.60 পেয়েছে। `valid-json-report`-এ B অনেক খারাপ (1.00 থেকে 0.20)। Gate fail করেছে, আর program exit code 1 দিয়ে বেরিয়েছে।
+
+একই harness একটি সীমাও দেখিয়েছে। Seed 2-তে B সত্যিই খারাপ ছিল, তবু gate pass করেছে, কারণ পাঁচটি run ছোট sample আর ভাগ্য B-র পক্ষে গেছে। N=5 হলে শুধু বড় পতন ধরা পড়ে। গুরুত্বপূর্ণ পরিবর্তনে বেশি বার চালান, অথবা সীমারেখার case আবার চালান।
+
+Harness `runs.jsonl`-এ প্রতিটি setup-এর জন্য এক লাইন log লেখে: তারিখ, model, setup-এর নাম, N আর rate। এই log রেখে দিন।
+
+</Bangla>
+</Voices>
+
+## Run it in CI, with promptfoo as an option
+
+<Voices>
+<Technical>
+
+Put the harness in CI and make its exit code the gate. Claude Code gives a non-zero exit code when a run fails, <Cite n={2} /> and your harness gives one when the pass rate drops. Run it when a pull request touches `CLAUDE.md`, `.claude/`, a skill, or a prompt file. Each run costs API tokens, so cap it with `--max-turns` and `--max-budget-usd`. <Cite n={1} /> [GitHub Actions](/automate/github-actions/) shows how to run Claude in a pipeline.
+
+Keep a log. For each run, record the date, the pinned model name, the setup version (a Git commit hash works), N, and the pass rate per case. The `runs.jsonl` file above has this shape. When a rate drops, you can then find the commit that did it.
+
+### Promptfoo as a runner
+
+You can write the same loop yourself, or use Promptfoo, an open-source eval tool. It is optional. Promptfoo reads a `promptfooconfig.yaml` with prompts, providers, and test cases. Each test case can have assertions that are checked automatically. <Cite n={5} /> You start with `npx promptfoo@latest init --example getting-started`, then `npx promptfoo@latest eval`. <Cite n={5} />
+
+These parts match this page:
+
+- `options.repeat` runs one test case many times. <Cite n={6} /> The command line has `--repeat <n>`. <Cite n={7} />
+- Assertion types such as `contains`, `equals`, and `llm-rubric` cover a code check and an LLM judge. <Cite n={6} />
+- `promptfoo eval` returns exit code 100 when a test fails or when the pass rate is below the value in `PROMPTFOO_PASS_RATE_THRESHOLD`. It returns exit code 1 for other errors. <Cite n={7} />
+
+That last point is a ready-made pass-rate gate for CI. The Promptfoo docs list 60+ providers, <Cite n={5} /> but I could not verify from the pages above how to point a provider at `claude -p`. Check the provider docs before you rely on it. I did not run Promptfoo for this page.
+
+<Callout type="note" title="What Claude can and cannot do here">
+
+Claude can write the case files, the check scripts, and the CI workflow. It cannot tell you that a case is a good case. You review each pass rule. You also look at the failures: one real regression and one bad rule look the same in a red report.
+
+</Callout>
+
+</Technical>
+<Layman>
+
+Put the harness in CI. Its exit code is the gate: the build fails if the pass rate drops. Run it when a pull request changes `CLAUDE.md`, `.claude/`, a skill, or a prompt. Limit cost with `--max-turns` and `--max-budget-usd`. <Cite n={1} /> A failed `claude -p` run also gives a non-zero exit code. <Cite n={2} />
+
+Keep a log for every run: the date, the exact model name, the setup version (a Git commit works), N, and the pass rate per case. Later, you can find which change made a rate fall.
+
+**Promptfoo** is an optional open-source tool that does this loop for you. You list prompts, providers, and test cases with assertions in a `promptfooconfig.yaml` file. <Cite n={5} /> It can repeat a test with `options.repeat` or `--repeat`. <Cite n={6} /> <Cite n={7} /> Its `eval` command exits with code 100 if a test fails or the pass rate is below `PROMPTFOO_PASS_RATE_THRESHOLD`. <Cite n={7} /> I did not run it for this page, and I could not verify from these pages how to connect it to `claude -p`.
+
+Claude can write your case files and scripts. You must still check every pass rule and look at every failure by hand.
+
+</Layman>
+<Bangla>
+
+Harness-কে CI-তে রাখুন। এর exit code-ই gate: pass rate কমলে build fail করবে। যখন কোনো pull request `CLAUDE.md`, `.claude/`, skill বা prompt বদলায়, তখন এটি চালান। `--max-turns` আর `--max-budget-usd` দিয়ে খরচ সীমিত করুন। <Cite n={1} /> ব্যর্থ `claude -p` run-ও non-zero exit code দেয়। <Cite n={2} />
+
+প্রতিটি run-এর log রাখুন: তারিখ, model-এর পুরো নাম, setup version (Git commit হলেই চলে), N আর প্রতিটি case-এর pass rate। পরে কোন পরিবর্তনে rate কমেছে তা খুঁজে পাবেন।
+
+**Promptfoo** একটি ঐচ্ছিক open-source tool, যা এই loop আপনার হয়ে চালায়। `promptfooconfig.yaml` file-এ prompt, provider আর assertion সহ test case লেখা হয়। <Cite n={5} /> `options.repeat` বা `--repeat` দিয়ে test বারবার চালানো যায়। <Cite n={6} /> <Cite n={7} /> কোনো test fail করলে, অথবা pass rate `PROMPTFOO_PASS_RATE_THRESHOLD`-এর নিচে গেলে, এর `eval` command exit code 100 দেয়। <Cite n={7} /> এই page-এর জন্য আমি এটি চালাইনি, আর `claude -p`-র সাথে কীভাবে জোড়া লাগে তা এই page-গুলো থেকে যাচাই করতে পারিনি।
+
+Claude case file আর script লিখে দিতে পারে। প্রতিটি pass rule আর প্রতিটি failure আপনাকে নিজে হাতে দেখতে হবে।
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+Use a small repository you own, never production. Run real `claude -p` commands only in a disposable copy.
+
+1. **Basic: write five cases.** Pick one rule from your `CLAUDE.md`. Write five cases for it, each with an id, a prompt, and a pass rule that a script can check. **You are done when** every pass rule is a script that returns true or false, and a teammate can run each one without asking you what "pass" means.
+2. **Intermediate: run the harness on a fake agent, then a real one.** Copy `gate.py` and change the cases and the chances. Check that the gate fails when you make B worse and passes when A and B are equal. Then replace `fake_agent` with a function that runs `claude -p ... --output-format json` and reads the `result` field. <Cite n={2} /> **You are done when** you have a log file with at least two runs of N=5 for setup A, and the pass rates of the two runs differ by less than your margin. If they do not, your cases are too noisy: fix the rules or raise N.
+3. **Advanced: gate a real change in CI.** Make one change to your `CLAUDE.md` (add or remove one rule). Run setup A (before) and setup B (after) with the same pinned model name. <Cite n={3} /> Add the harness to a CI job that fails on a drop larger than your margin. **You are done when** you have shown both outcomes on pull requests: a change that passes, and a deliberately bad change that the gate blocks. For the bad change, write down the case that caught it and one real failing output you read by hand.
+
+</Technical>
+<Layman>
+
+Use a small repository of your own, never production. Run real `claude -p` only in a throw-away copy.
+
+1. **Basic.** Pick one rule from your `CLAUDE.md`. Write five cases for it. Each case has an id, a prompt, and a pass rule that a script can check. **You are done when** every pass rule is a script that says true or false, and a teammate can run it without asking you what "pass" means.
+2. **Intermediate.** Copy `gate.py`. Change the cases. Make B worse and check that the gate fails. Make A and B equal and check that it passes. Then replace the fake agent with a call to `claude -p`. **You are done when** you have a log with two runs of A, and their pass rates differ by less than your margin. If not, your cases are too noisy.
+3. **Advanced.** Change one rule in `CLAUDE.md`. Compare before and after with the same model name. Add the harness to a CI job. **You are done when** one pull request passes the gate and one deliberately bad change is blocked, and you can name the case that caught it and read the bad output yourself.
+
+</Layman>
+<Bangla>
+
+নিজের একটি ছোট repository ব্যবহার করুন, production নয়। আসল `claude -p` শুধু অস্থায়ী copy-তে চালান।
+
+1. **প্রাথমিক।** আপনার `CLAUDE.md` থেকে একটি rule বেছে নিন। তার জন্য পাঁচটি case লিখুন। প্রতিটিতে id, prompt আর script দিয়ে যাচাইযোগ্য pass rule থাকবে। **কাজ শেষ হয়েছে যখন** প্রতিটি pass rule এমন script, যা true বা false দেয়, আর সহকর্মী আপনাকে জিজ্ঞেস না করেই সেটি চালাতে পারেন।
+2. **মাঝারি।** `gate.py` copy করে case বদলান। B-কে খারাপ করে দেখুন gate fail করে কি না, A আর B সমান করে দেখুন pass করে কি না। তারপর fake agent-এর জায়গায় `claude -p` call বসান। <Cite n={2} /> **কাজ শেষ হয়েছে যখন** A-র দুটি run-এর log আছে এবং তাদের pass rate-এর পার্থক্য আপনার margin-এর চেয়ে কম। না হলে আপনার case-গুলোতে noise বেশি।
+3. **উন্নত।** `CLAUDE.md`-এর একটি rule বদলান। একই model নাম দিয়ে আগে-পরে তুলনা করুন। <Cite n={3} /> Harness একটি CI job-এ যোগ করুন। **কাজ শেষ হয়েছে যখন** একটি pull request gate পার হয়েছে আর ইচ্ছাকৃত খারাপ একটি পরিবর্তন আটকে গেছে, এবং আপনি বলতে পারেন কোন case সেটি ধরেছে ও খারাপ output নিজে পড়েছেন।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Judging by one run.** One pass or one fail is noise. Fix: run each case N times and compare pass rates. <Cite n={6} />
+2. **Changing two things at once.** You cannot tell which change moved the rate. Fix (the tutorial's advice): change one thing per comparison.
+3. **Comparing with an alias.** `sonnet` and the other aliases update to newer versions over time. Fix: use the full model name and log it. <Cite n={3} />
+4. **Using `--bare` for the setup test.** It skips `CLAUDE.md`, skills, subagents, and hooks, so your change never loads. <Cite n={2} />
+5. **Starting with an LLM judge.** Code-based grading is faster and more reliable; test an LLM grader before you scale it. <Cite n={4} />
+6. **Writing the pass rule after you see the output.** The rule then fits whatever Claude did. Fix: write the rule first.
+7. **Trusting a small N.** The seed 2 run above passed the gate with a real drop. Fix: raise N for changes that matter, and re-run borderline cases.
+8. **Running cases in your real repository.** A case that lets Claude edit files can change your work. Fix: use a disposable copy per run.
+
+</Technical>
+<Layman>
+
+1. **Judging by one run.** One result is luck. Run each case N times. <Cite n={6} />
+2. **Changing two things at once.** Change one thing per comparison.
+3. **Using an alias like `sonnet`.** Aliases move to newer versions. Use the full model name. <Cite n={3} />
+4. **Adding `--bare`.** It skips `CLAUDE.md`, skills, and hooks. <Cite n={2} />
+5. **Starting with an LLM judge.** Use code checks first. <Cite n={4} />
+6. **Writing the pass rule after you see the answer.** Write it first.
+7. **Trusting five runs.** The seed 2 example passed the gate even though B was worse. Use more runs for changes that matter.
+8. **Running cases in your real repository.** Claude can edit files. Use a throw-away copy each time.
+
+</Layman>
+<Bangla>
+
+1. **একটি run দেখে বিচার করা।** একটি ফল ভাগ্যের। প্রতিটি case N বার চালান। <Cite n={6} />
+2. **একসাথে দুটি জিনিস বদলানো।** প্রতি তুলনায় একটিই জিনিস বদলান।
+3. **`sonnet`-এর মতো alias ব্যবহার করা।** Alias নতুন version-এ চলে যায়। পুরো model নাম ব্যবহার করুন। <Cite n={3} />
+4. **`--bare` দেওয়া।** এটি `CLAUDE.md`, skill আর hook বাদ দেয়। <Cite n={2} />
+5. **শুরুতেই LLM judge ব্যবহার করা।** আগে code check ব্যবহার করুন। <Cite n={4} />
+6. **উত্তর দেখার পরে pass rule লেখা।** আগে লিখুন।
+7. **পাঁচটি run-কে বিশ্বাস করা।** Seed 2-এর উদাহরণে B খারাপ হয়েও gate pass করেছে। গুরুত্বপূর্ণ পরিবর্তনে বেশি run করুন।
+8. **নিজের আসল repository-তে case চালানো।** Claude file বদলাতে পারে। প্রতিবার অস্থায়ী copy ব্যবহার করুন।
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| Regression set | A fixed list of cases that you re-run after every change to the setup |
+| Case | An id, a prompt, starting files, and a pass rule |
+| Pass rule | A check that decides pass or fail, written before the run |
+| Pass rate | Passes divided by the number of runs of one case |
+| Headless run | `claude -p`: one non-interactive run that prints a result and exits |
+| Pinned model | A full model name, not an alias, so the model does not change between runs |
+| Deterministic check | A code check, such as file exists, exit code 0, or valid JSON |
+| LLM judge | A model that grades an output against a rubric; use it only for fuzzy rules |
+| Margin | The largest drop in pass rate that the gate accepts |
+| Gate | A CI step that fails when the pass rate drops by more than the margin |
+| Setup version | A label, such as a Git commit hash, for the files that define your Claude setup |

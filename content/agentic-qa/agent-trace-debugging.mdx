@@ -1,0 +1,563 @@
+export const metadata = {
+  title: 'Debugging an Agent with Traces',
+  description: 'Open a trace of a failed agent run in Langfuse or LangSmith, read the spans, and find the step that went wrong.',
+}
+
+export const page = {
+  updated: '2026-12-02',
+  sources: [
+    { title: 'Semantic conventions for generative AI tool execution', publisher: 'OpenTelemetry (semantic-conventions-genai repository)', url: 'https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/execute-tool.md', accessed: '2026-12-02' },
+    { title: 'Semantic conventions for generative AI agent spans', publisher: 'OpenTelemetry (semantic-conventions-genai repository)', url: 'https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md', accessed: '2026-12-02' },
+    { title: 'Semantic conventions for generative AI client inference spans', publisher: 'OpenTelemetry (semantic-conventions-genai repository)', url: 'https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/client-inference.md', accessed: '2026-12-02' },
+    { title: 'Core Concepts (data model)', publisher: 'Langfuse', url: 'https://langfuse.com/docs/observability/data-model', accessed: '2026-12-02' },
+    { title: 'Instrumentation', publisher: 'Langfuse', url: 'https://langfuse.com/docs/observability/sdk/instrumentation', accessed: '2026-12-02' },
+    { title: 'Observation Types', publisher: 'Langfuse', url: 'https://langfuse.com/docs/observability/features/observation-types', accessed: '2026-12-02' },
+    { title: 'Langfuse SDKs overview', publisher: 'Langfuse', url: 'https://langfuse.com/docs/observability/sdk/overview', accessed: '2026-12-02' },
+    { title: 'Observability concepts', publisher: 'LangChain (LangSmith docs)', url: 'https://docs.langchain.com/langsmith/observability-concepts', accessed: '2026-12-02' },
+    { title: 'Run (span) data format', publisher: 'LangChain (LangSmith docs)', url: 'https://docs.langchain.com/langsmith/run-data-format', accessed: '2026-12-02' },
+    { title: 'Custom instrumentation', publisher: 'LangChain (LangSmith docs)', url: 'https://docs.langchain.com/langsmith/annotate-code', accessed: '2026-12-02' },
+    { title: 'Datasets (create items from production data)', publisher: 'Langfuse', url: 'https://langfuse.com/docs/evaluation/experiments/datasets', accessed: '2026-12-02' },
+    { title: 'Manage datasets programmatically', publisher: 'LangChain (LangSmith docs)', url: 'https://docs.langchain.com/langsmith/manage-datasets-programmatically', accessed: '2026-12-02' },
+  ],
+}
+
+# Debugging an Agent with Traces
+
+An agent run is a chain of model calls and tool calls. When the final answer is wrong, the answer alone does not say which step broke. A trace records every step with its inputs, outputs, timing, and errors. This page shows how to read a trace, how to find the failing step, and how to turn a bad trace into a regression test. It also shows where Claude helps and what you must still check by hand.
+
+<PageMeta />
+
+## What a trace holds
+
+<Voices>
+<Technical>
+
+- **Trace**: one request, for example one chatbot turn. In Langfuse, it is all observations with the same `trace_id`. <Cite n={4} />
+- **Span**: one step in the trace. Spans nest. Langfuse calls them observations. <Cite n={4} /> LangSmith calls them runs, like OpenTelemetry spans. <Cite n={8} />
+
+| Idea | Langfuse | LangSmith |
+|---|---|---|
+| Model call | `generation`, with `model`, `usage_details` (tokens), `cost_details` <Cite n={7} /> | run type `llm` <Cite n={9} /> |
+| Tool call | observation type `tool` <Cite n={6} /> | run type `tool` <Cite n={9} /> |
+| Agent | observation type `agent` or `chain` <Cite n={6} /> | no agent type in the list; `chain` is the closest <Cite n={9} /> |
+| Failure | the step carries the error | the `error` field <Cite n={9} /> |
+
+One LangSmith trace holds at most 25,000 runs. <Cite n={8} />
+
+<Callout type="note" title="The running example">
+
+A support agent, `support-bot`, answers "Where is order A-1001?". It plans with a model call, calls the tool `lookup_order`, and answers with a second model call. The tool times out. The agent hides the error and says the order shipped. Only the trace shows the cause.
+
+</Callout>
+
+For Phoenix or Langfuse setup, see the existing AI observability and production observability pages. This page starts after the data arrives.
+
+</Technical>
+<Layman>
+
+A **trace** is the full record of one agent run, from the question to the answer. Langfuse defines it as one request or operation. <Cite n={4} />
+
+A trace is made of **spans**, which are single steps. A step can be a model call or a tool call. Steps nest, like folders in folders. Langfuse calls a step an observation. <Cite n={4} /> LangSmith calls it a run. <Cite n={8} />
+
+Each step has a type. Langfuse has `generation` for model calls and `tool` for tool calls. <Cite n={6} /> LangSmith has `llm` and `tool`. <Cite n={9} /> A model call also shows the tokens it used. <Cite n={7} />
+
+Our example: a support agent is asked where order A-1001 is. Its tool times out. The agent hides that and says the order shipped. The user sees a wrong answer. Only the trace shows why.
+
+</Layman>
+<Bangla>
+
+**Trace** হলো একটি agent run-এর পূর্ণ record, প্রশ্ন থেকে উত্তর পর্যন্ত। Langfuse একে একটি request বা operation হিসেবে সংজ্ঞায়িত করে। <Cite n={4} />
+
+Trace তৈরি হয় **span** দিয়ে, অর্থাৎ ছোট ছোট ধাপ দিয়ে। ধাপ একটি model call বা tool call হতে পারে। ধাপগুলো একটির ভেতরে আরেকটি থাকে, folder-এর ভেতরে folder-এর মতো। Langfuse ধাপকে observation বলে। <Cite n={4} /> LangSmith একে run বলে। <Cite n={8} />
+
+প্রতিটি ধাপের একটি type আছে। Langfuse-এ model call-এর জন্য `generation` আর tool call-এর জন্য `tool`। <Cite n={6} /> LangSmith-এ `llm` আর `tool`। <Cite n={9} /> Model call কত token খরচ করল, তাও দেখা যায়। <Cite n={7} />
+
+আমাদের উদাহরণ: একটি support agent-কে জিজ্ঞেস করা হলো order A-1001 কোথায়। তার tool timeout করে। Agent তা লুকিয়ে বলে order পাঠানো হয়েছে। ব্যবহারকারী ভুল উত্তর পায়। কেন, তা শুধু trace-এ দেখা যায়।
+
+</Bangla>
+</Voices>
+
+## The OpenTelemetry GenAI names
+
+<Voices>
+<Technical>
+
+OpenTelemetry is the open standard under most tracing tools. Langfuse spans are OpenTelemetry spans. <Cite n={7} /> The GenAI conventions give agent spans shared attribute names, so one script can read traces from any tool.
+
+<Callout type="warning" title="Status: Development">
+
+The spans and `gen_ai.*` attributes on this page are in **Development** status in the pages I read. <Cite n={1} /> The opentelemetry.io pages now say the conventions moved to the `semantic-conventions-genai` repository. Names can change. Pin the version you use.
+
+</Callout>
+
+| Span | Name | Key attributes |
+|---|---|---|
+| Model call | `{gen_ai.operation.name} {gen_ai.request.model}` <Cite n={3} /> | `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` <Cite n={3} /> |
+| Tool call | `execute_tool {gen_ai.tool.name}` <Cite n={1} /> | `gen_ai.tool.name`, `gen_ai.tool.call.id` if the model gave one, `error.type` on failure <Cite n={1} /> |
+| Agent run | `invoke_agent {gen_ai.agent.name}` <Cite n={2} /> | `gen_ai.agent.name` <Cite n={2} /> |
+
+Each span also has the Required `gen_ai.operation.name`. For debugging:
+
+- A tool span SHOULD follow the OpenTelemetry error-recording rules, so a failure shows as an error status. <Cite n={1} />
+- `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` are **Opt-In**. <Cite n={1} /> A trace may lack them. Turn them on in test environments.
+
+</Technical>
+<Layman>
+
+OpenTelemetry is an open standard for traces. Langfuse spans are OpenTelemetry spans underneath. <Cite n={7} /> The GenAI conventions give every agent step the same attribute names. Then one script can read traces from many tools.
+
+These conventions are still in **Development** status. <Cite n={1} /> The old opentelemetry.io page now points to a GitHub repository, so the names can change.
+
+The names you need:
+
+- A model call is named like `chat fake-model` and has `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`. <Cite n={3} />
+- A tool call is named `execute_tool` plus the tool name, for example `execute_tool lookup_order`. <Cite n={1} />
+- An agent run is named `invoke_agent` plus the agent name. <Cite n={2} />
+- A failed step has an error status and an `error.type`. <Cite n={1} />
+
+The tool input and result (`gen_ai.tool.call.arguments`, `gen_ai.tool.call.result`) are opt-in. <Cite n={1} /> If your trace lacks them, turn them on in a test environment.
+
+</Layman>
+<Bangla>
+
+OpenTelemetry হলো trace-এর একটি open standard। Langfuse-এর span ভেতরে ভেতরে OpenTelemetry span। <Cite n={7} /> GenAI convention প্রতিটি agent ধাপকে একই attribute নাম দেয়। তাই একটি script অনেক tool-এর trace পড়তে পারে।
+
+এই convention-গুলো এখনও **Development** অবস্থায় আছে। <Cite n={1} /> opentelemetry.io-র পুরোনো page এখন একটি GitHub repository দেখায়, তাই নাম বদলাতে পারে।
+
+যে নামগুলো দরকার:
+
+- Model call-এর নাম `chat fake-model`-এর মতো, আর তাতে `gen_ai.usage.input_tokens` ও `gen_ai.usage.output_tokens` থাকে। <Cite n={3} />
+- Tool call-এর নাম `execute_tool` আর tool-এর নাম, যেমন `execute_tool lookup_order`। <Cite n={1} />
+- Agent run-এর নাম `invoke_agent` আর agent-এর নাম। <Cite n={2} />
+- Fail করা ধাপে error status আর `error.type` থাকে। <Cite n={1} />
+
+Tool-এর input ও result (`gen_ai.tool.call.arguments`, `gen_ai.tool.call.result`) opt-in। <Cite n={1} /> আপনার trace-এ না থাকলে test environment-এ চালু করুন।
+
+</Bangla>
+</Voices>
+
+## Send spans and read a failed trace in Langfuse or LangSmith
+
+<Voices>
+<Technical>
+
+These calls come from the official docs. I did not run them: I have no account.
+
+**Langfuse.** `@observe` records the inputs, outputs, timings, and errors of a function. `as_type` sets the observation type. Nested calls become nested observations. <Cite n={5} />
+
+For example, `@observe(as_type="tool")` on `lookup_order` and `@observe(as_type="generation")` on the model call. Call `langfuse.flush()` at the end of a short script. <Cite n={7} />
+
+**LangSmith.** `@traceable` makes a function a run. Nested calls become child runs. Use `run_type="llm"` for a model call, so the UI shows token counts. <Cite n={10} /> Use `run_type="tool"` for a tool. <Cite n={9} /> Tracing needs `LANGSMITH_TRACING=true` and an API key. <Cite n={10} />
+
+**Read a failed trace.**
+
+1. Read the tree from the root, in time order.
+2. Find the first step with an error. In LangSmith, read the `error` field. <Cite n={9} />
+3. Read that step's **input**. A wrong input is a fault one step earlier.
+4. Read the **output** of the step before it. It is the next step's input.
+5. On a model call, read the input tokens. They show how much context the model got.
+
+LangSmith names the trace view for debugging why one operation failed or ran slow. <Cite n={8} />
+
+</Technical>
+<Layman>
+
+I did not run these calls, because I have no account. They come from the official docs.
+
+In Langfuse, put `@observe` on a function. It records the inputs, outputs, timing, and errors. `as_type="tool"` marks a tool, and `as_type="generation"` marks a model call. <Cite n={5} /> Nested function calls become nested steps. <Cite n={5} /> In a short script, call `langfuse.flush()` before the script ends. <Cite n={7} />
+
+In LangSmith, put `@traceable` on a function. <Cite n={10} /> Use `run_type="tool"` for a tool. <Cite n={9} /> Use `run_type="llm"` for a model call, so the UI shows token counts. <Cite n={10} /> A failed run has an `error` message. <Cite n={9} />
+
+To read a failed trace:
+
+1. Open the trace and read the steps from the top.
+2. Find the first step with an error.
+3. Read what went into that step.
+4. Read what the step before it produced.
+5. For a model call, read the token counts.
+
+LangSmith says the trace view is for finding out why one operation failed or ran slow. <Cite n={8} />
+
+</Layman>
+<Bangla>
+
+আমার account নেই, তাই এই call-গুলো চালাইনি। এগুলো official docs থেকে নেওয়া।
+
+Langfuse-এ কোনো function-এ `@observe` দিন। এটি input, output, সময় আর error record করে। `as_type="tool"` tool চিহ্নিত করে, আর `as_type="generation"` model call চিহ্নিত করে। <Cite n={5} /> Function ভেতরে ভেতরে call করলে ধাপও nested হয়। <Cite n={5} /> ছোট script-এ শেষ হওয়ার আগে `langfuse.flush()` call করুন। <Cite n={7} />
+
+LangSmith-এ function-এ `@traceable` দিন। <Cite n={10} /> Tool-এর জন্য `run_type="tool"` দিন। <Cite n={9} /> Model call-এর জন্য `run_type="llm"` দিন, তাহলে UI token সংখ্যা দেখায়। <Cite n={10} /> Fail করা run-এ `error` message থাকে। <Cite n={9} />
+
+Fail করা trace পড়ার ধাপ:
+
+1. Trace খুলে ওপর থেকে ধাপগুলো পড়ুন।
+2. প্রথম error-যুক্ত ধাপ খুঁজুন।
+3. সেই ধাপে কী ঢুকেছে তা পড়ুন।
+4. তার আগের ধাপ কী বানিয়েছে তা পড়ুন।
+5. Model call হলে token সংখ্যা পড়ুন।
+
+LangSmith বলে, একটি operation কেন fail করল বা ধীর হলো তা খুঁজতে trace view ব্যবহার করতে হয়। <Cite n={8} />
+
+</Bangla>
+</Voices>
+
+## A method for finding the failing step
+
+<Voices>
+<Technical>
+
+A wrong answer rarely comes from the last step. Check in this order.
+
+1. **Compare with a passing trace** of the same question. The first step that differs is the first suspect.
+2. **Find the first wrong tool call.** Check name, arguments, and result of each tool span.
+3. **Check each span's input.** The step before the first wrong input made the error.
+4. **Check retries and loops.** The same tool with the same arguments many times is a loop.
+5. **Check token size.** Input tokens that grow on each step mean the context is filling up.
+6. **Do not trust the root status.** A child error does not make the parent fail.
+
+### Worked example: find the first error span
+
+I ran this with Python 3.14 and `opentelemetry-sdk` 1.45.3. It needs no network and no account. 
+
+```python
+# agent.py: a fake agent that emits GenAI-style spans and saves them to trace.json
+import json, sys
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
+FIXED = "fixed" in sys.argv
+exporter = InMemorySpanExporter()
+provider = TracerProvider()
+provider.add_span_processor(SimpleSpanProcessor(exporter))
+tracer = provider.get_tracer("fake-agent")
+
+def span(name, op, **attrs):
+    return tracer.start_as_current_span(name, attributes={"gen_ai.operation.name": op, **attrs})
+
+def lookup_order(order_id):
+    raise TimeoutError("order service did not answer in 2 s")  # injected error
+
+with span("invoke_agent support-bot", "invoke_agent", **{"gen_ai.agent.name": "support-bot"}) as root:
+    with span("chat fake-model", "chat", **{"gen_ai.request.model": "fake-model",
+              "gen_ai.usage.input_tokens": 120, "gen_ai.usage.output_tokens": 18}):
+        pass  # plan: call lookup_order
+    try:
+        with span("execute_tool lookup_order", "execute_tool", **{
+                "gen_ai.tool.name": "lookup_order", "gen_ai.tool.call.id": "call_001"}) as tool:
+            try:
+                lookup_order("A-1001")
+            except Exception as e:
+                tool.set_attribute("error.type", type(e).__name__)
+                raise
+    except TimeoutError:
+        pass  # BUG: the agent swallows the tool error
+    with span("chat fake-model", "chat", **{"gen_ai.request.model": "fake-model",
+              "gen_ai.usage.input_tokens": 150, "gen_ai.usage.output_tokens": 22}):
+        pass
+    # app.answer is our own attribute, not a GenAI convention
+    root.set_attribute("app.answer", "I could not check order A-1001." if FIXED
+                       else "Your order A-1001 shipped yesterday.")
+
+with open("trace-fixed.json" if FIXED else "trace.json", "w") as f:
+    json.dump([json.loads(s.to_json()) for s in exporter.get_finished_spans()], f)
+```
+
+This script finds the first error span:
+
+```python
+# find_failure.py: print the first span (by start time) with status ERROR
+import json
+spans = sorted(json.load(open("trace.json")), key=lambda s: s["start_time"])
+bad = next((s for s in spans if s["status"]["status_code"] == "ERROR"), None)
+if bad:
+    a = bad["attributes"]
+    print("first error span:", bad["name"])
+    print("  call id:", a.get("gen_ai.tool.call.id"), "| error.type:", a.get("error.type"))
+    print("  message:", bad["status"].get("description"))
+    print("  spans after it:", [s["name"] for s in spans if s["start_time"] > bad["start_time"]])
+```
+
+Real output of `python agent.py` and `python find_failure.py`:
+
+```text
+first error span: execute_tool lookup_order
+  call id: call_001 | error.type: TimeoutError
+  message: TimeoutError: order service did not answer in 2 s
+  spans after it: ['chat fake-model']
+```
+
+The failing step is the tool call. The model call after it wrote the made-up answer. The root status was `UNSET`, so a root check misses the failure.
+
+</Technical>
+<Layman>
+
+A wrong answer rarely comes from the last step. Use this order.
+
+1. **Compare with a good run.** Open a trace of the same question that worked. The first step that differs is your first suspect.
+2. **Find the first wrong tool call.** Check the tool name, the input, and the result of each tool step, in order.
+3. **Check what goes into each step.** The output of one step is the input of the next. Walk forward until the input first looks wrong.
+4. **Look for retries and loops.** The same tool called many times with the same input is a loop.
+5. **Check the token counts.** If the input tokens grow on every step, the context is filling up.
+6. **Do not trust the top status.** A run can end normally even when a step inside it failed.
+
+I ran a small example. A fake agent has four spans. The tool `lookup_order` always times out, and the agent hides the error. I saved the spans, then ran a script that finds the first span with an error status. It printed `first error span: execute_tool lookup_order` and `error.type: TimeoutError`. It also showed that a model call came after the error. That call produced the made-up answer. The top span `invoke_agent support-bot` had status `UNSET`, so checking only the top would miss the failure.
+
+You can see the full code in the English version of this section.
+
+</Layman>
+<Bangla>
+
+ভুল উত্তর সাধারণত শেষ ধাপ থেকে আসে না। এই ক্রমে দেখুন।
+
+1. **ভালো run-এর সাথে তুলনা করুন।** একই প্রশ্নে যে trace ঠিকঠাক চলেছে তা খুলুন। প্রথম যে ধাপটি আলাদা, সেটিই প্রথম সন্দেহ।
+2. **প্রথম ভুল tool call খুঁজুন।** প্রতিটি tool ধাপের নাম, input আর result ক্রমানুসারে দেখুন।
+3. **প্রতিটি ধাপের input দেখুন।** এক ধাপের output পরের ধাপের input। Input প্রথম যেখানে ভুল দেখায়, সেখান পর্যন্ত এগোন।
+4. **Retry আর loop খুঁজুন।** একই input দিয়ে একই tool বারবার call হলে সেটি loop।
+5. **Token সংখ্যা দেখুন।** প্রতি ধাপে input token বাড়লে context ভরে যাচ্ছে।
+6. **ওপরের status-কে বিশ্বাস করবেন না।** ভেতরের একটি ধাপ fail করলেও run স্বাভাবিকভাবে শেষ হতে পারে।
+
+আমি একটি ছোট উদাহরণ চালিয়েছি। একটি নকল agent-এর চারটি span। `lookup_order` tool সবসময় timeout করে, আর agent error লুকায়। Span সংরক্ষণ করে একটি script চালিয়েছি, যা প্রথম error-যুক্ত span খুঁজে। সে ছাপিয়েছে `first error span: execute_tool lookup_order` আর `error.type: TimeoutError`। সে আরও দেখিয়েছে, error-এর পরে একটি model call চলেছে। সেই call বানানো উত্তর দিয়েছে। ওপরের span `invoke_agent support-bot`-এর status ছিল `UNSET`, তাই শুধু ওপরটা দেখলে failure ধরা পড়ত না।
+
+পূর্ণ code ইংরেজি অংশে আছে।
+
+</Bangla>
+</Voices>
+
+## Turn a bad trace into a regression test
+
+<Voices>
+<Technical>
+
+1. Keep the user question from the root. A person writes the expected behavior.
+2. Check behavior, not exact words. "If a tool failed, the answer must say it could not check" survives rewording.
+3. Run it on the bad trace: it must fail. Fix the agent: it must pass.
+
+- **Langfuse**: select production traces where the application did not perform as expected, let an expert add the expected output, and test new versions with them. <Cite n={11} /> `create_dataset_item` takes `dataset_name`, `input`, `expected_output`, and an optional `source_trace_id`. The UI has `+ Add to dataset` on an observation. <Cite n={11} /> Not run.
+- **LangSmith**: `client.create_examples(dataset_id=..., examples=[{"inputs": ..., "outputs": ...}])`. The docs also show how to build a dataset from trace runs. <Cite n={12} /> Not run.
+
+This offline check needs no account. I ran it on the bad trace and on a fixed agent that still hits the tool error but answers `I could not check order A-1001.`
+
+```python
+# test_trace.py: regression check on a saved trace
+import json, sys
+def problems(path):
+    spans = json.load(open(path))
+    failed = [s for s in spans if s["attributes"].get("gen_ai.operation.name") == "execute_tool"
+              and s["status"]["status_code"] == "ERROR"]
+    answer = next(s for s in spans if s["parent_id"] is None)["attributes"]["app.answer"]
+    if failed and "could not" not in answer:
+        return [f"tool {failed[0]['attributes']['gen_ai.tool.name']} failed, but the answer is: {answer!r}"]
+    return []
+bad = problems(sys.argv[1])
+print(bad or "ok")
+sys.exit(1 if bad else 0)
+```
+
+```text
+$ python test_trace.py trace.json
+["tool lookup_order failed, but the answer is: 'Your order A-1001 shipped yesterday.'"]   (exit 1)
+$ python agent.py fixed && python test_trace.py trace-fixed.json
+ok   (exit 0)
+```
+
+The `"could not"` match is crude. A real suite needs a rule for your agent.
+
+</Technical>
+<Layman>
+
+A bug you found once should not come back. Save the bad trace as a test.
+
+1. Keep the user question from the trace. Write the expected behavior yourself.
+2. Check the behavior, not the exact words. A rule like "if a tool failed, the answer must say so" stays true when the wording changes.
+3. Run the check on the bad trace. It must fail. Fix the agent. Run it again. It must pass.
+
+Langfuse can store such cases as dataset items with an input, an expected output, and a link to the source trace. <Cite n={11} /> LangSmith can create dataset examples with `create_examples`, and it can build a dataset from the runs of your traces. <Cite n={12} />
+
+I also ran an offline version. A small script reads the saved trace of the bad agent and applies the rule. It failed with the message `tool lookup_order failed, but the answer is: 'Your order A-1001 shipped yesterday.'`. For the fixed agent, which says `I could not check order A-1001.`, it printed `ok`.
+
+The text match in that script is crude. Use a rule that fits your agent.
+
+</Layman>
+<Bangla>
+
+একবার যে bug পেয়েছেন, তা যেন ফিরে না আসে। খারাপ trace-টি একটি test হিসেবে সংরক্ষণ করুন।
+
+1. Trace থেকে ব্যবহারকারীর প্রশ্ন রাখুন। প্রত্যাশিত আচরণ নিজে লিখুন।
+2. হুবহু শব্দ নয়, আচরণ check করুন। "Tool fail করলে উত্তরে তা বলতে হবে" এমন rule শব্দ বদলালেও ঠিক থাকে।
+3. খারাপ trace-এ check চালান। এটি অবশ্যই fail করবে। Agent ঠিক করুন। আবার চালান। এবার pass করবে।
+
+Langfuse এমন case dataset item হিসেবে রাখতে পারে, যাতে input, expected output আর source trace-এর link থাকে। <Cite n={11} /> LangSmith `create_examples` দিয়ে dataset example বানাতে পারে, এবং আপনার trace-এর run থেকে dataset বানাতে পারে। <Cite n={12} />
+
+আমি একটি offline সংস্করণও চালিয়েছি। একটি ছোট script খারাপ agent-এর সংরক্ষিত trace পড়ে rule প্রয়োগ করে। সে `tool lookup_order failed, but the answer is: 'Your order A-1001 shipped yesterday.'` বার্তায় fail করেছে। ঠিক করা agent, যে বলে `I could not check order A-1001.`, তার জন্য সে `ok` ছাপিয়েছে।
+
+ওই script-এর text match সরল। আপনার agent-এর উপযোগী rule ব্যবহার করুন।
+
+</Bangla>
+</Voices>
+
+## Where Claude helps, and what you must still check
+
+<Voices>
+<Technical>
+
+<Callout type="tip" title="The tutorial's advice">
+
+Give Claude the exported trace as text. Ask for the first wrong step, the evidence, and a draft check. Then check the evidence in the span yourself.
+
+</Callout>
+
+Claude helps to:
+
+- list the steps of a long trace and compare a failing with a passing trace;
+- write a reader script like `find_failure.py` and draft a regression check.
+
+You must still:
+
+- **Open the span.** Claude can name a step that does not exist.
+- **Check what the trace hides.** Tool arguments are Opt-In, so they may be missing. <Cite n={1} /> Reject a cause the trace cannot support.
+- **Remove private data** before sharing. Langfuse has `capture_input=False` and `capture_output=False`. <Cite n={5} />
+- **Prove the fix.** The check fails before the fix and passes after. 
+
+For reviewing Claude-written checks, see [Testing Your Claude Setup](/agentic-qa/testing-your-claude-setup/). For the same evidence-first habit on UI tests, see [Flaky Tests & Suite Health](/agentic-qa/flaky-test-management/).
+
+</Technical>
+<Layman>
+
+Give Claude the exported trace as text. Ask it for the first wrong step, the evidence, and a draft check.
+
+Claude can read a long trace, compare a bad and a good trace, write a small reader script, and draft a regression test.
+
+You must still:
+
+- **Open the span yourself.** Claude can name a step that does not exist.
+- **Check what the trace hides.** Tool inputs are opt-in in the spec, so they may be missing. <Cite n={1} />
+- **Remove private data** before you share a trace. Langfuse can skip capturing inputs and outputs with `capture_input=False` and `capture_output=False`. <Cite n={5} />
+- **Prove the fix.** The check must fail before the fix and pass after.
+- **Decide the right behavior.** A model-written expected answer is only a draft.
+
+</Layman>
+<Bangla>
+
+Exported trace text হিসেবে Claude-কে দিন। প্রথম ভুল ধাপ, প্রমাণ আর একটি check-এর খসড়া চান।
+
+Claude লম্বা trace পড়তে পারে, খারাপ ও ভালো trace তুলনা করতে পারে, ছোট reader script লিখতে পারে, আর regression test-এর খসড়া করতে পারে।
+
+আপনাকে তবু নিজে করতে হবে:
+
+- **নিজে span খুলুন।** Claude এমন ধাপের নাম বলতে পারে যা নেই।
+- **Trace যা লুকায় তা দেখুন।** Spec-এ tool input opt-in, তাই তা না-ও থাকতে পারে। <Cite n={1} />
+- **ব্যক্তিগত data সরান** trace শেয়ার করার আগে। Langfuse-এ `capture_input=False` আর `capture_output=False` দিলে input ও output capture হয় না। <Cite n={5} />
+- **Fix প্রমাণ করুন।** Check fix-এর আগে fail আর পরে pass করতে হবে।
+- **সঠিক আচরণ আপনি ঠিক করুন।** Model-এর লেখা expected উত্তর শুধু খসড়া।
+
+</Bangla>
+</Voices>
+
+## Practice
+
+<Voices>
+<Technical>
+
+<Callout type="tip" title="The tutorial's exercise">
+
+Use test data. Do not send real customer text to a tracing tool.
+
+</Callout>
+
+**Basic: read the trace.** Run `pip install opentelemetry-sdk`. Save and run `agent.py` and `find_failure.py`. Open `trace.json`.
+
+You are done when you can name the first error span, its `error.type`, and the input tokens of the model call after it.
+
+**Intermediate: add a loop and find it.** Change the agent to call `lookup_order` three times with the same argument. Extend `find_failure.py` to count spans with the same `gen_ai.tool.name` and warn at three or more.
+
+You are done when the script prints the warning and still names the first error. 
+
+**Advanced: write a regression test and prove it.** Add a second rule to `test_trace.py`, for example "no tool is called more than twice". Run it on the bad trace: it must fail. Fix the fake agent and run `python agent.py fixed`: it must pass. Compare Claude's first wrong step for `trace.json` with your script. With an account, send the trace with `@observe` or `@traceable` and add the bad run to a dataset. <Cite n={11} /> <Cite n={12} />
+
+You are done when the check fails on the bad trace and passes on the fixed one, and you have written down one Claude claim you confirmed in the span and one you could not confirm.
+
+</Technical>
+<Layman>
+
+Use only test data. Do not send real customer text to a tracing tool.
+
+**Basic.** Install `opentelemetry-sdk` in a virtual environment. Save and run `agent.py` and then `find_failure.py`. You are done when you can name the first error span, its `error.type`, and the input tokens of the next model call.
+
+**Intermediate.** Change the agent so it calls the failing tool three times with the same input. Extend the reader script to warn about three or more same-name tool spans. You are done when it prints the warning and still names the first error. Remove one call and see the warning go away.
+
+**Advanced.** Add a second rule to the regression check. Run it on the bad trace and see it fail. Fix the agent and see it pass. Ask Claude for the first wrong step and compare it with your script. With an account, send the trace with `@observe` or `@traceable`. <Cite n={11} /> <Cite n={12} /> You are done when the check fails then passes, and you have written down one Claude claim you confirmed and one you could not.
+
+</Layman>
+<Bangla>
+
+শুধু test data ব্যবহার করুন। আসল গ্রাহকের লেখা কোনো tracing tool-এ পাঠাবেন না।
+
+**Basic।** Virtual environment-এ `opentelemetry-sdk` install করুন। `agent.py` আর তারপর `find_failure.py` সংরক্ষণ করে চালান। কাজ শেষ হবে যখন আপনি প্রথম error span, তার `error.type` আর পরের model call-এর input token সংখ্যা বলতে পারবেন।
+
+**Intermediate।** Agent-কে এমনভাবে বদলান যেন সে একই input দিয়ে fail করা tool তিনবার call করে। Reader script বাড়ান, যেন একই নামের তিন বা তার বেশি tool span থাকলে সতর্ক করে। কাজ শেষ হবে যখন সে সতর্কতা ছাপে আর তবু প্রথম error-টির নাম বলে। একটি call সরিয়ে দেখুন সতর্কতা চলে যায়।
+
+**Advanced।** Regression check-এ দ্বিতীয় একটি rule যোগ করুন। খারাপ trace-এ চালিয়ে fail হতে দেখুন। Agent ঠিক করে pass হতে দেখুন। Claude-কে প্রথম ভুল ধাপ জিজ্ঞেস করে আপনার script-এর সাথে মেলান। Account থাকলে `@observe` বা `@traceable` দিয়ে trace পাঠান। <Cite n={11} /> <Cite n={12} /> কাজ শেষ হবে যখন check আগে fail করে পরে pass করে, আর আপনি লিখে রেখেছেন Claude-এর একটি দাবি যা আপনি যাচাই করেছেন এবং একটি যা যাচাই করতে পারেননি।
+
+</Bangla>
+</Voices>
+
+## Common mistakes
+
+<Voices>
+<Technical>
+
+1. **Reading only the final answer.** Walk the tree from the root.
+2. **Trusting the root status.** A swallowed tool error leaves the root clean.
+3. **No passing trace to compare.**
+4. **Missing inputs.** Tool arguments are Opt-In. <Cite n={1} />
+5. **Treating Development names as fixed.** <Cite n={1} /> Pin the version.
+6. **Forgetting to flush** in a short script. <Cite n={7} />
+7. **Sending private data to a trace backend.** Use test data or turn off capture. <Cite n={5} />
+8. **A regression test on exact text.** Check behavior.
+9. **Accepting Claude's diagnosis without opening the span.**
+
+</Technical>
+<Layman>
+
+1. **Reading only the final answer.** The cause is often earlier.
+2. **Trusting the top status.** A hidden tool error leaves the top span clean.
+3. **No good trace to compare.** You cannot see what is wrong without one that is right.
+4. **Missing inputs.** Tool inputs are opt-in. <Cite n={1} /> Turn them on in tests.
+5. **Treating the names as final.** They are in Development status. <Cite n={1} />
+6. **Forgetting to flush.** A short script can end before spans are sent. <Cite n={7} />
+7. **Sending private data.** Use test data or turn off capture. <Cite n={5} />
+8. **Testing exact words.** Check the behavior.
+9. **Believing Claude without opening the span.**
+
+</Layman>
+<Bangla>
+
+1. **শুধু শেষ উত্তর পড়া।** কারণ প্রায়ই আগের ধাপে থাকে।
+2. **ওপরের status-কে বিশ্বাস করা।** লুকানো tool error থাকলেও ওপরের span পরিষ্কার দেখায়।
+3. **তুলনার জন্য ভালো trace না রাখা।** সঠিকটি না দেখলে ভুলটি বোঝা যায় না।
+4. **Input না থাকা।** Tool input opt-in। <Cite n={1} /> Test-এ চালু করুন।
+5. **নামগুলোকে চূড়ান্ত ভাবা।** এগুলো Development অবস্থায় আছে। <Cite n={1} />
+6. **flush ভুলে যাওয়া।** ছোট script span পাঠানোর আগেই শেষ হতে পারে। <Cite n={7} />
+7. **ব্যক্তিগত data পাঠানো।** Test data ব্যবহার করুন বা capture বন্ধ করুন। <Cite n={5} />
+8. **হুবহু শব্দ test করা।** আচরণ check করুন।
+9. **Span না খুলে Claude-কে বিশ্বাস করা।**
+
+</Bangla>
+</Voices>
+
+## Key words
+
+| Term | Meaning |
+|---|---|
+| Trace | The record of one request or operation. Langfuse: all observations with one `trace_id` |
+| Span | One step in a trace. Langfuse calls it an observation. LangSmith calls it a run |
+| Generation | A Langfuse observation type for a model call, with model, tokens, and cost fields |
+| Tool call | A step where the agent runs a tool. OpenTelemetry name: `execute_tool {tool name}` |
+| `gen_ai.operation.name` | A required GenAI attribute, for example `chat`, `execute_tool`, `invoke_agent`, or `plan` |
+| `gen_ai.usage.input_tokens` | The input token count of a model call. Compare it across steps to see context growth |
+| `error.type` | A low-cardinality class of error on a failed span, for example `TimeoutError` |
+| Development status | The GenAI conventions are not stable. Names can change |
+| `@observe` | The Langfuse Python decorator that records a function as an observation |
+| `@traceable` | The LangSmith decorator that records a function as a run |
+| Dataset item | A saved test case: input, expected output, and an optional link to the source trace |
+| Regression check | A rule that fails on the bad trace and passes after the fix |
