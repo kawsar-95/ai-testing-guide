@@ -17,7 +17,7 @@ code wins). The companion files are:
 
 ## 1. Method: what counts as a "topic" here
 
-The site already groups every one of its 320 content pages into 23 folders/modules — the 7 tutorial
+The site already groups every one of its 329 content pages into 23 folders/modules — the 7 tutorial
 groups (`getting-started`, `foundations`, `configure`, `extend`, `automate`, `case-study`,
 `agentic-qa`), `linux`, `fundamentals`, and the 14 flat modules (`system-design`, `architecture`,
 `course`, `k6`, `ai-engineering`, `harness`, `ai-skills`, `ai-concepts`, `agent-memory`, `ai-agents`,
@@ -47,7 +47,7 @@ RAG/LLM/agent systems — not how large or deep the module is on its own.
 
 Tiers 1+2 = 12/23 topics (~52%) are marked `essential: true` — a deliberately generous "20/80" in the
 Pareto sense of *effort* (the tier-1/2 topics are a minority of total page count — `ai-ml-testing`
-alone is 47 of 320 pages, the single biggest module, and sits in Tier 1 precisely because it is the
+alone is 47 of 329 pages, the single biggest module, and sits in Tier 1 precisely because it is the
 direct answer to "how do I test AI systems"). The counts above are not forced into a round 20/30/30/20;
 they reflect the actual judgment calls in `lib/ultralearning/topics.ts`, each with a documented `why`.
 

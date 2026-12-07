@@ -25,11 +25,11 @@ A free site that teaches QA engineers and SDETs how to use Claude Code for softw
 
 ## What you learn
 
-The site has 340 pages. 320 of them are lessons in 17 sections: the tutorial and 16 modules. The other 20 are the home page, the 16 module home pages, and 3 helper pages.
+The site has 366 pages in its sitemap. 329 of them are lessons in 17 sections: the tutorial and 16 modules. The other 37 are the home page, the 16 module home pages, the 7 tutorial group pages, and helper pages (Contents, Dashboard, Ultralearning, and the roadmaps).
 
 | Section | Pages | What it teaches |
 |---|---|---|
-| [Tutorial](https://kawsar-95.github.io/ai-testing-guide/getting-started/setup/) | 34 | Claude Code for software testing (the 7 groups below) |
+| [Tutorial](https://kawsar-95.github.io/ai-testing-guide/getting-started/setup/) | 43 | Claude Code for software testing (the 7 groups below) |
 | [Linux](https://kawsar-95.github.io/ai-testing-guide/linux/) | 12 stages, 103 topics | A command sheet for each stage: one card per topic, one row per command, a tick on each card |
 | [Fundamentals](https://kawsar-95.github.io/ai-testing-guide/fundamentals/) | 11 chapters, 117 topics | Manual testing. In chapters 1–10, each topic has the author's notes and an ISTQB version, with a switch. Chapter 11 is 50 interview questions. |
 | [System Design](https://kawsar-95.github.io/ai-testing-guide/system-design/) | 15 case studies | How well-known systems work (Kafka, YouTube, WhatsApp, and more) |
@@ -51,7 +51,7 @@ Three helper pages sit beside the sections: [Contents](https://kawsar-95.github.
 
 ### The Claude Code tutorial
 
-The tutorial has 34 parts in 7 groups. Each part is one page.
+The tutorial has 43 parts in 7 groups. Each part is one page.
 
 | Group | Parts |
 |---|---|
@@ -61,7 +61,7 @@ The tutorial has 34 parts in 7 groups. Each part is one page.
 | **Extend** | 10 [Skills & Commands](https://kawsar-95.github.io/ai-testing-guide/extend/skills/) · 11 [Subagents](https://kawsar-95.github.io/ai-testing-guide/extend/subagents/) · 12 [Hooks](https://kawsar-95.github.io/ai-testing-guide/extend/hooks/) · 13 [MCP Servers](https://kawsar-95.github.io/ai-testing-guide/extend/mcp/) · 14 [Plugins & Marketplaces](https://kawsar-95.github.io/ai-testing-guide/extend/plugins/) |
 | **Automate** | 15 [Headless & CI](https://kawsar-95.github.io/ai-testing-guide/automate/headless/) · 16 [GitHub Actions](https://kawsar-95.github.io/ai-testing-guide/automate/github-actions/) · 17 [Browser Testing with Playwright](https://kawsar-95.github.io/ai-testing-guide/automate/playwright/) |
 | **Case Study** | 18 [The Practice Project](https://kawsar-95.github.io/ai-testing-guide/case-study/overview/) · 19 [The dMoney Codebase](https://kawsar-95.github.io/ai-testing-guide/case-study/codebase-tour/) · 20 [Bug Hunting with a Review Gate](https://kawsar-95.github.io/ai-testing-guide/case-study/bug-hunt/) · 21 [From Issue to Reviewed PR](https://kawsar-95.github.io/ai-testing-guide/case-study/pr-review/) · 22 [Design, Execute, Fix, Retest](https://kawsar-95.github.io/ai-testing-guide/case-study/test-and-retest/) · 23 [Load and Browser Automation](https://kawsar-95.github.io/ai-testing-guide/case-study/automation/) · 24 [What to Fix in the Setup](https://kawsar-95.github.io/ai-testing-guide/case-study/lessons/) |
-| **Agentic QA** | 25 [Claude for Professional QA](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/claude-for-qa/) · 26 [QA Workspace & Tooling](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/qa-workspace/) · 27 [Project, Jira, GitHub & MCP Setup](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/project-setup/) · 28 [Requirement Analysis & Acceptance Criteria](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/requirements/) · 29 [Test Design & Blast Radius](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/blast-radius/) · 30 [Exploring Features with Test Charters](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/test-charters/) · 31 [Test Execution & Bug Investigation](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/test-execution/) · 32 [A Multi-Agent QA System](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/multi-agent-qa/) · 33 [Playwright Automation with Claude](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/playwright-with-claude/) · 34 [Playwright Framework & the Agentic QA Workflow](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/playwright-framework/) |
+| **Agentic QA** | 25 [Claude for Professional QA](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/claude-for-qa/) · 26 [QA Workspace & Tooling](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/qa-workspace/) · 27 [Project, Jira, GitHub & MCP Setup](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/project-setup/) · 28 [Requirement Analysis & Acceptance Criteria](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/requirements/) · 29 [Test Design & Blast Radius](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/blast-radius/) · 30 [Exploring Features with Test Charters](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/test-charters/) · 31 [Test Execution & Bug Investigation](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/test-execution/) · 32 [A Multi-Agent QA System](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/multi-agent-qa/) · 33 [Playwright Automation with Claude](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/playwright-with-claude/) · 34 [Playwright Framework & the Agentic QA Workflow](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/playwright-framework/) · 35 [API & Contract Testing](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/api-contract-testing/) · 36 [Accessibility & Visual Testing](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/accessibility-visual-testing/) · 37 [Flaky Tests & Suite Health](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/flaky-test-management/) · 38 [Testing Your Own Claude Setup](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/testing-your-claude-setup/) · 39 [Securing a Coding Agent](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/coding-agent-security/) · 40 [Debugging an Agent with Traces](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/agent-trace-debugging/) · 41 [Mobile App Testing](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/mobile-app-testing/) · 42 [Testing Agent Memory](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/testing-agent-memory/) · 43 [Choosing an AI Testing Tool](https://kawsar-95.github.io/ai-testing-guide/agentic-qa/ai-testing-tool-map/) |
 
 New to Claude Code? Start with parts 01, 03, and 04. To see the features work together in one real QA project, read parts 18–24. To run the whole agentic QA workflow, from a story to a filed bug, read parts 25–34.
 
@@ -93,7 +93,7 @@ The [Interview](https://kawsar-95.github.io/ai-testing-guide/interview/) page ha
 
 ### Three voices for every section
 
-All 308 MDX pages (every content page except the 12 Linux command sheets) let you read each `##` section in three voices:
+All 317 MDX pages (every content page except the 12 Linux command sheets) let you read each `##` section in three voices:
 
 | Voice | What it is |
 |---|---|
@@ -210,14 +210,14 @@ Every page states facts that a reader can check.
 - **Voices:** each page has a second report. An agent that did not write the voices checked them against the Technical text. `npm test` checks that each `সহজ English` panel is in English and each `বাংলা` panel is in Bangla.
 - **Readability:** a cognitive-load audit ranked every `##` section by its length, its density of terms, and the length of its sentences. The densest sections were split in two with no text rewritten, or their Technical text was edited for form only; fresh agents checked that the edits changed no claim. [docs/superpowers/research/cognitive-load-audit.md](docs/superpowers/research/cognitive-load-audit.md) has the method, the numbers, and what is left.
 - **Case study:** parts 18 and 20–24 describe the author's private practice workspace. Part 19 tours its public version, kawsar-95/genAI-project. Facts about that workspace have no citation link. A separate agent checked each one against the workspace files. Emails, phone numbers, and similar values are replaced with placeholders.
-- **Agentic QA:** parts 25–34 use the same public dMoney repository for their exercises. Facts about it have no citation link and were checked against its files. Every other fact links to an official source fetched on 2026-11-15.
+- **Agentic QA:** parts 25–43 use the same public dMoney repository for their exercises. Facts about it have no citation link and were checked against its files. Every other fact links to an official source fetched on 2026-11-15.
 - **Dates:** each page shows the date of its last update. "Suggest an edit" opens the page source on GitHub.
 
 Claude Code changes often. If a page is out of date, open an issue or a pull request.
 
 ## Run it locally
 
-You need Node.js 22.18 or newer. The check scripts also need Python 3.
+You need Node.js 22.18 or newer, from a build that runs TypeScript files (type stripping): an official build from nodejs.org. A distribution build without that feature (`process.features.typescript` is `false`) cannot run `npm test`, and `npm test` stops with a message. `.nvmrc` holds the version of the deploy workflow (24), so `nvm use` selects it. The check scripts also need Python 3.
 
 ```bash
 git clone https://github.com/kawsar-95/ai-testing-guide.git
@@ -261,7 +261,7 @@ python3 -m http.server 8000 -d out     # serves it at http://localhost:8000
 | `python3 scripts/check_routes.py out` | Checks that every route of the route maps has a built page. |
 | `python3 scripts/check_links.py out` | Checks internal links and assets. |
 | `python3 scripts/check_outline.py out` | Checks that every "On this page" link has a target. |
-| `python3 scripts/check_sources.py out` | Checks the meta line, the citations, and the Sources list of each content page. It must print `OK 320 pages checked, 0 skipped`. |
+| `python3 scripts/check_sources.py out` | Checks the meta line, the citations, and the Sources list of each content page. It must print `OK <N> pages checked, 0 skipped`, where N is the number of content pages (329 today). |
 
 Run the `out` checks after `npm run build`, on a build without a base path.
 
@@ -270,7 +270,7 @@ Run the `out` checks after `npm run build`, on a build without a base path.
 ```text
 app/                 Routes, root layout, global styles, sitemap, robots, search index, PWA files
 components/          Site shell, navigation, page parts, MDX components, voices, progress, module pages
-content/<group>/     The 308 MDX pages: 34 tutorial, 11 Fundamentals, 15 System Design, 20 Architecture, 40 Course, 20 k6, 28 AI Engineering, 6 AI Harnesses, 20 AI Skills, 9 AI Concepts, 7 Agent Memory, 10 AI Agents, 47 AI/ML Testing, 24 DevOps & Cloud, 8 Security Testing, 9 SDET Roadmap
+content/<group>/     The 317 MDX pages: 43 tutorial, 11 Fundamentals, 15 System Design, 20 Architecture, 40 Course, 20 k6, 28 AI Engineering, 6 AI Harnesses, 20 AI Skills, 9 AI Concepts, 7 Agent Memory, 10 AI Agents, 47 AI/ML Testing, 24 DevOps & Cloud, 8 Security Testing, 9 SDET Roadmap
 lib/                 nav.ts (tutorial page order), one data file for each module, the Linux command sheets (linux/sheets/), the reels (reels/), search, voices, the Bangla twins of the UI text (bn/), PWA, and other helpers
 tests/               Unit tests (node --test)
 scripts/             Check scripts (Python and Node), the route maps (one JSON file for the tutorial, each module, and each helper page), the AI/ML Testing page generator, and research tools

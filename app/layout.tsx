@@ -12,16 +12,21 @@ import { RegisterServiceWorker } from "@/components/layout/RegisterServiceWorker
 import { GA_ID, OWNER, SITE_DESCRIPTION, SITE_NAME, SITE_SHORT_NAME, SITE_URL } from "@/lib/site";
 
 // One variable font for headings and text, so every weight (500, 600, 700) exists.
+// display "optional": the browser uses the font only when it is ready in the first ~100 ms, and keeps the
+// fallback (size-adjusted by next/font) for that page view otherwise. A swap after the first paint moved
+// the text and gave a layout shift of 0.165 on a phone with a slow network (QA-010). The font is cached,
+// so the next page view uses it from the start.
 const sofia = Sofia_Sans({
   variable: "--font-sofia",
   subsets: ["latin"],
-  display: "swap",
+  display: "optional",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono-jb",
   subsets: ["latin"],
-  display: "swap",
+  // "optional" for the same reason as Sofia Sans (QA-010).
+  display: "optional",
   // Code and small labels only: no preload, so it does not compete with the text fonts.
   preload: false,
 });

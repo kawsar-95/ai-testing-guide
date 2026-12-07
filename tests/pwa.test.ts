@@ -10,9 +10,9 @@ import { assetPattern, precacheUrls, serviceWorkerSource, webManifest } from "..
 
 const SITE = { name: "Name", shortName: "Short", description: "Description" };
 
-test("the precache list is the app shell: the home page, the 404 page, and the manifest", () => {
+test("the precache list is the app shell: the home page, the offline page, and the manifest", () => {
   const urls = precacheUrls("");
-  for (const url of ["/", "/contents/", "/dashboard/", "/interview/", "/404.html", "/manifest.webmanifest"]) {
+  for (const url of ["/", "/contents/", "/dashboard/", "/interview/", "/offline/", "/manifest.webmanifest"]) {
     assert.ok(urls.includes(url), url);
   }
   assert.equal(new Set(urls).size, urls.length, "no duplicates");
@@ -85,7 +85,7 @@ test("the asset pattern finds the images of a page and skips an external URL", (
 function fakeWorker(network: Record<string, string>) {
   const store = new Map<string, Response>();
   const handlers: Record<string, (event: unknown) => void> = {};
-  const state = { online: true, fetched: [] as string[] };
+  const state = { online: true, fetched: [] as string[], tabs: [] as string[] };
   const keyOf = (request: Request | string, ignoreSearch = false) => {
     const url = new URL(typeof request === "string" ? request : request.url, "https://site.test");
     return ignoreSearch ? url.origin + url.pathname : url.href;
@@ -93,6 +93,7 @@ function fakeWorker(network: Record<string, string>) {
   const cache = {
     put: async (request: Request | string, response: Response) => void store.set(keyOf(request), response),
     add: async (url: string) => void store.set(keyOf(url), await fakeFetch(url)),
+    match: async (request: Request | string) => store.get(keyOf(request))?.clone(),
   };
   const caches = {
     open: async () => cache,
@@ -117,7 +118,7 @@ function fakeWorker(network: Record<string, string>) {
   }
   const self = {
     location: { origin: "https://site.test" },
-    clients: { claim: async () => {} },
+    clients: { claim: async () => {}, matchAll: async () => state.tabs.map((url) => ({ url: `https://site.test${url}` })) },
     skipWaiting: async () => {},
     addEventListener: (type: string, handler: (event: unknown) => void) => void (handlers[type] = handler),
   };
@@ -126,6 +127,11 @@ function fakeWorker(network: Record<string, string>) {
   async function install() {
     const waits: Promise<unknown>[] = [];
     handlers.install({ waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
+    await Promise.all(waits);
+  }
+  async function activate() {
+    const waits: Promise<unknown>[] = [];
+    handlers.activate({ waitUntil: (promise: Promise<unknown>) => waits.push(promise) });
     await Promise.all(waits);
   }
   /** Sends a request and returns the body of the answer, and waits for the background work. */
@@ -141,7 +147,7 @@ function fakeWorker(network: Record<string, string>) {
     await Promise.all(waits);
     return body;
   }
-  return { state, network, store, install, get, has: (path: string) => store.has(keyOf(path)) };
+  return { state, network, store, install, activate, get, has: (path: string) => store.has(keyOf(path)) };
 }
 
 test("the service worker precaches the images that a page uses", async () => {
@@ -173,11 +179,30 @@ test("an RSC payload comes from the cache, also with a new _rsc value", async ()
   assert.equal(await worker.get("/linux/__next._tree.txt?_rsc=xyz", "cors"), "tree");
 });
 
-test("offline, a page that is not in the cache gets the 404 page", async () => {
-  const worker = fakeWorker({ "/": "home", "/404.html": "not found" });
+test("offline, a page that is not in the cache gets the offline page, not a 404 page (QA-001)", async () => {
+  const worker = fakeWorker({ "/": "home", "/offline/": "You are offline", "/404.html": "does not exist" });
   await worker.install();
   worker.state.online = false;
-  assert.equal(await worker.get("/unknown/"), "not found");
+  assert.equal(await worker.get("/unknown/"), "You are offline");
+});
+
+test("a 404 answer of the server is passed on, not replaced by the offline page", async () => {
+  const worker = fakeWorker({ "/": "home", "/offline/": "You are offline" });
+  await worker.install();
+  // The network is up and the server answers 404 for this path: that is not a network failure.
+  assert.equal(await worker.get("/missing/"), "missing");
+});
+
+test("on activate, the page that is open in a tab is cached with its files (QA-001b)", async () => {
+  const worker = fakeWorker({ "/": "home", "/offline/": "You are offline", "/k6/thresholds/": '<script src="/_next/static/chunks/a.js"></script>', "/_next/static/chunks/a.js": "js" });
+  worker.state.tabs.push("/k6/thresholds/?x=1");
+  await worker.install();
+  assert.ok(!worker.has("/k6/thresholds/"), "not cached at install");
+  await worker.activate();
+  assert.ok(worker.has("/k6/thresholds/"), "the open page is cached");
+  assert.ok(worker.has("/_next/static/chunks/a.js"), "the file that the page uses is cached");
+  worker.state.online = false;
+  assert.ok((await worker.get("/k6/thresholds/"))?.includes("a.js"));
 });
 
 test("a page the reader opens is cached then, and opens offline later", async () => {

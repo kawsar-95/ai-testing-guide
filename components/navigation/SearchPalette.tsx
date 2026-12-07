@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import type MiniSearch from "minisearch";
 import { T } from "@/components/i18n/T";
 import { useBn } from "@/components/i18n/useBn";
 import { SHELL_BN } from "@/lib/bn/shell";
-import { createIndex, runSearch } from "@/lib/search";
 import { lockScroll } from "@/lib/scroll-lock";
-import type { SearchDoc } from "@/lib/search";
+import type { SearchHit } from "@/lib/search";
+import type { SearchReply, SearchRequest } from "@/lib/search.worker";
 import {
   partLabel,
   search,
@@ -27,13 +26,13 @@ const FOCUSABLE = 'input, button:not([disabled]), [tabindex]:not([tabindex="-1"]
 const noopSubscribe = () => () => {};
 const isApplePlatform = () => /Mac|iPhone|iPad|iPod/.test(navigator.platform);
 
-type Index = MiniSearch<SearchDoc>;
 type Status = "idle" | "loading" | "ready" | "error";
 
 /**
  * The search button for the header and the Ctrl/Cmd+K dialog.
- * The page loads /search-index.json on the first open and builds the index
- * in the browser one time.
+ * A Web Worker loads /search-index.json on the first open (or when the pointer or the focus reaches the
+ * button), builds the index one time, and answers the queries. The main thread does none of that work
+ * (QA-009), so typing and scrolling stay smooth while the index loads.
  */
 export function SearchPalette() {
   const router = useRouter();
@@ -44,7 +43,9 @@ export function SearchPalette() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
-  const [index, setIndex] = useState<Index | null>(null);
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const workerRef = useRef<Worker | null>(null);
+  const requestId = useRef(0);
   const statusRef = useRef<Status>("idle");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -60,18 +61,35 @@ export function SearchPalette() {
     statusRef.current = "loading";
     setStatus("loading");
     try {
-      // fetch() does not add basePath the way next/link does.
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/search-index.json`);
-      if (!response.ok) throw new Error(`Search index: HTTP ${response.status}`);
-      const docs = (await response.json()) as SearchDoc[];
-      setIndex(createIndex(docs));
-      statusRef.current = "ready";
-      setStatus("ready");
+      const worker = new Worker(new URL("../../lib/search.worker.ts", import.meta.url));
+      workerRef.current = worker;
+      worker.onmessage = (event: MessageEvent<SearchReply>) => {
+        const reply = event.data;
+        if (reply.type === "ready") {
+          statusRef.current = "ready";
+          setStatus("ready");
+        } else if (reply.type === "error") {
+          statusRef.current = "error";
+          setStatus("error");
+        } else if (reply.id === requestId.current) {
+          setHits(reply.hits);
+        }
+      };
+      worker.onerror = () => {
+        statusRef.current = "error";
+        setStatus("error");
+      };
+      // fetch() does not add basePath the way next/link does. The worker needs an absolute URL.
+      const url = `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/search-index.json`;
+      worker.postMessage({ type: "load", url } satisfies SearchRequest);
     } catch {
       statusRef.current = "error";
       setStatus("error");
     }
   }, []);
+
+  // Stop the worker when the palette goes away.
+  useEffect(() => () => workerRef.current?.terminate(), []);
 
   const openPalette = useCallback(() => {
     setQuery("");
@@ -111,10 +129,15 @@ export function SearchPalette() {
     };
   }, [open]);
 
-  const hits = useMemo(
-    () => (index ? runSearch(index, query) : []),
-    [index, query],
-  );
+  // Ask the worker. A reply for an older query is dropped (requestId).
+  useEffect(() => {
+    const id = ++requestId.current;
+    if (query.trim() === "" || status !== "ready" || !workerRef.current) {
+      setHits([]);
+      return;
+    }
+    workerRef.current.postMessage({ type: "search", id, query } satisfies SearchRequest);
+  }, [query, status]);
   const active = Math.min(selected, Math.max(hits.length - 1, 0));
   const optionId = (i: number) => `${listId}-option-${i}`;
 
@@ -179,11 +202,14 @@ export function SearchPalette() {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={searchLabel}
+        // The name holds the whole visible text ("Search Ctrl K"), as WCAG 2.5.3 (Label in Name) asks.
+        aria-label={`${searchLabel} ${apple ? "⌘ K" : "Ctrl K"}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openPalette}
+        onPointerEnter={() => void load()}
+        onFocus={() => void load()}
         className="flex h-9 pointer-coarse:h-11 items-center gap-2 rounded-lg border border-border bg-bg-raised px-3 text-sm text-text-dim transition-colors hover:border-border-strong hover:bg-bg-raised-2 hover:text-text md:min-w-52 nav:min-w-0 wide:min-w-52"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none">
@@ -193,6 +219,9 @@ export function SearchPalette() {
         <span aria-hidden="true" className="hidden flex-1 text-left sm:inline nav:hidden wide:inline">
           <T en={search} bn={SHELL_BN.search} />
         </span>
+        {/* A real space between the label and the shortcut: the visible text is then "Search Ctrl K", which the
+            accessible name contains (axe joins the text nodes without adding a space). Flex layout drops it. */}
+        {" "}
         <kbd
           aria-hidden="true"
           className="hidden rounded border border-border-strong px-1.5 py-0.5 font-mono text-[12px] leading-none text-text-faint sm:inline nav:hidden wide:inline"

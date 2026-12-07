@@ -121,7 +121,7 @@ Every row is a promise. A tick means the module does that thing today.
 
 - [x] The three cards settle in turn and lift on hover.
 
-### Tutorial pages (34 parts, 7 groups)
+### Tutorial pages (43 parts, 7 groups)
 
 - [x] Each `##` section heading settles as the reader reaches it.
 - [x] A callout, a card grid, an info card, a code block and a table settle
