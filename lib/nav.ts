@@ -353,6 +353,13 @@ export const GROUPS: NavGroup[] = SOURCE.map((group) => ({
 
 export const PAGES: NavPage[] = GROUPS.flatMap((group) => group.pages);
 
+/** The index page of each tutorial group, at /<group>/ (QA-008: the group URL is the prefix of its pages). */
+export const GROUP_ROUTES: string[] = GROUPS.map((group) => `/${group.slug}/`);
+
+export function getGroup(slug: string): NavGroup | undefined {
+  return GROUPS.find((group) => group.slug === slug);
+}
+
 export function getPage(group: string, slug: string): NavPage | undefined {
   return PAGES.find((page) => page.group === group && page.slug === slug);
 }

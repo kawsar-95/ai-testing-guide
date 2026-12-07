@@ -163,9 +163,12 @@ export function StepVisual({
       >
         <header className="dts-head">
           <div className="dts-head__text">
-            <h3 className="dts-title">
+            {/* The card sits under the page h1, so its title is an h2 and the step title below is an h3.
+                An h3 here skipped heading level 2 (WCAG 1.3.1, QA-006). The article's own h2 sections
+                are direct children of <article>, so the section reader does not take this one. */}
+            <h2 className="dts-title">
               <T en={def.title.en} bn={def.title.bn} />
-            </h3>
+            </h2>
             <p className="dts-promise">
               <T en={def.promise.en} bn={def.promise.bn} />
             </p>
@@ -240,9 +243,9 @@ export function StepVisual({
                   </span>
                 ) : null}
               </div>
-              <h4 className="dts-side__title">
+              <h3 className="dts-side__title">
                 <T en={current.title.en} bn={current.title.bn} />
-              </h4>
+              </h3>
               <p className="dts-side__body">
                 <T en={current.body.en} bn={current.body.bn} />
               </p>

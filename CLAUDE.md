@@ -44,7 +44,7 @@ npm test         # node --test on tests/*.test.ts
 | The picture of a topic | `components/visuals/<Topic>Stage.tsx` |
 | The binding of a name to its picture | `components/visuals/Visual.tsx` |
 
-To add a visual: write `lib/visuals/def-<id>.ts` and add it to `lib/visuals/defs.ts`, write `lib/visuals/<id>-chips.ts` (pure, `chips(step, live)`), write its stage (it calls `onLive(value)` from the control's handler so the chips follow it), register both in `Visual.tsx`, and add the tag to the page. `tests/visuals.test.ts` checks the English and Bangla text, the step count, and that every tag in `content/` names a visual that exists. Draft ideas for every page are in `graphify-out/visuals/ALL.md` (local only).
+To add a visual: write `lib/visuals/def-<id>.ts` and add it to `lib/visuals/defs.ts`, write `lib/visuals/<id>-chips.ts` (pure, `chips(step, live)`), write its stage (it calls `onLive(value)` from the control's handler so the chips follow it), register both in `Visual.tsx` as one `picture(async () => …)` entry (each visual loads lazily in its own chunk, so a page downloads only its own diagram), and add the tag to the page. `tests/visuals.test.ts` checks the English and Bangla text, the step count, and that every tag in `content/` names a visual that exists. Draft ideas for every page are in `graphify-out/visuals/ALL.md` (local only).
 
 ## Deploy (GitHub Pages)
 
@@ -155,7 +155,7 @@ To preview the Pages build locally: `PAGES_BASE_PATH=/ai-testing-guide npm run b
 | `lib/scroll-lock.ts` | One page-scroll lock, shared by the drawer and the search dialog |
 | `mdx-components.tsx` | Registers the MDX components |
 | `public/images/<group>/` | The images of the content pages, for example `public/images/fundamentals/`. A page refers to one as `/images/<group>/<file>`. |
-| `content/<group>/<page>.mdx` | The 34 tutorial pages |
+| `content/<group>/<page>.mdx` | The 43 tutorial pages |
 | `content/system-design/<slug>.mdx` | The 15 System Design case pages |
 | `content/fundamentals/<chapter>.mdx` | The 11 Fundamentals chapter pages |
 | `content/course/<slug>.mdx` | The 40 Course topic pages |
@@ -209,7 +209,7 @@ The site has 340 routes:
 | `/contents/` | 1 |
 | `/dashboard/` | 1 |
 | `/interview/` | 1 |
-| `/<group>/<page>/` for the 34 tutorial pages | 34 |
+| `/<group>/<page>/` for the 43 tutorial pages | 43 |
 | `/linux/` and the 12 Linux stages | 13 |
 | `/system-design/` and the 15 case studies | 16 |
 | `/fundamentals/` and the 11 Fundamentals chapters | 12 |
@@ -252,7 +252,7 @@ One vocabulary for the whole site: three curves, four durations, and entrances t
 | The page transition | `components/motion/PageTransition.tsx` is the page transition: the new page arrives 10 px up and the old one fades out. It is a CSS animation on the content column, so it never disturbs the fixed header, the drawer, or the reading progress bar. The first page of a visit does not animate. |
 | The micro-interactions | The top nav underline grows from the left, the active row of a sidebar settles its colour, a row lifts on hover, a card lifts and raises its shadow, the drawer arrives and its links take their turn, the search dialog arrives with a spring, a button presses, and a `<details>` box fades its body in. |
 | The progress bar | The fill of a bar is an SVG rect that scales from the left, so it grows without a layout and follows its value when the reader marks a page as read. |
-| The `##` heading | `mdx-components.tsx` registers the `##` heading, so all 320 content pages settle their sections without a change to a single MDX file. The heading keeps its element and its props, so its anchor and the outline are unchanged. |
+| The `##` heading | `mdx-components.tsx` registers the `##` heading, so all 329 content pages settle their sections without a change to a single MDX file. The heading keeps its element and its props, so its anchor and the outline are unchanged. |
 | Reduced motion | Every rule sits inside `@media (prefers-reduced-motion: no-preference)`. A reader who asked for less motion gets the same page, still and complete: nothing fades, nothing moves, and nothing is hidden. |
 | The rule | Only `transform` and `opacity` move. No width, height, margin, or padding is ever animated, so an animation never shifts the layout. `tests/motion.test.ts` checks this, the tokens, the reduced-motion rule, and the checklist of the modules. |
 
@@ -262,7 +262,7 @@ One vocabulary for the whole site: three curves, four durations, and entrances t
 |---|---|
 | Header | Sticky, 64 px. The brand mark in a teal tile, then the top nav (from the `nav` breakpoint), then search, voice, install, theme, and the menu button (below `nav`). |
 | Top nav | `HEADER_NAV`: 4 plain links: Home, Contents, Dashboard, and Interview. The current item has a teal underline (`activeNavId`). A tutorial or module page has no current item. A module is reached from the home page and `/contents/`. Below the `nav` breakpoint, the drawer shows the same 4 links above its list (`MobileNav`). |
-| Left list | `ChapterLayout` (`components/content/ChapterLayout.tsx`): the 3 columns of the 320 content pages. From the `chapter` breakpoint (51.25rem, 820 px), the left list (`ChapterList`, 240 px, sticky, its own scroll) shows `NavList`: the name of the current module (a link to its home), an "All modules" link to /contents/ (the left list only), and one line for each page of the module: its number, its title, and its progress mark. It does not list the other modules: the home page and /contents/ do. From `toc` (80rem, 1280 px), "On this page" (`SectionNav`, 280 px) shows. The page passes its route to `ChapterLayout`, so the static HTML has the right list. The layout is at most 1400 px wide; the text column at most 720 px. |
+| Left list | `ChapterLayout` (`components/content/ChapterLayout.tsx`): the 3 columns of the 329 content pages. From the `chapter` breakpoint (51.25rem, 820 px), the left list (`ChapterList`, 240 px, sticky, its own scroll) shows `NavList`: the name of the current module (a link to its home), an "All modules" link to /contents/ (the left list only), and one line for each page of the module: its number, its title, and its progress mark. It does not list the other modules: the home page and /contents/ do. From `toc` (80rem, 1280 px), "On this page" (`SectionNav`, 280 px) shows. The page passes its route to `ChapterLayout`, so the static HTML has the right list. The layout is at most 1400 px wide; the text column at most 720 px. |
 | Closing the sidebars | Each side column of `ChapterLayout` has a toggle button (`SidebarToggle`): a bare icon of a window with the divider on the sidebar's side and a chevron, 36 px (44 px on a touch screen). The left button is the first item of the left column. The right button is in the heading row of "On this page" (`SectionNav`). A closed column shrinks to a 2.75 rem rail that holds only its button, so the same button opens it again, and the button keeps its place and its focus. The text column keeps its 720 px width. The state is on `<html>` (`data-sidebar-left` and `data-sidebar-right`, value `closed`; an open sidebar has no attribute) and in `localStorage` (`sidebar-left`, `sidebar-right`). `SIDEBAR_INIT_SCRIPT` (`lib/sidebar.ts`) sets the attributes in `<head>` before the first paint, so a saved choice shows with no flash and no shift. `app/globals.css` turns the attributes into `--sb-left` and `--sb-right` (the grid columns), hides the body (`data-sidebar-body`), and picks the chevron. `useSidebar` (`useSyncExternalStore` on the attribute, and the `storage` event for other tabs) only drives the label of the button. `ChapterList` scrolls the current page into view again when the left list opens, because a hidden list forgets its scroll position. A page with no outline has no right toggle. The names ("Hide the page list" and three more) are in `lib/ui.ts` and `lib/bn/shell.ts`. |
 | Drawer | `MobileNav`, on every width. The menu button opens it below `nav`. Below `chapter`, `ContentsButton` above the title of a content page opens it with the `OPEN_NAV_EVENT` window event. It shows `NavList`: the pages of the current module. The list mounts when the drawer first opens, so a closed drawer adds no links, and a 404 page that the server renders at a module path does not mismatch on hydration (the list depends on the path). On close, the focus goes back to the button that opened it. |
 | One section at a time | `SectionFocus` (in `ChapterLayout`) groups the flat children of `article[data-content]` by `##` heading and hides all sections but one (`data-sec-hidden`, CSS in `app/globals.css`, screen only). The text before the first `##` stays visible. A one-line step bar (the label, the segments, and "Show all sections") sits above the section, and Previous and Next buttons below it. While it is on, `SectionFocus` sets `data-focus-on` on the article, and the CSS drops the rule above the one visible `##` heading. "Show all sections" turns it off (`localStorage` key `section-focus`). A hash or an in-page link into a hidden section shows it. Pages with fewer than 3 sections, and pages with no JavaScript, show everything. The strings are in `lib/ui.ts` and `lib/bn/shell.ts`. |
@@ -549,7 +549,7 @@ To add a topic, add it to `lib/sdet/topics.ts` (with its part) and to `SdetSlug`
 
 ## Agentic QA Group
 
-The Agentic QA group is the 7th tutorial group: parts 25 to 34 at `/agentic-qa/<slug>/`, after Case Study. It runs the whole agentic QA workflow, one stage a page: Claude for a tester, the workspace and its tools, the project and MCP setup, requirement analysis, test design and blast radius, test charters, test execution, a multi-agent system, Playwright with Claude, and a Playwright framework with the end-to-end workflow. The topic order follows the 10-module outline of an agentic QA course that the owner gave. Only the topic names come from it: the pages do not name the course, its school, or its website, and no course text is copied. The design is `docs/superpowers/specs/2026-11-15-agentic-qa-group-design.md`.
+The Agentic QA group is the 7th tutorial group: parts 25 to 43 at `/agentic-qa/<slug>/`, after Case Study. It runs the whole agentic QA workflow, one stage a page: Claude for a tester, the workspace and its tools, the project and MCP setup, requirement analysis, test design and blast radius, test charters, test execution, a multi-agent system, Playwright with Claude, and a Playwright framework with the end-to-end workflow. The topic order follows the 10-module outline of an agentic QA course that the owner gave. Only the topic names come from it: the pages do not name the course, its school, or its website, and no course text is copied. The design is `docs/superpowers/specs/2026-11-15-agentic-qa-group-design.md`.
 
 The pages are tutorial pages: `lib/nav.ts`, `content/agentic-qa/<slug>.mdx`, and `scripts/route-map.json`. A page links to the tutorial page that already explains a mechanism (for example `/extend/subagents/`) and goes broader on the QA work.
 
@@ -599,7 +599,7 @@ To add a reel, add its entry to the list of its page, then run `npm test` and `n
 
 ## Voices
 
-A `##` section can have 3 voices of its text: Technical (the current text), `সহজ English` (plain English), and `বাংলা` (Bangla). 308 pages have voices: every MDX page in `content/` (the 34 tutorial pages, the 15 System Design cases, the 11 Fundamentals chapters, the 20 Architecture pages, the 40 Course topics, the 20 k6 topics, the 28 AI Engineering topics, the 6 AI Harnesses topics, the 20 AI Skills pages, the 9 AI Concepts topics, the 7 Agent Memory topics, the 10 AI Agents topics, the 47 AI/ML Testing topics, the 24 DevOps & Cloud topics, the 8 Security Testing topics, and the 9 SDET Roadmap topics). Every `##` section has voices except `## Key words`. In a Fundamentals topic, the notes and ISTQB versions are inside the voices. The Linux stage pages are command sheets, not MDX: they have no voices, and the header button switches their English and Bangla glosses (see "Command sheets"). A new page with voices needs its own `<group>-<slug>.voices.factcheck.md`. The design is `docs/superpowers/specs/2026-10-20-voices-design.md`.
+A `##` section can have 3 voices of its text: Technical (the current text), `সহজ English` (plain English), and `বাংলা` (Bangla). 317 pages have voices: every MDX page in `content/` (the 43 tutorial pages, the 15 System Design cases, the 11 Fundamentals chapters, the 20 Architecture pages, the 40 Course topics, the 20 k6 topics, the 28 AI Engineering topics, the 6 AI Harnesses topics, the 20 AI Skills pages, the 9 AI Concepts topics, the 7 Agent Memory topics, the 10 AI Agents topics, the 47 AI/ML Testing topics, the 24 DevOps & Cloud topics, the 8 Security Testing topics, and the 9 SDET Roadmap topics). Every `##` section has voices except `## Key words`. In a Fundamentals topic, the notes and ISTQB versions are inside the voices. The Linux stage pages are command sheets, not MDX: they have no voices, and the header button switches their English and Bangla glosses (see "Command sheets"). A new page with voices needs its own `<group>-<slug>.voices.factcheck.md`. The design is `docs/superpowers/specs/2026-10-20-voices-design.md`.
 
 ### What the reader sees
 
@@ -887,10 +887,10 @@ Claude Code asks for approval once per project on first run.
 
 The site installs as an app and is offline first.
 
-- The service worker caches all 340 routes at install, with the build files and the `/images/` files that their HTML uses (`assetPattern`).
+- The service worker caches the app shell at install (`precacheUrls`: the home page, the contents, dashboard and interview pages, the offline page, the manifest, the icons), with the build files and the `/images/` files that their HTML uses (`assetPattern`). When it activates, it also caches the page that is open in each tab, because the first page of a new reader was loaded before the worker existed.
 - Pages, RSC payloads, and the search index use stale-while-revalidate: the cache answers first, and the worker updates the cache from the network in the background. The cache key has no query string. Files in `/_next/static/` use cache first, because their names have a content hash.
-- Offline, a page that is not in the cache gets the 404 page.
-- Each build writes a new cache version into `/sw.js`. The browser finds the new `/sw.js` on the next visit. Its install caches all pages again, and it deletes the old caches.
+- Offline, a page that is not in the cache gets the offline page (`/offline/`, `app/(site)/offline/page.tsx`). A 404 answer of the server is passed on as it is.
+- Each build writes a new cache version into `/sw.js`. The browser finds the new `/sw.js` on the next visit. Its install caches the shell again, and it deletes the old caches.
 - `tests/pwa.test.ts` runs the worker source with a fake `caches` and `fetch`.
 - Only production builds register the service worker. `npm run dev` has none. To test it, run `npm run build` and serve `out/`.
 - A new page in `lib/nav.ts`, a new stage in `lib/linux/stages.ts`, a new chapter in `lib/fundamentals/chapters.ts`, or a new page of a flat module in `lib/modules/registry.ts` needs nothing for the service worker: a page is cached when the reader first opens it.
@@ -927,7 +927,7 @@ Both variables are optional. The build passes without them. `lib/site.ts` reads 
 
 The Python scripts need only Python 3. Run the `out` checks after `npm run build`.
 
-Run `check_sources.py` without flags. The normal command is `python3 scripts/check_sources.py out`, and it must print `OK 320 pages checked, 0 skipped`. The `--allow-missing` flag skips a page that has no meta line and no sources. It exists for skeleton pages during a rewrite and for the unit tests. Do not use it for a release.
+Run `check_sources.py` without flags. The normal command is `python3 scripts/check_sources.py out`, and it must print `OK <N> pages checked, 0 skipped`, where N is the number of content pages (329 today). The `--allow-missing` flag skips a page that has no meta line and no sources. It exists for skeleton pages during a rewrite and for the unit tests. Do not use it for a release.
 
 `compare_text.py` is a historical record of the phase-3 migration. It compared the visible text of the old build (`.baseline/out`) with the new build. `.baseline/out` is deleted, and the old routes no longer exist, so the script cannot run now.
 

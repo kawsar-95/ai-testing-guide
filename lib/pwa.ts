@@ -39,12 +39,16 @@ export function webManifest(
   };
 }
 
-/** The 404 page. The service worker shows it for a page that is not in the cache when the reader is offline. */
-export const offlinePage = (basePath: string) => `${basePath}/404.html`;
+/**
+ * The offline page (app/(site)/offline/page.tsx). The service worker shows it when a page is not in the
+ * cache and the network fails. It does not say that the page does not exist, because the page may exist (QA-001).
+ * A real 404 answer of the server is not replaced: it is not a network failure.
+ */
+export const offlinePage = (basePath: string) => `${basePath}/offline/`;
 
 /**
  * The URLs that the service worker caches at install: the app shell only (the home page, the
- * contents, dashboard and interview pages, the 404 page, the manifest, and the icons).
+ * contents, dashboard and interview pages, the offline page, the manifest, and the icons).
  * Every other page, and the search index, is cached the first time the reader opens it. The
  * 341 pages are about 109 MB, so caching all of them at install cost a first visit that much.
  */
@@ -74,12 +78,15 @@ export function assetPattern(basePath: string): string {
 /**
  * The source of /sw.js. The site is offline first.
  * - Install: cache the app shell of precacheUrls and the files that it uses.
+ * - Activate: also cache the pages that are open in a tab now, and the files that they use. The first page
+ *   of a new reader is open before the worker exists, so no fetch event has stored it (QA-001b).
  * - A page that the reader opens is cached then, so it opens offline later.
  * - /_next/static/: cache first. The file names have a content hash.
  * - Other requests: the cache answers first, and the worker updates the cache from the
  *   network in the background (stale-while-revalidate). The query string is not part of
  *   the cache key, because the files are static. A request that is not in the cache goes
- *   to the network. Offline, a page that is not in the cache gets the 404 page.
+ *   to the network. Offline, a page that is not in the cache gets the offline page. A 404
+ *   answer of the server is passed on as it is.
  * - Activate: delete the caches of older versions. A new build has a new /sw.js,
  *   so its install caches the shell again and the pages are cached as they are visited.
  */
@@ -118,8 +125,28 @@ self.addEventListener("activate", (event) => {
       if (key.startsWith("site-") && key !== CACHE) await caches.delete(key);
     }
     await self.clients.claim();
+    await saveOpenPages();
   })());
 });
+
+// The pages that are open in a tab when the worker activates. The first page of a new reader is one of
+// them: the browser loaded it before the worker existed, so the fetch handler never saw it.
+async function saveOpenPages() {
+  const cache = await caches.open(CACHE);
+  const assets = new Set();
+  const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  await Promise.allSettled(tabs.map(async (tab) => {
+    const url = new URL(tab.url);
+    if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE + "/")) return;
+    const key = url.origin + url.pathname;
+    if (await cache.match(key)) return;
+    const response = await fetch(key);
+    if (!response.ok || !(response.headers.get("content-type") || "").includes("text/html")) return;
+    for (const match of (await response.clone().text()).matchAll(new RegExp(ASSET, "g"))) assets.add(match[0]);
+    await cache.put(key, response);
+  }));
+  await Promise.allSettled([...assets].map((url) => cache.add(url)));
+}
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;

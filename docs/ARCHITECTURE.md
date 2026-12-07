@@ -10,7 +10,7 @@ The site is a static export of a Next.js 16 App Router project. There is no serv
 flowchart LR
   nav["lib/nav.ts<br/>(tutorial groups and pages)"]
   mods["lib/linux, lib/fundamentals,<br/>lib/system-design, lib/architecture,<br/>lib/course, lib/k6,<br/>lib/ai-engineering, lib/harness,<br/>lib/ai-skills, lib/ai-concepts,<br/>lib/agent-memory, lib/ai-agents,<br/>lib/ai-ml-testing, lib/devops,<br/>lib/security, lib/sdet<br/>(one ordered list for each module)"]
-  mdx["content/&lt;group&gt;/&lt;slug&gt;.mdx<br/>(320 pages)"]
+  mdx["content/&lt;group&gt;/&lt;slug&gt;.mdx<br/>(329 pages)"]
   build["next build<br/>(output: export)"]
   out["out/<br/>340 routes<br/>search-index.json<br/>sitemap.xml, robots.txt<br/>manifest, sw.js"]
   pages["GitHub Pages"]
@@ -34,7 +34,7 @@ The site has 340 routes.
 | `/contents/` | `app/(site)/contents/page.tsx` → `ContentsPage` | All groups and modules as one ruled index of closed rows, with the progress percent of each module |
 | `/dashboard/` | `app/(site)/dashboard/page.tsx` → `DashboardPage` | The progress of the reader, and the author block |
 | `/interview/` | `app/(site)/interview/page.tsx` → `InterviewPage` | Three cards that link to the interview material. It has no MDX file. |
-| `/<group>/<slug>/` | `app/(site)/[group]/[page]/page.tsx` | The 34 tutorial pages |
+| `/<group>/<slug>/` | `app/(site)/[group]/[page]/page.tsx` | The 43 tutorial pages |
 | `/linux/`, `/linux/<stage>/` | `app/(site)/linux/` | The roadmap and the 12 stages (13 routes) |
 | `/fundamentals/`, `/fundamentals/<chapter>/` | `app/(site)/fundamentals/` | The home and the 11 chapters (12 routes) |
 | `/system-design/`, `/system-design/<slug>/` | `app/(site)/system-design/` | The home and the 15 case studies (16 routes) |
@@ -159,7 +159,7 @@ The "On this page" list and the search results link to heading ids. Those ids mu
 
 ## Page layout and navigation parts
 
-`ChapterLayout` (`components/content/`) has three columns for the 320 content pages.
+`ChapterLayout` (`components/content/`) has three columns for the 329 content pages.
 
 | Column | Shows | From |
 |---|---|---|
@@ -184,7 +184,7 @@ The whole layout is 1400 px wide at most. The page passes its route to `ChapterL
 
 ## Voices
 
-A `##` section can have three voices of its text: Technical, plain English (`Layman`), and Bangla. 308 pages have voices: every MDX page in `content/`. Every `##` section has them except `## Key words`. The Linux stage pages are command sheets, not MDX: the header button switches their English and Bangla glosses.
+A `##` section can have three voices of its text: Technical, plain English (`Layman`), and Bangla. 317 pages have voices: every MDX page in `content/`. Every `##` section has them except `## Key words`. The Linux stage pages are command sheets, not MDX: the header button switches their English and Bangla glosses.
 
 | Part | Where | Job |
 |---|---|---|
@@ -233,7 +233,7 @@ Chapters 1–10 of Fundamentals have two versions of each topic: the owner's not
 | Step | Where | What happens |
 |---|---|---|
 | Build | `app/search-index.json/route.ts` | Reads every MDX file and calls `buildSearchDocs` (`lib/search.ts`). One document per page intro and one per `##` section. The text has the Markdown and JSX syntax removed. Code text is kept. The Layman and Bangla texts go into the document of their section. The flat modules are added with `flatDocs`. |
-| First open | `components/navigation/SearchPalette.tsx` | <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> or the header button opens the dialog. On the first open it fetches `search-index.json` and builds a MiniSearch index in the browser. |
+| First open | `components/navigation/SearchPalette.tsx` | <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> or the header button opens the dialog. On the first open (or when the pointer or the focus reaches the button) a Web Worker (`lib/search.worker.ts`) fetches `search-index.json`, builds the MiniSearch index and answers the queries, so the main thread stays free. |
 | Query | `lib/search.ts` (`runSearch`) | Prefix and fuzzy search. Titles count 3×, page names 1.5×. Up to 8 results. |
 
 `lib/search.ts` must not import `node:fs` or `lib/outline.ts`, because the browser bundle imports it. It uses `lib/headings.ts`, which has no Node dependency. `SearchPalette` prefixes the base path to its `fetch`.
@@ -258,7 +258,7 @@ One vocabulary for the whole site: three curves, four durations, and entrances t
 - `components/motion/MotionObserver.tsx` is the one observer of the site. It holds a single `IntersectionObserver` and writes `data-revealed` straight to the DOM, so a scroll costs no React reconciliation. It settles the elements that are on screen before the CSS is allowed to hide the ones that are still waiting, so the first paint and the largest contentful paint are never blank. It also settles what a panel hides and shows again: one section at a time, the voice switcher, and a `<details>` box.
 - `components/motion/PageTransition.tsx` is the page transition: the new page arrives 10 px up. The first page of a visit does not animate.
 - Only `transform` and `opacity` move. No width, height, margin or padding is ever animated, so an animation never shifts the layout. `tests/motion.test.ts` checks this, the tokens, the reduced-motion rule, and the checklist of the modules.
-- The `##` heading of a content page settles through `mdx-components.tsx`, so all 320 content pages settle their sections without a change to a single MDX file.
+- The `##` heading of a content page settles through `mdx-components.tsx`, so all 329 content pages settle their sections without a change to a single MDX file.
 
 ## Installable app (PWA)
 
@@ -324,7 +324,7 @@ The Python checks are not part of the workflow, because they expect a build with
 | `check_routes.py out` | Build check | Every route of the route maps has a page |
 | `check_links.py out` | Build check | No broken internal links or assets |
 | `check_outline.py out` | Build check | Every "On this page" link has a target id |
-| `check_sources.py out` | Build check | Each content page has one meta line, at least one source, a source for every `[n]` cite, a cite for every source, and `https://` source links. It prints `OK 320 pages checked, 0 skipped`. |
+| `check_sources.py out` | Build check | Each content page has one meta line, at least one source, a source for every `[n]` cite, a cite for every source, and `https://` source links. It prints `OK <N> pages checked, 0 skipped`, where N is the number of content pages (329 today). |
 
 The route maps in `scripts/` list the routes that the build checks read: `route-map.json` (tutorial) and one file each for Linux, System Design, Fundamentals, Architecture, Course, k6, AI Engineering, AI Harnesses, AI Skills, AI Concepts, Agent Memory, AI Agents, AI/ML Testing, DevOps & Cloud, Security Testing, SDET Roadmap, contents, dashboard, and interview. `npm test` checks that each page is in its map.
 

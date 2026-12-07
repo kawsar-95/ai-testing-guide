@@ -8,7 +8,7 @@ import { AI_CONCEPTS } from "../lib/ai-concepts/topics.ts";
 import { AI_SKILLS } from "../lib/ai-skills/topics.ts";
 import { FUNDAMENTALS_ROUTES } from "../lib/fundamentals/chapters.ts";
 import { LINUX_ROUTES } from "../lib/linux/stages.ts";
-import { PAGES } from "../lib/nav.ts";
+import { GROUPS, GROUP_ROUTES, PAGES } from "../lib/nav.ts";
 import { sitemapPaths } from "../lib/sitemap.ts";
 import { SYSTEM_DESIGN } from "../lib/system-design/cases.ts";
 
@@ -75,5 +75,12 @@ test("sitemapPaths has the 10 AI Concepts routes", () => {
 test("sitemapPaths has no duplicate path", () => {
   const paths = sitemapPaths();
   assert.equal(new Set(paths).size, paths.length);
-  assert.equal(paths.length, 359);
+  assert.equal(paths.length, 366);
+});
+
+test("sitemapPaths has the index page of each tutorial group (QA-008)", () => {
+  const paths = sitemapPaths();
+  assert.equal(GROUP_ROUTES.length, GROUPS.length);
+  assert.equal(GROUP_ROUTES.length, 7);
+  for (const route of GROUP_ROUTES) assert.ok(paths.includes(route), route);
 });
