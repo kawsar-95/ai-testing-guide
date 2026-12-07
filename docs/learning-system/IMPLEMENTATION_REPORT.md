@@ -67,7 +67,7 @@ All commands ran on Node 24, the version of the CI workflow.
 | `npm run lint` | Exit 0, no warning | The repo has no lint script |
 | `npm run build` | Exit 0 | Exit 0 |
 | Build with the GitHub Pages base path | Exit 0. 0 of 1692 internal links on 4 pages lack the prefix | Exit 0. 139 of 139 path links carry the prefix |
-| Clean `npm ci --no-audit` of the final commit, then test, lint, build | Next 16.4.3 (the lockfile). Tests 322 of 322. Lint exit 0. The first build stops with a Next.js advisory notice (exit 1). The same command passes the second time (see section 6) | Next 16.4.6. Tests 3182 of 3182. Build exit 0 |
+| Clean `npm ci --no-audit` of the final commit, then test, lint, build | Next 16.4.3 (the lockfile). Tests 322 of 322. Lint exit 0. When an AI agent runs the build, the first run stops with a Next.js advisory notice (exit 1) and the second run passes. The GitHub Actions build of `main` passed on 16.4.3 (see section 6) | Next 16.4.6. Tests 3182 of 3182. Build exit 0 |
 | Package files compared with the base branch | No change | No change |
 | Pushed to a remote | No | No |
 
@@ -95,8 +95,8 @@ New or extended tests:
 
 ## 6. Limits you should know
 
-1. **Roadmap and Next.js.** The roadmap pins Next 16.4.3. On a clean install, the first `npm run build` stops with a security advisory notice and exits 1. The second run passes. The guide is on Next 16.4.6 (commit `0710a0c`). The bump is not in this branch, because it changes dependencies. To apply it: `npm install next@16.4.6` in the roadmap repo.
-2. **Code samples.** The 12 samples in the nine-step guides (13 to 30 lines each) are not verified by me. The earlier workers report that they ran the offline samples with fake models. The `claude -p`, hook and GitHub Action snippets were checked against the docs but not run. My own run of all samples was blocked by the approval gate, so I did not retry it.
+1. **Roadmap and Next.js.** The roadmap pinned Next 16.4.3 when I wrote this report. Next.js shows its advisory notice to AI agents only. A build that an agent runs stops once (exit 1) and passes on the second run. The GitHub Actions build of the roadmap `main` passed on 16.4.3 (run 47024400128), so CI was never stopped. The guide is on Next 16.4.6 (commit `0710a0c`). The roadmap upgrade to 16.4.6 is a separate change (roadmap PR #95).
+2. **Code samples.** The 12 samples in the nine-step guides (13 to 32 lines each) were run on 2026-12-07 with Node 24.23.0 and Python 3.14.4: 7 in the roadmap and 5 in the guide. Each ran as written, and with the change that its note describes. 11 notes match the real output. The Playwright sample passed 10 of 10 runs (Playwright 1.65.2). One roadmap note was wrong: it said to change the bug report, but the fake model returns a fixed draft. Roadmap PR #96 fixes it. Other snippets in the guide text (for example `claude -p` and GitHub Action examples) were checked against the docs but not run.
 3. **The quiz banks are small and fixed.** Each topic has 4 to 6 questions. After a wrong answer the app shows the right answer and the reason. A learner can then pass the same quiz from memory. The review a day later asks the same questions again. A larger bank with random choice is the next step.
 4. **The same-day review is due at once.** An immediate second pass moves a topic to the 1-day stage one time. After that, every step waits for its date. A test fixes this as the intended behaviour.
 5. **Bangla covers the interface, not the lesson text.** Guides, lesson titles, page titles and the short reasons on the path come from English sources.
@@ -116,4 +116,5 @@ New or extended tests:
 | Topic records, tiers, priority score, techniques, dependency order, mastery model, path tables | `docs/ultralearning-roadmap.md` in both repos |
 | Master inventory: every lesson (542), Part section (153) and page (329) with its tier, time and role on the path | `docs/ultralearning-inventory.md` in each repo, from `node scripts/ultralearning-inventory.mjs` (add `--check` to test that the file is current) |
 | Tables generated from live data | `node scripts/generate-priority-table.mjs` and `node scripts/generate-core-path-table.mjs` (roadmap). `node scripts/generate-priority-table.mjs` and `node scripts/generate-core-pages-table.mjs` (guide) |
+| Bangla review sheets for the new screens | `docs/bangla-review-ultralearning.md` in each repo (roadmap PR #97, guide PR #423) |
 | Commits | Roadmap: 10 commits, 32 files, +6643 and -28 lines. Guide: see `git log` (the figures here were counted before the last two commits), +8166 and -23 lines (2398 of those lines are the five lessons) |
