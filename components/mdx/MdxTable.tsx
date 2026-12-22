@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { T } from "@/components/i18n/T";
 import { reveal } from "@/components/motion/reveal";
 
 // The table elements of MDX: plain tags whose props this file sets (role, data-label).
@@ -40,6 +41,10 @@ export function MdxTable({ children, ...props }: ComponentProps<"table">) {
           children: elementsOf(tr.props.children).map((cell, i) =>
             cloneElement(cell, {
               role: cell.type === "th" ? "columnheader" : "cell",
+              // An empty corner header cell has no name for a screen reader.
+              ...(cell.type === "th" && !textOf(cell).trim()
+                ? { children: <span className="sr-only"><T en="Item" bn="বিষয়" /></span> }
+                : {}),
               ...(cell.type === "td" ? { "data-label": labels[i] ?? "" } : {}),
             }),
           ),

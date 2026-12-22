@@ -177,7 +177,7 @@ export function SectionFocus() {
               <T en={sectionOf(active + 1, total)} bn={SHELL_BN.sectionOf(active + 1, total)} />
             </p>
             {inline ? (
-              <div className="order-last flex w-full gap-1 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
+              <div className="order-last flex w-full sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
                 {sections.map((s, i) => (
                   <button
                     key={s.heading.id || i}
@@ -185,11 +185,11 @@ export function SectionFocus() {
                     aria-label={s.title}
                     aria-current={i === active ? "step" : undefined}
                     onClick={() => go(i)}
-                    className="group flex h-6 min-w-0 flex-1 items-center pointer-coarse:h-11"
+                    className="group flex h-6 min-w-6 flex-1 items-center pointer-coarse:h-11"
                   >
                     <span
                       className={
-                        "h-1.5 w-full rounded-full transition-colors " +
+                        "mx-0.5 h-1.5 flex-1 rounded-full transition-colors " +
                         (i === active ? "bg-accent" : i < active ? "bg-accent/40" : "bg-border-strong group-hover:bg-text-faint")
                       }
                     />

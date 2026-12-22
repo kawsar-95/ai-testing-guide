@@ -100,6 +100,7 @@ export function StepVisual({
   const labels = {
     live: useBn("Live numbers", "লাইভ সংখ্যা"),
     steps: useBn("Steps", "ধাপ"),
+    explain: useBn("Step explanation", "ধাপের ব্যাখ্যা"),
     expand: useBn("Expand", "বড় করুন"),
     collapse: useBn("Close", "বন্ধ করুন"),
   };
@@ -232,7 +233,7 @@ export function StepVisual({
           </div>
 
           <div className={`dts-aside${def.learn ? "" : " dts-aside--solo"}`}>
-            <aside className="dts-panel dts-side" aria-live="polite">
+            <aside className="dts-panel dts-side" aria-label={labels.explain} aria-live="polite">
               <div className="dts-side__top">
                 <p className="dts-side__kicker">
                   <T en={`Step ${step + 1} / ${def.steps.length}`} bn={`ধাপ ${step + 1} / ${def.steps.length}`} />
