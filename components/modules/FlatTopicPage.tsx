@@ -61,7 +61,7 @@ function ItemNav({ module: m, item }: { module: FlatModule<FlatModuleId>; item: 
       {...reveal("fade")}
     >
       <span id="item-nav-label" className="sr-only">
-        <T en={m.ui.itemNav} bn={bn.itemNav} />
+        <T en={`${m.ui.itemNav}: previous and next`} bn={`${bn.itemNav}: আগের ও পরের`} />
       </span>
       {previous ? (
         <Link href={previous.href} className={NAV_LINK}>
